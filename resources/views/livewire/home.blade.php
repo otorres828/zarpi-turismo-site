@@ -22,11 +22,11 @@
 
         <x-home.hero />
 
-        <x-home.destinos-carrusel :destinos="$destinos" />
+        <x-home.programaciones :programaciones="$programaciones" />
 
         <x-home.categorias :categorias="$categorias" />
 
-        <x-home.programaciones :programaciones="$programaciones" />
+        <x-home.destinos-carrusel :destinos="$destinos" />
 
         <x-home.journey />
 

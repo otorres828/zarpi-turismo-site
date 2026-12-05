@@ -11,12 +11,15 @@
 
                 <p class="home-eyebrow">MENOS «ALGÚN DÍA». MÁS «VÁMONOS».</p>
                 <h2 id="programaciones-title">Tu próxima escapada está aquí.</h2>
-                <p class="home-programaciones-intro">Salidas con fecha, planes con encanto y agencias que conocen el camino.</p>
 
             </div>
 
 
-        </div>
+            <button type="button" class="home-text-link" @click="desplazarCarrusel('carouselProgramaciones', 1)" aria-controls="programaciones-carrusel">
+                Ver más <span aria-hidden="true">→</span>
+            </button>
+
+                </div>
 
         <div class="home-carousel-stage" role="region" aria-roledescription="carrusel" aria-label="Próximas programaciones">
 

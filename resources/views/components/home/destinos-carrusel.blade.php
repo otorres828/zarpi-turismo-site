@@ -13,7 +13,11 @@
 
             </div>
 
-        </div>
+            <button type="button" class="home-text-link" @click="desplazarCarrusel('carouselDestinos', 1)" aria-controls="destinos-carrusel">
+                Ver más <span aria-hidden="true">→</span>
+            </button>
+
+                </div>
 
         <div class="home-carousel-stage" role="region" aria-roledescription="carrusel" aria-label="Destinos para descubrir">
 

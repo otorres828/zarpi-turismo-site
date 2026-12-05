@@ -26,14 +26,15 @@
             desplazarCarrusel(nombre, direccion) {
                 const carrusel = this.$refs[nombre];
                 if (!carrusel) return;
-                const maximo = carrusel.scrollWidth - carrusel.clientWidth;
+                const maximo = Math.max(0, carrusel.scrollWidth - carrusel.clientWidth);
+                if (maximo <= 2) return;
                 const paso = carrusel.clientWidth * 0.85;
                 const destino = direccion > 0 && carrusel.scrollLeft >= maximo - 2
                     ? 0
                     : (direccion < 0 && carrusel.scrollLeft <= 2 ? maximo : carrusel.scrollLeft + paso * direccion);
                 carrusel.scrollTo({
                     left: destino,
-                    behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth',
+                    behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth',
                 });
             },
             normalizar(valor) {

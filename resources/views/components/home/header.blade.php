@@ -32,9 +32,17 @@
             @endif
         </nav>
 
-        <a class="home-button home-button-small home-desktop-cta" href="{{ $agencia ? route('home').'#agencias' : '#destinos' }}" @if ($agencia) wire:navigate @endif>
-            {{ $agencia ? 'Explorar agencias' : 'Explorar destinos' }} <span aria-hidden="true">↗</span>
-        </a>
+        <div class="home-account home-desktop-cta">
+            @auth
+                <span class="home-profile-label">Mi perfil</span>
+                <livewire:perfil.cuenta-menu />
+            @else
+                <a class="home-login" href="{{ route('login') }}" wire:navigate>Iniciar sesión</a>
+                <a class="home-button home-button-small" href="{{ route('register') }}" wire:navigate>
+                    Registrarse <span aria-hidden="true">↗</span>
+                </a>
+            @endauth
+        </div>
 
     </div>
 

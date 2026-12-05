@@ -19,6 +19,7 @@
 .home-brand > span:first-child { color: var(--cyan); }
 .home-brand-caption { display: block; margin-top: 10px; font-size: 7px; font-weight: 800; letter-spacing: 1.8px; }
 .home-links, .home-account { display: flex; align-items: center; gap: 28px; font-size: 15px; font-weight: 700; }
+.home-profile-label { font-size: 13px; font-weight: 700; }
 .home-links a:hover, .home-login:hover { color: var(--cyan); }
 .home-button { display: inline-flex; align-items: center; justify-content: center; gap: 24px; border-radius: 10px; padding: 18px 26px; background: var(--boton-naranja); color: #fff; font-size: 14px; font-weight: 800; transition: background .2s, transform .2s; }
 .home-button:hover { background: var(--boton-naranja-hover); transform: translateY(-2px); }
@@ -405,4 +406,113 @@
 @media (max-width: 640px) {
     .home-destinations { padding-top: 38px; }
     .home-categories { padding-bottom: 40px; }
+}
+.home-text-link {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 8px 0;
+    border: 0;
+    background: transparent;
+    cursor: pointer;
+}
+.home-destinations .home-text-link { color: #ff9a4d; }
+.home-text-link:hover { text-decoration: underline; text-underline-offset: 4px; }
+@media (max-width: 640px) {
+    .home-programaciones .home-section-heading,
+    .home-destinations .home-section-heading {
+        flex-direction: row;
+        align-items: flex-end;
+        gap: 10px;
+    }
+    .home-programaciones .home-section-heading h2,
+    .home-destinations .home-section-heading h2 { font-size: 21px; }
+    .home-text-link { gap: 4px; font-size: 11px; }
+}
+/* Categorías como selector visual propio, separado de los carruseles. */
+.home-categories {
+    padding: 34px 0;
+    color: #091c3b;
+    background: #f2f7fc;
+}
+.home-categories .home-container {
+    padding: 26px 30px 30px;
+    border: 1px solid #e1eaf4;
+    border-radius: 22px;
+    background: #fff;
+    box-shadow: 0 12px 32px #091c3b0a;
+}
+.home-categories-heading { align-items: center; margin-bottom: 18px; }
+.home-categories-heading h2 { color: #091c3b; margin-top: 0; }
+.home-categories-heading > p { margin: 0; color: #6b7d92; }
+.home-category-list { gap: 12px; }
+.home-category {
+    flex: 1 1 130px;
+    min-height: 64px;
+    justify-content: flex-start;
+    padding: 10px 14px;
+    border: 1px solid #e2eaf4;
+    border-radius: 14px;
+    background: #f7faff;
+    color: #17345a;
+    font-size: 12px;
+    font-weight: 700;
+}
+.home-category > span {
+    display: grid;
+    place-items: center;
+    flex: 0 0 38px;
+    width: 38px;
+    height: 38px;
+    border-radius: 12px;
+    background: #e6f2ff;
+    color: #0877d1;
+}
+.home-category:nth-child(even) > span { background: #fff0e5; color: #ed6b00; }
+.home-category:hover {
+    transform: translateY(-2px);
+    border-color: #9bcfff;
+    background: #fff;
+    color: #0755a3;
+    box-shadow: 0 8px 18px #0b65b414;
+}
+@media (max-width: 640px) {
+    .home-categories { padding: 24px 0; }
+    .home-categories .home-container { padding: 22px 18px; border-radius: 18px; }
+    .home-categories-heading { align-items: flex-start; }
+    .home-category-list { flex-wrap: nowrap; overflow-x: auto; padding: 2px 1px 10px; }
+    .home-category { flex: 0 0 165px; }
+}
+/* El fondo azul identifica las categorías; los destinos conservan fondo blanco. */
+.home-destinations {
+    color: #091c3b;
+    background: #fff;
+}
+.home-destinations .home-section-heading h2 { color: #091c3b; }
+.home-categories {
+    color: #fff;
+    background: linear-gradient(125deg, #081d3b 0%, #0b3761 68%, #0755a3 100%);
+}
+.home-categories .home-container {
+    padding: 26px 0 30px;
+    border: 0;
+    border-radius: 0;
+    background: transparent;
+    box-shadow: none;
+}
+.home-categories-heading h2 { color: #fff; }
+.home-categories-heading > p { color: #c3d6eb; }
+.home-categories .home-category {
+    border-color: #ffffff45;
+    background: #ffffff12;
+    color: #eaf3ff;
+}
+.home-categories .home-category:hover {
+    border-color: #ff9a4d;
+    background: #ff6f0024;
+    color: #fff;
+}
+.home-destinations .home-text-link { color: #0877d1; }
+@media (max-width: 640px) {
+    .home-categories .home-container { padding: 22px 0; }
 }
