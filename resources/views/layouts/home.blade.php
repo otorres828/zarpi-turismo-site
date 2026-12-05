@@ -1,5 +1,5 @@
 {{--
-    LAYOUTS/HOME — SITIO Rodando
+    LAYOUTS/HOME — SITIO Zarpi Travel
     Define la estructura base de la página de inicio.
 
     Componentes utilizados:
@@ -14,11 +14,11 @@
 
     <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
     <meta name="csrf-token" content="{{ csrf_token() }}">
-    <meta name="description" content="Tu próximo destino empieza aquí. Descubre Venezuela y prepara tu próximo viaje con Rodando.">
+    <meta name="description" content="Tu próximo destino empieza aquí. Descubre Venezuela y prepara tu próximo viaje con Zarpi Travel.">
 
     <link rel="icon" href="{{ asset('favicon.ico') }}" sizes="64x64">
 
-    <title>Rodando | @yield('title', 'Viaja por Venezuela')</title>
+    <title>Zarpi Travel | @yield('title', 'Viaja por Venezuela')</title>
 
     @include('components.layout.header.styles')
 

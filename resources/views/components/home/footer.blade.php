@@ -1,38 +1,50 @@
-<footer class="rodando-home home-footer">
+{{-- FOOTER — Información de contacto y navegación del catálogo turístico. --}}
+@props(['agencia' => []])
+
+<footer id="contacto" class="home-footer">
 
     <div class="home-container home-footer-top">
 
         <div>
 
             <a class="home-brand" href="{{ route('home') }}" wire:navigate>
-                <img class="home-logo" src="{{ asset('assets/img/logo/icon-header.png') }}" alt="Rodando" width="2172" height="724" loading="lazy">
+                <img class="home-logo" src="{{ asset('assets/img/logo/icon-header.png') }}" alt="Zarpi Travel" width="2172" height="724" loading="lazy">
             </a>
-            <p>Conectamos caminos.<br>Acercamos historias.</p>
+            <p>Conectamos viajeros con agencias.<br>Creamos espacio para nuevas historias.</p>
 
         </div>
 
-        <nav aria-label="Explorar Rodando">
-            <h2>Tu próximo viaje</h2>
-            <a href="{{ route('home') }}#buscar-viaje">Buscar pasajes</a>
-            <a href="{{ route('home') }}#destinos">Descubrir destinos</a>
-            <a href="{{ route('lookup') }}" wire:navigate>Consultar mi reserva</a>
+        <nav aria-label="Explorar Zarpi Travel">
+            <h2>Tu próxima experiencia</h2>
+            <a href="#destinos">Descubrir destinos</a>
+            <a href="{{ route('home') }}#agencias" wire:navigate>Conocer las agencias</a>
+            @if ($agencia)
+                <a href="#proximos-viajes">Próximas salidas</a>
+            @else
+                <a href="#como-viajar">Cómo elegir tu viaje</a>
+            @endif
         </nav>
 
-        <nav aria-label="Ayuda y cuenta">
-            <h2>Estamos contigo</h2>
-            <a href="{{ route('help') }}" wire:navigate>Centro de ayuda</a>
-            <a href="{{ route('login') }}" wire:navigate>Iniciar sesión</a>
-            <a href="{{ route('register') }}" wire:navigate>Crear mi cuenta</a>
+        <nav aria-label="Contacto">
+            <h2>{{ $agencia['nombre'] ?? 'Hablemos de viajes' }}</h2>
+            @if ($agencia)
+                @if ($agencia['telefono_publico'] ?? null)
+                    <a href="tel:{{ preg_replace('/[^+0-9]/', '', $agencia['telefono_publico']) }}">{{ $agencia['telefono_publico'] }}</a>
+                @endif
+                <a href="{{ route('home') }}" wire:navigate>Volver a Zarpi Travel</a>
+            @else
+                <a href="mailto:contacto@zarpitravel.com">contacto@zarpitravel.com</a>
+            @endif
         </nav>
 
-        <p class="home-footer-motto">Venezuela,<br><span>siempre en movimiento.</span></p>
+        <p class="home-footer-motto">Venezuela,<br><span>un mundo por descubrir.</span></p>
 
     </div>
 
     <div class="home-container home-footer-bottom">
 
-        <span>© {{ now()->year }} Rodando. Todos los derechos reservados.</span>
-        <span>Hecho para seguir rodando <span aria-hidden="true">↗</span></span>
+        <span>© {{ now()->year }} Zarpi Travel. Todos los derechos reservados.</span>
+        <span>Tu próxima historia empieza aquí <span aria-hidden="true">↗</span></span>
 
     </div>
 

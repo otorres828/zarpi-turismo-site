@@ -1,3 +1,4 @@
+{{-- CÓMO ELEGIR TU VIAJE — Orientación para explorar paquetes turísticos. --}}
 <section id="como-viajar" class="home-journey">
 
     <div class="home-container">
@@ -6,18 +7,22 @@
 
             <div>
 
-                <p class="home-eyebrow">MENOS VUELTAS, MÁS VIAJES</p>
-                <h2>Tu próximo viaje, paso a paso.</h2>
+                <p class="home-eyebrow">MENOS RUTINA, MÁS EXPERIENCIAS</p>
+                <h2>Tu próxima aventura, paso a paso.</h2>
 
             </div>
 
-            <p>Desde elegir tu destino hasta tener<br>tu pasaje a mano.</p>
+            <p>Encuentra una experiencia<br>a tu manera.</p>
 
         </div>
 
         <div class="home-steps">
 
-            @foreach ([['travel_explore', '01', 'Encuentra tu ruta', 'Elige origen, destino y fecha para consultar las opciones de viaje.'], ['group', '02', 'Prepara tu reserva', 'Completa los datos de los pasajeros y revisa el resumen de tu viaje.'], ['confirmation_number', '03', 'Reporta tu pago', 'Paga por pago móvil. Tus pasajes estarán disponibles cuando se confirme el pago.']] as [$icon, $number, $title, $description])
+            @foreach ([
+                ['travel_explore', '01', 'Encuentra tu destino', 'Descubre playas, montañas y lugares especiales para tu próxima escapada.'],
+                ['storefront', '02', 'Conoce a la agencia', 'Explora sus próximas salidas, los paquetes y las personas que incluye cada opción.'],
+                ['landscape', '03', 'Elige tu experiencia', 'Revisa las fechas y los detalles de la salida que más te guste.'],
+            ] as [$icon, $number, $title, $description])
                 <article class="home-step">
                     <span class="home-step-number">{{ $number }}</span>
                     <span class="material-symbols-outlined home-step-icon" aria-hidden="true">{{ $icon }}</span>
@@ -33,11 +38,11 @@
             <div>
 
                 <p class="home-eyebrow">VENEZUELA TE ESPERA</p>
-                <h2>Las mejores historias<br>empiezan en el camino.</h2>
+                <h2>Las mejores historias<br>empiezan con una aventura.</h2>
 
             </div>
 
-            <a class="home-button" href="#buscar-viaje">Planear mi viaje <span aria-hidden="true">→</span></a>
+            <a class="home-button" href="#destinos">Descubrir destinos <span aria-hidden="true">→</span></a>
 
         </div>
 
