@@ -36,7 +36,7 @@ return [
     ],
 
     'api' => [
-        'base_url' => env('CMS_URL', 'http://localhost:9000/api/'),
+        'base_url' => env('CMS_URL', 'http://localhost:8000/api/'),
     ],
 
 ];

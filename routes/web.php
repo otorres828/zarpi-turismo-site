@@ -10,6 +10,7 @@ use Illuminate\Support\Facades\Route;
 
 /* ------------------------------Inicio------------------------------------ */
 use App\Livewire\Home;
+use App\Livewire\Agencias\HomeAgencia;
 /* ------------------------------Viajes------------------------------------ */
 use App\Livewire\Viajes\Resultados;
 use App\Livewire\Viajes\DetalleViaje;
@@ -18,18 +19,10 @@ use App\Livewire\Viajes\ConsultarViaje;
 use App\Livewire\Checkout\PasajerosReserva;
 use App\Livewire\Checkout\PagoReserva;
 use App\Livewire\Checkout\PendienteReserva;
-use App\Livewire\Ticket;
 /* ------------------------------Autenticación------------------------------------ */
 use App\Livewire\Auth\Login;
 use App\Livewire\Auth\Register;
-/* ------------------------------Promociones------------------------------------ */
-use App\Livewire\Promotions;
 /* ------------------------------Ayuda------------------------------------ */
-use App\Livewire\Help;
-use App\Livewire\Categories;
-use App\Livewire\Category;
-use App\Livewire\Article;
-use App\Livewire\HelpAlternative;
 use App\Livewire\PoliticasEmpresa;
 
 /*
@@ -41,6 +34,8 @@ use App\Livewire\PoliticasEmpresa;
 /* ------------------------------Inicio------------------------------------ */
 
 Route::livewire('/', Home::class)->name('home');
+Route::livewire('home', Home::class)->name('home.index');
+Route::livewire('agencias/{agencia_id}', HomeAgencia::class)->whereNumber('agencia_id')->name('agencias.home');
 
 /* ------------------------------Autenticación------------------------------------ */
 
@@ -60,26 +55,8 @@ Route::prefix('checkout')->name('checkout.')->group(function () {
     Route::livewire('pasajeros/{programacion_tramo_id}/{reserva_id}', PasajerosReserva::class)->whereNumber(['programacion_tramo_id', 'reserva_id'])->name('passengers');
     Route::livewire('pagar/{programacion_tramo_id}/{reserva_id}', PagoReserva::class)->middleware('auth')->whereNumber(['programacion_tramo_id', 'reserva_id'])->name('payment');
     Route::livewire('pendiente/{reserva_id}', PendienteReserva::class)->middleware('auth')->whereNumber('reserva_id')->name('pending');
-    Route::livewire('exito', Ticket::class)->name('ticket');
 
 });
-
-/* ------------------------------Promociones------------------------------------ */
-
-Route::livewire('promociones', Promotions::class)->name('promotions');
-
-/* ------------------------------Ayuda------------------------------------ */
-
-Route::prefix('ayuda')->group(function () {
-
-    Route::livewire('/', Help::class)->name('help');
-    Route::livewire('categorias', Categories::class)->name('categories');
-    Route::livewire('categoria', Category::class)->name('category');
-    Route::livewire('articulo/{id}', Article::class)->name('article');
-
-});
-
-Route::livewire('ayuda2', HelpAlternative::class)->name('help-alternative');
 
 /* ------------------------------Políticas de empresas------------------------------------ */
 
