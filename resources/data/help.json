@@ -1,0 +1,28 @@
+{
+  "faqs": [
+    {
+      "question": "¿Cómo descargo mi boleto digital?",
+      "dummy": "Contenido dummy para descargar boleto digital."
+    },
+    {
+      "question": "¿Con cuánta antelación debo estar en el terminal?",
+      "dummy": "Contenido dummy para antelación en el terminal."
+    },
+    {
+      "question": "¿Puedo pagar con bolívares en efectivo?",
+      "dummy": "Contenido dummy para pago en efectivo."
+    },
+    {
+      "question": "¿Cuál es el peso máximo permitido de equipaje?",
+      "dummy": "Contenido dummy para peso máximo de equipaje."
+    },
+    {
+      "question": "¿Ofrecen descuentos para adultos mayores?",
+      "dummy": "Contenido dummy para descuentos adultos mayores."
+    },
+    {
+      "question": "¿Cómo recupero mi contraseña?",
+      "dummy": "Contenido dummy para recuperación de contraseña."
+    }
+  ]
+}

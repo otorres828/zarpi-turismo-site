@@ -1,0 +1,52 @@
+{{--
+    LAYOUTS/HOME — SITIO Rodando
+    Define la estructura base de la página de inicio.
+
+    Componentes utilizados:
+    - <x-layout.content />: Contenedor del contenido del home.
+--}}
+
+<!DOCTYPE html>
+<html lang="{{ str_replace('_', '-', app()->getLocale()) }}">
+<head>
+
+    <meta charset="utf-8">
+
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+    <meta name="csrf-token" content="{{ csrf_token() }}">
+    <meta name="description" content="Tu próximo destino empieza aquí. Descubre Venezuela y prepara tu próximo viaje con Rodando.">
+
+    <link rel="icon" href="{{ asset('favicon.ico') }}" sizes="64x64">
+
+    <title>Rodando | @yield('title', 'Viaja por Venezuela')</title>
+
+    @include('components.layout.header.styles')
+
+    @include('components.layout.header.scripts')
+
+    @vite(['resources/css/app.css', 'resources/js/app.js'])
+
+    @livewireStyles
+
+    @stack('styles')
+
+</head>
+
+<body class="bg-white text-[#091C3B]">
+
+    <div class="flex min-h-screen flex-col">
+
+        <x-layout.content>
+
+            {{ $slot }}
+
+        </x-layout.content>
+
+    </div>
+
+    @livewireScripts
+
+    @stack('scripts')
+
+</body>
+</html>

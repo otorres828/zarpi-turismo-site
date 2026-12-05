@@ -1,0 +1,201 @@
+@import './home.css';
+
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+.results-dates-scroll {
+  scrollbar-width: thin;
+  scrollbar-color: #cbd5e1 transparent;
+}
+
+.results-dates-scroll::-webkit-scrollbar {
+  height: 4px;
+}
+
+.results-dates-scroll::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+.results-dates-scroll::-webkit-scrollbar-thumb {
+  border-radius: 9999px;
+  background: #cbd5e1;
+}
+
+.results-dates-scroll::-webkit-scrollbar-button {
+  display: none;
+  width: 0;
+  height: 0;
+}
+
+body:has(.passenger-dialog[open]) .checkout-resumen-mobile {
+  display: none !important;
+}
+
+.passenger-dialog[open] {
+  animation: pasajero-aparecer 220ms ease-out;
+}
+
+.passenger-dialog[open]::backdrop {
+  animation: pasajero-fondo 220ms ease-out;
+}
+
+.passenger-dialog[open].cerrando {
+  animation: none;
+  pointer-events: none;
+}
+
+.passenger-dialog[open].cerrando::backdrop {
+  animation: pasajero-fondo-salida 200ms ease-in both;
+}
+
+@keyframes pasajero-fondo-salida {
+  from { opacity: 1; }
+  to { opacity: 0; }
+}
+
+@keyframes pasajero-aparecer {
+  from { opacity: 0; transform: translateY(14px) scale(0.97); }
+  to { opacity: 1; transform: translateY(0) scale(1); }
+}
+
+@keyframes pasajero-fondo {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .passenger-dialog[open], .passenger-dialog[open]::backdrop,
+  .passenger-dialog[open].cerrando, .passenger-dialog[open].cerrando::backdrop { animation: none; }
+}
+
+.results-page .text-primary { color: #0091FF; }
+.results-page .bg-primary { background-color: #0091FF; }
+.results-page .border-primary { border-color: #0091FF; }
+.results-page .departure-slot[aria-pressed="true"] { background-color: #0091FF; border-color: #0091FF; color: #fff; }
+
+.material-symbols-outlined {
+  font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24;
+}
+
+.bento-shadow {
+  box-shadow: 0 10px 30px -10px rgba(23, 161, 207, 0.1);
+}
+
+@keyframes pulse-soft {
+
+  0%,
+  100% {
+    opacity: 1;
+  }
+
+  50% {
+    opacity: 0.8;
+  }
+}
+
+.animate-pulse-soft {
+  animation: pulse-soft 2s cubic-bezier(0.4, 0, 0.6, 1) infinite;
+}
+
+.date-input-clean {
+  appearance: none;
+}
+
+.date-input-clean::-webkit-calendar-picker-indicator {
+  opacity: 0;
+  width: 100%;
+  height: 100%;
+  position: absolute;
+  left: 0;
+  top: 0;
+  cursor: pointer;
+}
+
+.date-input-clean::-moz-focus-inner {
+  border: 0;
+}
+@layer components {
+  .passenger-input {
+    @apply w-full rounded-lg border border-slate-200 bg-white px-3 py-3 text-sm text-slate-800 outline-none transition placeholder:text-slate-400 focus:border-primary focus:ring-2 focus:ring-primary/20 dark:border-slate-600 dark:bg-background-dark dark:text-slate-200;
+  }
+
+  .passenger-input[aria-invalid="true"] {
+    @apply border-red-400 focus:ring-red-100;
+  }
+}
+
+html:has(.login-viaje-modal[open]),
+body:has(.login-viaje-modal[open]),
+body:has(.passenger-dialog[open]) {
+  overflow: hidden;
+}
+
+[x-cloak] { display: none !important; }
+
+@layer components {
+  .departure-slot {
+    @apply border-transparent bg-gray-100 text-slate-700 hover:bg-gray-200 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary dark:bg-gray-800 dark:text-slate-200 dark:hover:bg-gray-700;
+  }
+
+  .departure-slot[aria-pressed="true"] {
+    @apply border-primary bg-primary text-white hover:bg-primary dark:border-primary dark:bg-primary dark:text-white dark:hover:bg-primary;
+  }
+}
+
+:root {
+    --boton-naranja: #ff6f00;
+    --boton-naranja-hover: #e76000;
+}
+
+.boton-naranja {
+    background-color: var(--boton-naranja);
+    color: #fff;
+}
+
+.boton-naranja:hover:not(:disabled) {
+    background-color: var(--boton-naranja-hover);
+}
+@keyframes login-modal-entrada {
+    from { opacity: 0; transform: translateY(16px) scale(.97); }
+    to { opacity: 1; transform: translateY(0) scale(1); }
+}
+
+@keyframes login-modal-fondo {
+    from { opacity: 0; }
+    to { opacity: 1; }
+}
+
+@keyframes login-modal-salida {
+    from { opacity: 1; transform: translateY(0) scale(1); }
+    to { opacity: 0; transform: translateY(12px) scale(.97); }
+}
+
+@keyframes login-modal-fondo-salida {
+    from { opacity: 1; }
+    to { opacity: 0; }
+}
+
+.login-viaje-modal[open] {
+    animation: login-modal-entrada 260ms cubic-bezier(.16, 1, .3, 1) both;
+}
+
+.login-viaje-modal[open]::backdrop {
+    animation: login-modal-fondo 220ms ease-out both;
+}
+
+.login-viaje-modal[open].cerrando {
+    animation: login-modal-salida 200ms ease-in both;
+    pointer-events: none;
+}
+
+.login-viaje-modal[open].cerrando::backdrop {
+    animation: login-modal-fondo-salida 200ms ease-in both;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .login-viaje-modal[open],
+    .login-viaje-modal[open]::backdrop,
+    .login-viaje-modal[open].cerrando,
+    .login-viaje-modal[open].cerrando::backdrop { animation: none; }
+}

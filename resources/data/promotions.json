@@ -1,0 +1,77 @@
+{
+  "heroBg": "url('https://lh3.googleusercontent.com/aida-public/AB6AXuBovZz3jF_QHCJFRC-SAzXpSjdbaiu_DjY97i_xdYBKZnuP1MwriuI3944ffPP4NlV_nqgoNzzT9gbNCYDENyajVK9mpr4IwxogNU-k9qHNlImoHW4AQ-PxDY6VaKasxe-vSgeQenjovLnTaISfawBLJFLbIrYJCZ-ZmTniDLHNDE7sntZ__kgtKwyDQ-V_un3eOxdFt95GHtiRc5qnzuvZNMGoRoUrA7enUxc1w8WhYS9OdT6qwSRQS2LX0fNhtfvV9iXchkzrqg')",
+  "promos": [
+    {
+      "title": "Caracas → Puerto La Cruz",
+      "tag": "Directo",
+      "discount": "-30%",
+      "price": "$15.00",
+      "original": "$21.50",
+      "ves": "Aprox. 540.00 VES por persona",
+      "icon": "directions_bus",
+      "badgeBg": "accent",
+      "timeLeft": "02h 45m",
+      "image": "url('https://lh3.googleusercontent.com/aida-public/AB6AXuDxAJqaaB1TIrWAz7eIEXbtcOvmc_l1D2ld_WxHkdtPRHy2aFT3BgVr7FgUdVgkRPSIEwayXb5-HEt24jrc0WKwqJ12Iev6k-jKi22h6I9iL2E_yZc_OcTTeVlbqR8mIXjSG5cMEBmWYg3GQECzE-oyMIntfrPk9AzrSIzmKBciMzYuImcRrPl7qRph3ZLJw4f2PXAB1gs38ReFq1OYKvTgX7ocJyalrKlZA_wscrDNPn2A8hInV7k0hZ1ZTMCPMxhEwFq3rOUdfg')"
+    },
+    {
+      "title": "Maracay → Mérida",
+      "tag": "Clase Ejecutiva",
+      "discount": "-20%",
+      "price": "$22.00",
+      "original": "$27.50",
+      "ves": "Aprox. 792.00 VES por persona",
+      "icon": "star",
+      "badgeBg": "accent",
+      "timeLeft": "05h 12m",
+      "image": "url('https://lh3.googleusercontent.com/aida-public/AB6AXuBu10MlczNieHE5H6Cx_LJ6hz4aWoyvuUUdHnMTLlXjB94udwW1D6zhoP0jw2K4pX5Omauz_LxhxEU5A9ylv02c1fY9QKdQK2bh6Keu9zVgN2Xd2uUI3VT0BNLSvEJju2_HJ36pPeeblBmBv8fii5dPn0ZQ1bTgt5vrV8qyP0vm5-I63v8C2FJeka8H23jTCAgNJzZX0e7kW-cLWGihb1o8dqDwSEoNLztj0JLHG0eqo9IWmsTHP2hG_veQmgHa2rghyfg892a4bQ')"
+    },
+    {
+      "title": "Barquisimeto → Caracas",
+      "tag": "Oferta Relámpago",
+      "discount": "-40%",
+      "price": "$12.00",
+      "original": "$20.00",
+      "ves": "Aprox. 432.00 VES por persona",
+      "icon": "flash_on",
+      "badgeBg": "accent",
+      "timeLeft": "01h 10m",
+      "image": "url('https://lh3.googleusercontent.com/aida-public/AB6AXuDjgvO2q3SoiXcp3qf7QUozlDh5cftADzCo9JYk8pwPhVkLSOblybueek6-R7N3spooyED5fvUeTrBCUUmPjgudgiPwn9roQJiQkcotFWjuKVD9K_kbUkidDAcqA09Mdr43VjPa07mi5xN6PJQM_DP_bC0IZFqfUTiov8S3NScSS4VoJeQXQu96zDP8TVE38qUx_VS7S50ZOFb6LlGWV-DY8NgSlm5sjD2QrT9FqXSJU7K2Y1LfNxzo3Sm0RfnbCeOW8juu3gT5Dw')"
+    },
+    {
+      "title": "Valencia → Maracaibo",
+      "tag": "Directo",
+      "discount": "-15%",
+      "price": "$25.00",
+      "original": "$29.50",
+      "ves": "Aprox. 900.00 VES por persona",
+      "icon": "directions_bus",
+      "badgeBg": "accent",
+      "timeLeft": "12h 05m",
+      "image": "url('https://lh3.googleusercontent.com/aida-public/AB6AXuDLYIw_zQg9cB6DCFlgy9b3iIPz_qTFFVge4njqwR_oPDyTT5I0SvpXd78iz1___t8FaZsHNzr71ySFISvRrWfYHcLY0tIaumsI3NxCIHb4M8HRh0nQINPYKZbXpE16PYCQ6NKNrwLxAfugxFV6Y7ERPk6PyYpGIhM7BblHmHxsjGdmdFecmWpD-LBeAPTNmds0PgQ6pdBCzqHadhrhsC255xPw8wSQrd38rNrjOCcBMabrnta7oZ06cKx27u0fOnw7Rjs266OUaQ')"
+    },
+    {
+      "title": "San Cristóbal → Barinas",
+      "tag": "Servicio Nocturno",
+      "discount": "-25%",
+      "price": "$18.00",
+      "original": "$24.00",
+      "ves": "Aprox. 648.00 VES por persona",
+      "icon": "bedtime",
+      "badgeBg": "accent",
+      "timeLeft": "08h 30m",
+      "image": "url('https://lh3.googleusercontent.com/aida-public/AB6AXuDwKtXwHxdpdDmh1pNENyX8hmXld9j6KGtklpgnrI2YJU0sT6pAa1_MXE88ja6kH1eJ_o-5V9jkyKCXQJKgqGPCnBUN_UKMkFH1DpBIYJAHgdqoyU_FcRrYrLubmd5s1jI_mYxiHsJWyi8Qiv3uNxkc2x1raRKXK2rtRnZtpdQr7GoEt3JJQWECT4PGsPqWPR710nDMXOWJvWsKHa6rbYNDFt7-3YBJBS2BDpSiFJp6PLmc0h4v9_e1qWoK8CJH2R99QvJBgmmDSg')"
+    },
+    {
+      "title": "Maracay → Coro",
+      "tag": "Últimos Asientos",
+      "discount": "-50%",
+      "price": "$10.00",
+      "original": "$20.00",
+      "ves": "Aprox. 360.00 VES por persona",
+      "icon": "local_fire_department",
+      "badgeBg": "accent",
+      "timeLeft": "00h 45m",
+      "image": "url('https://lh3.googleusercontent.com/aida-public/AB6AXuDVYUGKy2NBImitKPr53e3RvwIpu8s9mKTB0Pxkx0RjI8QRV4n9c8SakZLHppirbbGbWKz_jIftH0LLAXdsWnc8yXNl3YPrX8n89KYetxLrA6uOXQtb0XCRd77wegtPhTjrig2sfMYN2B952YOlcml96WoXiDIi7IDJKlQZmw6FFGkZBRs25TNK-fKpHFglTKSfwLuLyQVwvvq97vD5O2uUl4w6ExKnIb_G7XraA7cTLstq93x_HKl0Pvp1yokn6n80yQkTQ3UOfw')"
+    }
+  ]
+}

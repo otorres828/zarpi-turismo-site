@@ -1,0 +1,24 @@
+{
+  "articles": {
+    "pago-movil": {
+      "title": "¿Cómo realizar un Pago Móvil correctamente?",
+      "content": "Aquí va el contenido completo y detallado para realizar un Pago Móvil correctamente. (Dummy)"
+    },
+    "pagos-internacionales": {
+      "title": "Métodos de pago internacionales (Zelle y Tarjetas)",
+      "content": "Aquí va el contenido completo sobre métodos de pago internacionales. (Dummy)"
+    },
+    "pago-pendiente": {
+      "title": "¿Por qué mi pago aparece como 'Pendiente'?",
+      "content": "Aquí va la explicación sobre pagos pendientes y qué hacer. (Dummy)"
+    },
+    "pagos-taquilla": {
+      "title": "Pagos en Taquilla y Terminales",
+      "content": "Aquí va la guía para pagos en taquilla y terminales. (Dummy)"
+    },
+    "facturacion": {
+      "title": "Facturación y Recibos Digitales",
+      "content": "Aquí va la información sobre facturación y recibos digitales. (Dummy)"
+    }
+  }
+}

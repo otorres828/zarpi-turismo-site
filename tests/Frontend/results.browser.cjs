@@ -1,0 +1,60 @@
+const {test} = require('node:test');
+const assert = require('node:assert/strict');
+const {chromium} = require(process.env.PLAYWRIGHT_MODULE_PATH || 'playwright');
+
+test('Alpine filters update the UI and URL without backend requests, including mobile', {timeout:90000}, async () => {
+    const browser = await chromium.launch({channel: 'msedge', headless:true});
+    try {
+        const page = await browser.newPage({viewport:{width:1440,height:1000}});
+        const errors=[]; page.on('pageerror', error => errors.push(error.message));
+        const base=process.env.APP_TEST_URL || 'http://localhost:8000';
+        const day=new Date(); day.setUTCDate(day.getUTCDate()+2);
+        const date=day.toISOString().slice(0,10);
+        await page.goto(base+'/resultados?origen=Caracas&destino=Valencia&fecha='+date);
+        const count=async n => page.waitForFunction(n => document.querySelectorAll('[data-trip-id]').length===n,n);
+        const first=async id => page.waitForFunction(id => document.querySelector('[data-trip-id]')?.dataset.tripId===id,id);
+        await count(8);
+        const calls=[];
+        const listener=request=>{if(['xhr','fetch','document'].includes(request.resourceType()) && request.url().startsWith(base)) calls.push(request.url());};
+        page.on('request',listener);
+        await page.getByRole('button',{name:/Autobús/}).click(); await count(6);
+        await page.getByRole('checkbox',{name:'Buscama',exact:true}).check(); await count(1);
+        await page.getByRole('button',{name:/Carro por puesto/}).click(); await count(2);
+        await page.locator('#desktop-minUsd').fill('24'); await count(1);
+        await page.getByRole('button',{name:'Tarde',exact:true}).click(); await count(0);
+        const afternoon = page.getByRole('button',{name:'Tarde',exact:true});
+        assert.equal(await afternoon.getAttribute('aria-pressed'), 'true');
+        assert.equal(await afternoon.locator('.material-symbols-outlined').innerText(), 'check_circle');
+        await page.waitForFunction(() => getComputedStyle(document.querySelector('.departure-slot[aria-pressed="true"]')).backgroundColor === 'rgb(23, 161, 207)');
+        await page.getByRole('button',{name:'Tarde',exact:true}).click(); await count(1);
+        await page.getByRole('button',{name:'Reiniciar',exact:true}).click(); await count(8);
+        await page.getByRole('button',{name:'Más Rápido',exact:true}).click(); await first('trip-7');
+        await page.getByRole('button',{name:'Más Temprano',exact:true}).click(); await first('carro-demo-1');
+        await page.getByRole('button',{name:'Día siguiente',exact:true}).click();
+        await page.waitForFunction(date=>new URL(location.href).searchParams.get('fecha')!==date,date);
+        const selectedDate=new URL(page.url()).searchParams.get('fecha');
+        await page.getByRole('button',{name:/Carro por puesto/}).click(); await count(2);
+        if(process.env.RESULTS_SCREENSHOT) await page.screenshot({path:process.env.RESULTS_SCREENSHOT,animations:'disabled'});
+        await page.setViewportSize({width:390,height:844});
+        await page.getByRole('button',{name:'Filtros',exact:true}).click();
+        await page.getByRole('dialog').waitFor({state:'visible'});
+        await page.locator('#mobile-minUsd').fill('24'); await count(1);
+        await page.getByRole('button',{name:'Ver resultados',exact:true}).click();
+        await page.getByRole('dialog').waitFor({state:'hidden'});
+        assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth>innerWidth),false);
+        assert.deepEqual(calls,[], 'Filtering must not issue backend requests');
+        page.off('request',listener);
+        await page.reload(); await count(1);
+        assert.equal(new URL(page.url()).searchParams.get('fecha'),selectedDate);
+        assert.equal(await page.getByRole('button',{name:/Carro por puesto/}).getAttribute('aria-pressed'),'true');
+        const link=page.getByRole('link',{name:/Ver detalle del viaje/}).first();
+        const href=new URL(await link.getAttribute('href'),base);
+        assert.equal(href.searchParams.get('fecha'),selectedDate);
+        assert.equal(href.searchParams.get('transporte'),'carro');
+        await link.click(); await page.getByRole('heading',{name:'Confirma tu itinerario'}).waitFor();
+        await page.goBack(); await count(1);
+        assert.deepEqual(errors,[]);
+        console.log('Backend requests during filtering: '+calls.length);
+    } finally { await browser.close(); }
+});
+

@@ -1,0 +1,29 @@
+{
+  "articles": [
+    {
+      "id": "pago-movil",
+      "title": "¿Cómo realizar un Pago Móvil correctamente?",
+      "description": "Aprende los pasos para registrar tu pago, los datos bancarios requeridos y cómo validar el número de referencia de tu transacción."
+    },
+    {
+      "id": "pagos-internacionales",
+      "title": "Métodos de pago internacionales (Zelle y Tarjetas)",
+      "description": "Información sobre cómo utilizar Zelle, tarjetas de débito/crédito internacionales y los tiempos de aprobación para estos métodos."
+    },
+    {
+      "id": "pago-pendiente",
+      "title": "¿Por qué mi pago aparece como \"Pendiente\"?",
+      "description": "Conoce los tiempos de verificación bancaria y qué hacer si tu comprobante no ha sido validado después de 30 minutos."
+    },
+    {
+      "id": "pagos-taquilla",
+      "title": "Pagos en Taquilla y Terminales",
+      "description": "Guía sobre cómo pagar en efectivo (Bolívares/Divisas) directamente en los terminales aliados antes de abordar."
+    },
+    {
+      "id": "facturacion",
+      "title": "Facturación y Recibos Digitales",
+      "description": "Dónde descargar tu factura legal y el desglose de impuestos (IVA/IGTF) aplicados a tu compra de boleto."
+    }
+  ]
+}

@@ -1,0 +1,175 @@
+[
+  {
+    "id": "trip-1",
+    "operator": "Aeroexpresos",
+    "service_id": 2,
+    "service": "Buscama",
+    "logo": "https://lh3.googleusercontent.com/aida-public/AB6AXuC9H-U8X1mUJv0ANz0HFkW4SUPk1pSdsLQM5uIhpG7Y8zn_Wx-KuuxZ13mBmVrpROe6ea4fl9aCKJwpiTSKrD9sd63SETj0km7gajkol2YAu32ZZbnPgox3Hp2kTjdAQfdiFTU1dMw6AEbO74E7R6IxN7AW4OVwNqVGojYbeJa2BXKCLv39KHyIuN1HiP-F6kRc5DP0zH2D0B5ud0frCk3xz1M6tNDTTcC2ybnYF8552B0zaG2R2zuZeucFLZs4cRo_v8PiBi7Yxg",
+    "originTime": "08:30 PM",
+    "originLabel": "{origen} (La Bandera)",
+    "duration": "80h 30m",
+    "destinationTime": "07:00 AM",
+    "destinationLabel": "{destino} (Terminal)",
+    "amenities": [
+      "wifi",
+      "ac_unit",
+      "power"
+    ],
+    "priceUsd": 35,
+    "priceVes": "1,230 VES",
+    "seatsLeft": 3
+  },
+  {
+    "id": "trip-2",
+    "operator": "Peli Express",
+    "service_id": 1,
+    "service": "Ejecutivo",
+    "logo": "https://lh3.googleusercontent.com/aida-public/AB6AXuBffeKYPFipt3xUmUuI_pDVHhUk7lx4GSZlYrpzklBAHUqdjPY6Ox25hI2LWeecUN5EABQk5sjVQYMb0G6TBml6DJz-jx-628Mah1gtejp7RbeuCQppP2TShwxfhBgx4ZJJmxuI4aLvB4z1KTGiW6RQG2Y1eIaULMFukUdeJcWpAJlyfyHi_MzV0BNYIqxaapiG_hp1lovSvciyypxyT7sDdSqD93igioBlLlmWsH-oZwaFwjMJx64V-zRaXxDHvYbEyTyDhYCS7g",
+    "originTime": "10:00 AM",
+    "originLabel": "{origen} (Terminal)",
+    "duration": "7h 00m",
+    "destinationTime": "07:00 AM",
+    "destinationLabel": "{destino} (Centro)",
+    "amenities": [
+      "ac_unit",
+      "tv"
+    ],
+    "priceUsd": 60,
+    "priceVes": "980 VES"
+  },
+  {
+    "id": "trip-3",
+    "operator": "Peli Express",
+    "service_id": 3,
+    "service": "Semi cama",
+    "logo": "https://lh3.googleusercontent.com/aida-public/AB6AXuBffeKYPFipt3xUmUuI_pDVHhUk7lx4GSZlYrpzklBAHUqdjPY6Ox25hI2LWeecUN5EABQk5sjVQYMb0G6TBml6DJz-jx-628Mah1gtejp7RbeuCQppP2TShwxfhBgx4ZJJmxuI4aLvB4z1KTGiW6RQG2Y1eIaULMFukUdeJcWpAJlyfyHi_MzV0BNYIqxaapiG_hp1lovSvciyypxyT7sDdSqD93igioBlLlmWsH-oZwaFwjMJx64V-zRaXxDHvYbEyTyDhYCS7g",
+    "originTime": "10:00 PM",
+    "originLabel": "{origen} (Terminal)",
+    "duration": "12h 00m",
+    "destinationTime": "07:00 AM",
+    "destinationLabel": "{destino} (Centro)",
+    "amenities": [
+      "ac_unit",
+      "tv"
+    ],
+    "priceUsd": 75,
+    "priceVes": "980 VES"
+  },
+  {
+    "id": "trip-4",
+    "operator": "Peli Express",
+    "service_id": 3,
+    "service": "Semi cama",
+    "logo": "https://lh3.googleusercontent.com/aida-public/AB6AXuBffeKYPFipt3xUmUuI_pDVHhUk7lx4GSZlYrpzklBAHUqdjPY6Ox25hI2LWeecUN5EABQk5sjVQYMb0G6TBml6DJz-jx-628Mah1gtejp7RbeuCQppP2TShwxfhBgx4ZJJmxuI4aLvB4z1KTGiW6RQG2Y1eIaULMFukUdeJcWpAJlyfyHi_MzV0BNYIqxaapiG_hp1lovSvciyypxyT7sDdSqD93igioBlLlmWsH-oZwaFwjMJx64V-zRaXxDHvYbEyTyDhYCS7g",
+    "originTime": "9:00 AM",
+    "originLabel": "{origen} (Terminal)",
+    "duration": "6h 00m",
+    "destinationTime": "07:00 AM",
+    "destinationLabel": "{destino} (Centro)",
+    "amenities": [
+      "ac_unit",
+      "tv"
+    ],
+    "priceUsd": 80,
+    "priceVes": "980 VES"
+  },
+  {
+    "id": "trip-5",
+    "operator": "Global Express",
+    "service_id": 3,
+    "service": "Semi cama",
+    "logo": "https://lh3.googleusercontent.com/aida-public/AB6AXuDDHBi9D7l7A5wgHtv9XvnnzK9Bok7mJXDkSjDTAO7OIjBn0I3d9JPMwhAqOT4qWYD9FbABHBthk4e3THJmk10Law1R65PfIrujcPTDjz3mtlC-YDRQU9Jsprd5dV5AeE6mJ0e9eer95F9Y4zi3q3U_LiRp0q4V4SpOVxYxV0tcte5Q-Ltuu9zMDLCeP8NMUFqYLK6eIB5FDIS1ERcZ8nDu6ikXpp_7z85Cnv52rAaujw8nT-Od-_4WAfmaaWPZ_iQIwTfHsXIptQ",
+    "originTime": "06:00 AM",
+    "originLabel": "{origen} (La Bandera)",
+    "duration": "18h 00m",
+    "destinationTime": "05:00 PM",
+    "destinationLabel": "{destino} (Terminal)",
+    "amenities": [
+      "schedule"
+    ],
+    "priceUsd": 150,
+    "priceVes": "Agotado",
+    "soldOut": true
+  },
+  {
+    "id": "trip-6",
+    "operator": "Peli Express",
+    "service_id": 1,
+    "service": "Ejecutivo",
+    "logo": "https://lh3.googleusercontent.com/aida-public/AB6AXuBffeKYPFipt3xUmUuI_pDVHhUk7lx4GSZlYrpzklBAHUqdjPY6Ox25hI2LWeecUN5EABQk5sjVQYMb0G6TBml6DJz-jx-628Mah1gtejp7RbeuCQppP2TShwxfhBgx4ZJJmxuI4aLvB4z1KTGiW6RQG2Y1eIaULMFukUdeJcWpAJlyfyHi_MzV0BNYIqxaapiG_hp1lovSvciyypxyT7sDdSqD93igioBlLlmWsH-oZwaFwjMJx64V-zRaXxDHvYbEyTyDhYCS7g",
+    "originTime": "10:00 PM",
+    "originLabel": "{origen} (Terminal)",
+    "duration": "7h 20m",
+    "destinationTime": "07:00 AM",
+    "destinationLabel": "{destino} (Centro)",
+    "amenities": [
+      "ac_unit",
+      "tv"
+    ],
+    "priceUsd": 15,
+    "priceVes": "980 VES"
+  },
+  {
+    "id": "trip-7",
+    "operator": "Peli Express",
+    "service_id": 1,
+    "service": "Ejecutivo",
+    "logo": "https://lh3.googleusercontent.com/aida-public/AB6AXuBffeKYPFipt3xUmUuI_pDVHhUk7lx4GSZlYrpzklBAHUqdjPY6Ox25hI2LWeecUN5EABQk5sjVQYMb0G6TBml6DJz-jx-628Mah1gtejp7RbeuCQppP2TShwxfhBgx4ZJJmxuI4aLvB4z1KTGiW6RQG2Y1eIaULMFukUdeJcWpAJlyfyHi_MzV0BNYIqxaapiG_hp1lovSvciyypxyT7sDdSqD93igioBlLlmWsH-oZwaFwjMJx64V-zRaXxDHvYbEyTyDhYCS7g",
+    "originTime": "10:00 PM",
+    "originLabel": "{origen} (Terminal)",
+    "duration": "3h 00m",
+    "destinationTime": "07:00 AM",
+    "destinationLabel": "{destino} (Centro)",
+    "amenities": [
+      "ac_unit",
+      "tv"
+    ],
+    "priceUsd": 31,
+    "priceVes": "980 VES"
+  },
+  {
+    "id": "carro-demo-1",
+    "transport": "carro",
+    "routes": [["Caracas", "Valencia"], ["Valencia", "Caracas"]],
+    "operator": "Ruta compartida · Demo",
+    "service_id": null,
+    "service": "Sedán · 4 puestos",
+    "logo": null,
+    "originTime": "08:00 AM",
+    "originLabel": "{origen} (Punto de encuentro demo)",
+    "duration": "3h 30m",
+    "destinationTime": "11:30 AM",
+    "destinationLabel": "{destino} (Punto de llegada demo)",
+    "amenities": ["ac_unit"],
+    "priceUsd": 25,
+    "priceVes": null,
+    "seatsLeft": 3,
+    "departureType": "fixed",
+    "meetingPoint": "Punto de encuentro de demostración. La dirección exacta debe confirmarse con el operador.",
+    "baggage": "1 bolso de mano por persona (demo)",
+    "cancellation": "Condiciones por confirmar con el operador"
+  },
+  {
+    "id": "carro-demo-2",
+    "transport": "carro",
+    "routes": [["Caracas", "Valencia"], ["Valencia", "Caracas"]],
+    "operator": "Viaje compartido · Demo",
+    "service_id": null,
+    "service": "Van · 6 puestos",
+    "logo": null,
+    "originTime": "02:00 PM",
+    "originLabel": "{origen} (Punto de encuentro demo)",
+    "duration": "4h 00m",
+    "destinationTime": "06:00 PM",
+    "destinationLabel": "{destino} (Punto de llegada demo)",
+    "amenities": ["ac_unit", "power"],
+    "priceUsd": 22,
+    "priceVes": null,
+    "seatsLeft": 4,
+    "departureType": "when_full",
+    "meetingPoint": "Punto de encuentro de demostración. La dirección exacta debe confirmarse con el operador.",
+    "baggage": "1 bolso de mano por persona (demo)",
+    "cancellation": "Condiciones por confirmar con el operador"
+  }
+]
+

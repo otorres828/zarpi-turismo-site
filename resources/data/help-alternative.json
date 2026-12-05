@@ -1,0 +1,20 @@
+{
+  "faqs": [
+    {
+      "question": "¿Cómo cambio o cancelo mi pasaje?",
+      "answer": "Ingresa con tu cuenta, ve a Mis Viajes, selecciona el boleto y elige Reprogramar o Cancelar según las políticas de la ruta."
+    },
+    {
+      "question": "No recibí mi boleto en el correo",
+      "answer": "Revisa la carpeta de spam. Si no aparece, descarga el PDF desde Mis Viajes o contáctanos con tu número de referencia."
+    },
+    {
+      "question": "¿Qué métodos de pago aceptan?",
+      "answer": "Pago Móvil, transferencias bancarias nacionales y tarjetas de crédito/débito emitidas en Venezuela."
+    },
+    {
+      "question": "¿Cómo solicito factura fiscal?",
+      "answer": "Envíanos tus datos fiscales y número de compra a facturacion@Parada.com dentro de las 24 horas posteriores a la compra."
+    }
+  ]
+}
