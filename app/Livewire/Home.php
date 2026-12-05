@@ -2,13 +2,9 @@
 
 namespace App\Livewire;
 
-use App\Services\HomeService;
-use Illuminate\Http\Client\ConnectionException;
-use Illuminate\Http\Client\RequestException;
 use Livewire\Attributes\Layout;
 use Livewire\Attributes\Locked;
 use Livewire\Component;
-use UnexpectedValueException;
 
 #[Layout('layouts.home')]
 class Home extends Component
@@ -19,33 +15,22 @@ class Home extends Component
     #[Locked]
     public array $agencias = [];
 
-    #[Locked]
-    public string $errorCarga = '';
-
     public function mount(): void
     {
-        $this->cargar();
+        $this->destinos = array_map(function (array $destino) {
+            $destino['imagen_url'] = asset($destino['imagen']);
+
+            return $destino;
+        }, config('home-turismo.destinos', []));
+        $this->agencias = array_map(function (array $agencia) {
+            $agencia['logo_url'] = isset($agencia['logo_url']) ? asset($agencia['logo_url']) : null;
+
+            return $agencia;
+        }, config('home-turismo.agencias', []));
     }
 
     public function render()
     {
         return view('livewire.home');
-    }
-
-    public function reintentar(): void
-    {
-        $this->cargar();
-    }
-
-    protected function cargar(): void
-    {
-        $this->errorCarga = '';
-        try {
-            $data = app(HomeService::class)->general();
-            $this->destinos = $data['destinos'];
-            $this->agencias = $data['agencias'];
-        } catch (ConnectionException|RequestException|UnexpectedValueException $exception) {
-            $this->errorCarga = 'No pudimos cargar los destinos y agencias. Intenta nuevamente.';
-        }
     }
 }

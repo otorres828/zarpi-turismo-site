@@ -1,9 +1,5 @@
 # Footer
 
-Incluye logo enlazado al inicio, «Conectamos caminos. Acercamos historias.», navegación de viaje, ayuda y cuenta, y «Venezuela, siempre en movimiento.».
+home.footer presenta Zarpi Travel, enlaces a los destinos y agencias, contacto@zarpitravel.com y el año actual. En contexto de agencia muestra el teléfono público únicamente si el contrato lo proporciona.
 
-Buscar pasajes y Descubrir destinos apuntan a las anclas del home. Consultar mi reserva, Centro de ayuda, Iniciar sesión y Crear mi cuenta apuntan a `lookup`, `help`, `login` y `register` con `wire:navigate`.
-
-El copyright obtiene el año con `now()->year`. Las columnas se adaptan a pantallas pequeñas. El espacio inferior de `.rodando-home` permite acceder al contenido final sin que la barra móvil lo tape permanentemente.
-
-Fuentes: `resources/views/components/home/footer.blade.php` y `resources/css/home.css`.
+El pie no enlaza a módulos de ayuda, reserva o promociones de autobuses que aún no están adaptados. Las rutas internas conservan wire:navigate. Los créditos de las imágenes de la maqueta están documentados y enlazados desde la sección Destinos.

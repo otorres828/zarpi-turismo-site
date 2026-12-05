@@ -25,7 +25,7 @@
                 <div class="home-tour-search-field">
 
                     <label for="home-busqueda">{{ $agencia ? 'Paquete o programación' : 'Destino o agencia' }}</label>
-                    <input id="home-busqueda" type="search" x-model.debounce.200ms="busqueda" maxlength="100" placeholder="{{ $agencia ? 'Busca por nombre de paquete o salida' : 'Mochima, Mérida, BeachCamp…' }}" autocomplete="off" aria-controls="{{ $agencia ? 'proximos-viajes' : 'destinos' }}">
+                    <input id="home-busqueda" type="search" x-model.debounce.200ms="busqueda" maxlength="100" placeholder="{{ $agencia ? 'Busca por nombre de paquete o salida' : 'Escribe un destino o el nombre de una agencia' }}" autocomplete="off" aria-controls="{{ $agencia ? 'proximos-viajes' : 'destinos' }}">
 
                 </div>
 

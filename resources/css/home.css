@@ -228,3 +228,28 @@
     .home-featured-content { gap: 24px; }
     .home-load-error { padding: 24px; }
 }
+.home-photo-credits { font-size: 10px; color: #7b8799; margin-top: 14px; line-height: 1.7; }
+.home-photo-credits a { text-decoration: underline; text-underline-offset: 2px; }
+.home-agencies .home-section-heading h2 { font-size: clamp(24px, 2.5vw, 33px); line-height: 1.25; min-width: 0; }
+.home-agencies .home-section-heading .home-eyebrow { color: var(--cyan); font-size: 10px; margin-bottom: 12px; }
+/* Logos de agencias: desplazamiento nativo, teclado y gestos táctiles. */
+.home-carousel-controls { display: flex; gap: 10px; flex-shrink: 0; }
+.home-carousel-arrow { display: grid; place-items: center; width: 44px; height: 44px; border: 1px solid #d8e2ed; border-radius: 50%; background: #fff; color: #091c3b; font-size: 22px; cursor: pointer; }
+.home-carousel-arrow:hover { color: #0091ff; border-color: #0091ff; background: #f2f8fe; }
+.home-agency-carousel { display: flex; gap: 24px; overflow-x: auto; scroll-snap-type: x mandatory; overscroll-behavior-x: contain; list-style: none; margin: 0; padding: 8px 2px 20px; scrollbar-width: thin; scrollbar-color: #cedcea transparent; }
+.home-agency-slide { flex: 0 0 calc((100% - 96px) / 5); min-width: 0; scroll-snap-align: start; }
+.home-agency-logo-link { display: flex; align-items: center; justify-content: center; height: 112px; padding: 14px; border: 1px solid #e7edf5; border-radius: 14px; background: #fff; transition: border-color .2s, background .2s; }
+.home-agency-logo-link:hover { border-color: #0091ff; background: #f8fbff; }
+.home-agency-logo-link img { display: block; width: 100%; height: 80px; object-fit: contain; }
+.home-agency-wordmark { font-weight: 800; text-align: center; color: #285a76; }
+@media (max-width: 1000px) {
+    .home-agency-slide { flex-basis: calc((100% - 48px) / 3); }
+}
+@media (max-width: 640px) {
+    .home-agencies .home-section-heading { flex-direction: row; align-items: flex-end; gap: 14px; }
+    .home-agencies .home-section-heading h2 { font-size: 23px; }
+    .home-carousel-controls { gap: 6px; }
+    .home-carousel-arrow { width: 36px; height: 36px; font-size: 19px; }
+    .home-agency-carousel { gap: 14px; }
+    .home-agency-slide { flex-basis: 70%; }
+}

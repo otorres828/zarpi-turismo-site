@@ -1,4 +1,4 @@
-# Documentación de Rodando — sitio público
+# Documentación de Zarpi Travel — sitio turístico
 
 - [Home](home/README.md): secciones y presentación de la página de inicio.
 - [Lógica de negocio](logica/README.md): consultas, estados y validaciones.
@@ -11,3 +11,6 @@ Actualizar los documentos junto con cada cambio de implementación. Mantener la 
 - [Login de pasajeros](modulos/auth/login.md)
 
 - [Registro de viajeros](modulos/auth/register.md)
+
+- [Home de turismo: maqueta general y API de agencia](home/README.md)
+- [Servicio del Home de agencia](servicios/home.md)

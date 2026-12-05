@@ -8,35 +8,15 @@ use UnexpectedValueException;
 
 class HomeService
 {
-    public function general(): array
-    {
-        $data = $this->consultar('/v1/home');
-        $this->validar($data, [
-            'destinos' => ['present', 'array', 'list'],
-            'destinos.*.id' => ['required', 'integer', 'min:1'],
-            'destinos.*.agencia_id' => ['required', 'integer', 'min:1'],
-            'destinos.*.nombre' => ['required', 'string'],
-            'agencias' => ['present', 'array', 'list'],
-            'agencias.*.id' => ['required', 'integer', 'min:1'],
-            'agencias.*.nombre' => ['required', 'string'],
-        ]);
-        $data['destinos'] = array_map(function (array $destino) {
-            $destino['imagen_url'] = $this->imagen($destino['imagen_url'] ?? null);
-
-            return $destino;
-        }, $data['destinos']);
-        $data['agencias'] = array_map(function (array $agencia) {
-            $agencia['logo_url'] = $this->imagen($agencia['logo_url'] ?? null);
-
-            return $agencia;
-        }, $data['agencias']);
-
-        return $data;
-    }
-
     public function agencia(int $agenciaId): array
     {
         $data = $this->consultar('/v1/agencias/'.$agenciaId.'/home');
+        // El contrato actual solo incluye secciones; no exige ampliar la API con identidad.
+        $data['agencia'] ??= [
+            'id' => $agenciaId,
+            'nombre' => 'Agencia de viajes',
+            'logo_url' => null,
+        ];
         $this->validar($data, [
             'agencia.id' => ['required', 'integer', 'in:'.$agenciaId],
             'agencia.nombre' => ['required', 'string'],
@@ -72,7 +52,7 @@ class HomeService
     {
         $base = rtrim((string) config('services.api.base_url'), '/');
         $response = Http::acceptJson()->connectTimeout(5)->timeout(15)->get($base.$ruta);
-        abort_if($response->status() === 404, 404);
+        abort_if($response->status() === 404 && str_starts_with($ruta, '/v1/agencias/'), 404);
         $response->throw();
         $data = $response->json();
         if (! is_array($data)) {

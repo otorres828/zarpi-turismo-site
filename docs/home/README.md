@@ -1,20 +1,36 @@
-# Home
+# Home de Zarpi Travel — turismo
 
-La ruta `/`, llamada `home`, renderiza `App\Livewire\Home`, la vista `livewire.home` y el layout `layouts.home`. Es una página pública.
+Las rutas / y /home renderizan App\Livewire\Home con layouts.home. En esta etapa el Home general es una maqueta con datos locales: no consulta la API, no lee la base de datos del CRM y no existe un endpoint general nuevo.
 
-## Secciones en orden
+Los destinos y agencias de ejemplo están separados en config/home-turismo.php. Son contenido para revisar diseño y navegación, no una relación comercial ni disponibilidad confirmada. Los identificadores de sus enlaces también son de muestra.
+
+## Secciones
 
 1. [Header y navegación móvil](header.md).
-2. [Hero y buscador](hero.md).
+2. [Hero y filtro local](hero.md).
 3. [Destinos](destinos.md).
-4. [Cómo viajar y banner](banner.md).
+4. [Cómo elegir una experiencia](banner.md).
 5. [Agencias](agencias.md).
 6. [Footer](footer.md).
 
-La lógica del buscador se documenta en [home-search](../logica/home-search.md).
+Se conserva la estructura de componentes del proyecto copiado y su CSS, adaptada a paquetes turísticos. Las portadas de destinos son cuadradas; se muestran tres columnas en escritorio, dos en tablet y una en móvil. La barra inferior móvil mantiene cuatro accesos.
 
-## Presentación
+El filtro Alpine se aplica a las tarjetas ya cargadas. Ignora mayúsculas, acentos y espacios exteriores. No consulta terminales, no hace solicitudes y se reinicia al navegar mediante Livewire.
 
-`resources/css/home.css` concentra los estilos bajo `.rodando-home`. El layout carga Plus Jakarta Sans, Outfit para el título del hero, Material Symbols, Vite y Livewire. El breakpoint móvil es hasta 640px; hasta 1000px existen ajustes intermedios. Se reserva espacio inferior para la barra móvil y el área segura del dispositivo. Las transiciones se desactivan con preferencia de movimiento reducido.
+## Agencia y API existente
 
-Fuentes: `routes/web.php`, `app/Livewire/Home.php`, `resources/views/livewire/home.blade.php`, `resources/views/layouts/home.blade.php` y `resources/css/home.css`.
+/agencias/{agencia_id} permanece separado en App\Livewire\Agencias\HomeAgencia y consume exclusivamente GET /api/v1/agencias/{id}/home mediante HomeService. No se modificó el CRM ni se añadió GET /api/v1/home.
+
+CMS_URL conserva la URL indicada por Oliver: https://crm.zarpitravel.com/api/. El contrato actual de agencia tiene banner_home, proximos_viajes, banner_destacado y destinos_destacados. No contiene identidad pública de agencia: la vista utiliza el título genérico Agencia de viajes cuando ese campo no está disponible. La identidad definitiva se abordará al trabajar ese Home; no se deduce de los IDs de muestra.
+
+La compra, el checkout y los dominios propios quedan para las siguientes etapas. Ningún botón de esta maqueta crea reservas ni confirma pagos.
+
+## Verificación
+
+- php vendor/bin/phpunit --filter "HomeTurismoTest|ExampleTest" --do-not-cache-result
+- node tests/Frontend/home-turismo.cjs
+- npm run build
+
+Las pruebas del Home general bloquean solicitudes HTTP inesperadas y verifican que no se consume la API. Las de agencia simulan el contrato actual, sin datos de producción. La revisión en Chrome comprueba escritorio, móvil, ausencia de desbordamiento, imágenes, filtro y navegación Livewire.
+
+Fotografías y fuentes: [Créditos](creditos.md).

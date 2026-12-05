@@ -1,11 +1,7 @@
-# Hero y buscador
+# Hero y búsqueda local
 
-Presenta «Explora. Descubre. Vive Venezuela.» y «Tu destino, tu viaje, tu próxima historia.». La última línea del título es naranja.
+home.hero conserva la estructura de presentación del proyecto de referencia y utiliza una imagen de turismo sin autobuses. El Home general presenta Explora, Descubre, Vive Venezuela y una búsqueda por destino o agencia.
 
-La imagen local `public/assets/img/home/hero-coast-bus.png` cubre el fondo y tiene prioridad de carga alta. Su texto alternativo la identifica como ilustrativa. Un degradado facilita la lectura y permite ver el paisaje a la derecha.
+El formulario usa Alpine, x-model.debounce.200ms y el componente de script compartido home.filtro-script. Filtra únicamente los datos de la maqueta ya cargados, sin consultar la API. Enviar el formulario desplaza a Destinos; no genera una búsqueda de terminales o pasajes.
 
-El panel `#buscar-viaje` contiene «¿A dónde vamos?» y `livewire:components.search-form`: origen, destino, fecha de salida y Buscar pasajes. Los campos incluyen iconos y bordes redondeados. Consultas y validación: [home-search](../logica/home-search.md).
-
-En escritorio aparecen Reserva fácil, Pasaje digital y Viaja por Venezuela. Hasta 640px esa lista y su separador se ocultan; el formulario pasa a una columna y la imagen se adapta a la zona superior. Los beneficios son contenido promocional: el envío todavía no inicia una reserva.
-
-Fuentes: `resources/views/components/home/hero.blade.php`, `resources/views/livewire/search-form.blade.php` y `resources/css/home.css`.
+En un Home de agencia se reutiliza la presentación con su banner de API y filtro por paquete o programación.

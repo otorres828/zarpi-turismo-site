@@ -1,9 +1,7 @@
 # Destinos
 
-La sección `#destinos` presenta «Un país. Mil maneras de vivirlo.» y tres tarjetas estáticas: Mérida (Andes), Puerto La Cruz (Oriente) y San Cristóbal (Táchira).
+home.destinations recibe destinos y agenciaId opcional. El Home general entrega datos de muestra definidos en config/home-turismo.php; el Home de agencia entrega destinos_destacados de su endpoint existente.
 
-Cada tarjeta muestra imagen remota con carga diferida, región, frase y nombre. Son artículos informativos, sin enlaces ni consultas de disponibilidad. Planear un viaje conduce a `#buscar-viaje`; no preselecciona un destino.
+Las tarjetas usan portadas cuadradas y muestran destino, región y agencia. Una imagen ausente se representa con un icono de paisaje. No se inventan puntuaciones: únicamente se muestran cuando la API las entrega.
 
-En escritorio hay tres columnas, con la primera más ancha. Hasta 1000px tienen igual ancho; hasta 640px se apilan.
-
-Fuentes: `resources/views/components/home/destinations.blade.php` y `resources/css/home.css`.
+Los enlaces mantienen la ruta /agencias/{agencia_id} y el ancla de próximas salidas. En la maqueta general esos IDs son de muestra. Se incluyen estados vacíos del catálogo y de la búsqueda.

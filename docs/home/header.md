@@ -1,17 +1,7 @@
-# Header y navegación móvil
+# Cabecera del Home turístico
 
-En escritorio muestra logo enlazado al inicio, Destinos (`#destinos`), Cómo viajar (`#como-viajar`), Mi reserva (`lookup`), Ayuda (`help`), Iniciar sesión (`login`) y Registrarme (`register`). Las opciones usan peso 700. Hasta 1000px se oculta Iniciar sesión del header.
+home.header conserva la estructura visual de marca, navegación y llamada a la acción. En el Home general enlaza a Destinos, Agencias y Cómo elegir tu viaje. No expone accesos al buscador de autobuses ni a pantallas heredadas que fueron retiradas.
 
-Hasta 640px el header muestra únicamente el logo centrado. Se ocultan las opciones superiores y la cuenta; aparece una barra fija inferior:
+home.mobile-nav presenta Inicio, Destinos, Agencias y Contacto. En el contexto de agencia sustituye Agencias por Salidas. Los enlaces internos a páginas usan rutas Laravel y wire:navigate; las secciones se abren mediante sus anclas.
 
-| Opción | Destino |
-| --- | --- |
-| Inicio | Ruta `home` |
-| Destinos | Ancla `#destinos` |
-| Mi reserva | Ruta `lookup` |
-| Ayuda | Ruta `help` |
-| Cuenta | Ruta `login` |
-
-Inicio tiene `aria-current="page"` y color naranja. Este estado es fijo: no cambia al desplazarse a Destinos. Los enlaces a páginas usan `wire:navigate`. La barra respeta el área segura inferior y tiene estilos de foco para teclado.
-
-Fuentes: `resources/views/components/home/header.blade.php` y `resources/css/home.css`.
+La identidad general es Zarpi Travel. Los comentarios Blade mantienen el inventario real de componentes.

@@ -1,14 +1,13 @@
 {{--
-    HOME PÚBLICO — ZARPI TRAVEL
-    Muestra destinos y agencias asociados desde la API de turismo.
+    HOME GENERAL — MAQUETA DE ZARPI TRAVEL
+    Presenta destinos y agencias con datos locales de muestra. Su API queda pendiente.
 
     Componentes utilizados:
     - <x-home.header />: Marca, navegación y acceso a agencias.
     - <x-home.hero />: Presentación y filtro local de destinos.
-    - <x-home.estado-carga />: Error de consulta y reintento.
-    - <x-home.destinations />: Destinos reales con acceso a su agencia.
+    - <x-home.destinations />: Tarjetas de destinos de la maqueta.
     - <x-home.journey />: Orientación para elegir una experiencia.
-    - <x-home.agencies />: Agencias asociadas y enlaces a sus tiendas.
+    - <x-home.agencies />: Presentación de agencias y acceso a sus homes.
     - <x-home.footer />: Navegación y contacto de Zarpi Travel.
 --}}
 @section('title', 'Destinos y experiencias en Venezuela')
@@ -21,15 +20,11 @@
 
         <x-home.hero />
 
-        <x-home.estado-carga :mensaje="$errorCarga" />
+        <x-home.destinations :destinos="$destinos" />
 
-        @if (!$errorCarga)
-            <x-home.destinations :destinos="$destinos" />
+        <x-home.journey />
 
-            <x-home.journey />
-
-            <x-home.agencies :agencies="$agencias" />
-        @endif
+        <x-home.agencies :agencies="$agencias" />
 
     </main>
 
