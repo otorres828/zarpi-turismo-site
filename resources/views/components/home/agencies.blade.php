@@ -29,7 +29,7 @@
 
                 @forelse ($agencies as $agency)
                     <li class="home-agency-slide" id="agencia-{{ $agency['id'] }}">
-                        <a class="home-agency-logo-link" href="{{ route('agencias.home', ['agencia_id' => $agency['id']]) }}" wire:navigate aria-label="Conocer {{ $agency['nombre'] }}">
+                        <a class="home-agency-logo-link" href="{{ route('home') }}" wire:navigate aria-label="Conocer {{ $agency['nombre'] }}">
                             @if ($agency['logo_url'] ?? null)
                                 <img src="{{ $agency['logo_url'] }}" alt="{{ $agency['nombre'] }}" width="310" height="100" draggable="false">
                             @else

@@ -9,7 +9,7 @@
 
     <div class="home-container home-nav">
 
-        <a class="home-brand" href="{{ $agencia ? route('agencias.home', ['agencia_id' => $agencia['id']]) : route('home') }}" wire:navigate aria-label="{{ $agencia['nombre'] ?? 'Zarpi Travel' }}, inicio">
+        <a class="home-brand" href="{{ route('home') }}" wire:navigate aria-label="{{ $agencia['nombre'] ?? 'Zarpi Travel' }}, inicio">
             @if ($agencia)
                 @if ($agencia['logo_url'] ?? null)
                     <img class="home-logo home-agency-brand" src="{{ $agencia['logo_url'] }}" alt="{{ $agencia['nombre'] }}" width="190" height="70">
@@ -35,10 +35,10 @@
         <div class="home-account home-desktop-cta">
             @auth
                 <span class="home-profile-label">Mi perfil</span>
-                <livewire:perfil.cuenta-menu />
+                <a class="home-login" href="{{ route('home') }}" wire:navigate>Mi perfil</a>
             @else
-                <a class="home-login" href="{{ route('login') }}" wire:navigate>Iniciar sesión</a>
-                <a class="home-button home-button-small" href="{{ route('register') }}" wire:navigate>
+                <a class="home-login" href="{{ route('home') }}" wire:navigate>Iniciar sesión</a>
+                <a class="home-button home-button-small" href="{{ route('home') }}" wire:navigate>
                     Registrarse <span aria-hidden="true">↗</span>
                 </a>
             @endauth

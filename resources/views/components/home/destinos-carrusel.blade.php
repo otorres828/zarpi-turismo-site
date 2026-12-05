@@ -30,7 +30,7 @@
             <ul id="destinos-carrusel" class="home-destinos-carrusel" x-ref="carouselDestinos" tabindex="0">
                 @forelse ($destinos as $destino)
                     <li class="home-destino-slide">
-                        <a class="home-destination" id="destino-{{ str($destino['nombre'])->slug() }}" href="{{ route('agencias.home', ['agencia_id' => $destino['agencia_id']]) }}#proximos-viajes" wire:navigate aria-label="Descubrir {{ $destino['nombre'] }} con {{ $destino['agencia'] }}">
+                        <a class="home-destination" id="destino-{{ str($destino['nombre'])->slug() }}" href="{{ route('home') }}#proximos-viajes" wire:navigate aria-label="Descubrir {{ $destino['nombre'] }} con {{ $destino['agencia'] }}">
                             <img src="{{ $destino['imagen_url'] }}" alt="Paisaje de {{ $destino['nombre'] }}" width="800" height="800" loading="lazy">
                             <span class="home-region">{{ $destino['estado'] }}</span>
                             <div class="home-destination-caption">
