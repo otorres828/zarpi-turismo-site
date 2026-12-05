@@ -2,6 +2,25 @@
 
 // Datos de muestra para maquetar el Home general. No representan un catálogo publicado.
 return [
+    'categorias' => [
+        ['id' => 'playa', 'nombre' => 'Playa', 'icono' => 'beach_access'],
+        ['id' => 'montana', 'nombre' => 'Montaña', 'icono' => 'landscape'],
+        ['id' => 'cultural', 'nombre' => 'Cultural', 'icono' => 'museum'],
+        ['id' => 'gastronomico', 'nombre' => 'Gastronómico', 'icono' => 'restaurant'],
+        ['id' => 'negocios', 'nombre' => 'De negocios', 'icono' => 'work'],
+        ['id' => 'deportivo', 'nombre' => 'Deportivo', 'icono' => 'hiking'],
+        ['id' => 'urbano', 'nombre' => 'Urbano', 'icono' => 'location_city'],
+    ],
+    'programaciones' => [
+        ['nombre' => 'Mochima, mar adentro', 'destino' => 'Mochima, Sucre', 'categoria' => 'playa', 'categoria_nombre' => 'Playa', 'agencia_id' => 1, 'agencia' => 'BeachCamp', 'fecha' => '12 ene. 2027', 'duracion' => '3 días · 2 noches', 'precio' => 135, 'personas' => 1, 'imagen' => 'assets/img/home/mochima.jpg'],
+        ['nombre' => 'Un respiro en los Andes', 'destino' => 'Mérida', 'categoria' => 'montana', 'categoria_nombre' => 'Montaña', 'agencia_id' => 2, 'agencia' => 'Andes Travel', 'fecha' => '15 ene. 2027', 'duracion' => '4 días · 3 noches', 'precio' => 240, 'personas' => 2, 'imagen' => 'assets/img/home/merida.jpg'],
+        ['nombre' => 'Canaima, una historia viva', 'destino' => 'Canaima, Bolívar', 'categoria' => 'cultural', 'categoria_nombre' => 'Cultural', 'agencia_id' => 3, 'agencia' => 'Orinoco Aventura', 'fecha' => '18 ene. 2027', 'duracion' => '4 días · 3 noches', 'precio' => 420, 'personas' => 1, 'imagen' => 'assets/img/home/hero-turismo.png'],
+        ['nombre' => 'Sabores de la costa', 'destino' => 'Mochima, Sucre', 'categoria' => 'gastronomico', 'categoria_nombre' => 'Gastronómico', 'agencia_id' => 4, 'agencia' => 'Caribe Azul', 'fecha' => '22 ene. 2027', 'duracion' => '2 días · 1 noche', 'precio' => 95, 'personas' => 1, 'imagen' => 'assets/img/home/mochima.jpg'],
+        ['nombre' => 'Encuentro entre montañas', 'destino' => 'Mérida', 'categoria' => 'negocios', 'categoria_nombre' => 'De negocios', 'agencia_id' => 2, 'agencia' => 'Andes Travel', 'fecha' => '25 ene. 2027', 'duracion' => '3 días · 2 noches', 'precio' => 280, 'personas' => 1, 'imagen' => 'assets/img/home/merida.jpg'],
+        ['nombre' => 'Senderos que te retan', 'destino' => 'Sierra Nevada, Mérida', 'categoria' => 'deportivo', 'categoria_nombre' => 'Deportivo', 'agencia_id' => 11, 'agencia' => 'Senderos Venezuela', 'fecha' => '29 ene. 2027', 'duracion' => '2 días · 1 noche', 'precio' => 110, 'personas' => 1, 'imagen' => 'assets/img/home/merida.jpg'],
+        ['nombre' => 'Mérida a tu ritmo', 'destino' => 'Mérida', 'categoria' => 'urbano', 'categoria_nombre' => 'Urbano', 'agencia_id' => 7, 'agencia' => 'Destino Mérida', 'fecha' => '02 feb. 2027', 'duracion' => '2 días · 1 noche', 'precio' => 85, 'personas' => 1, 'imagen' => 'assets/img/home/merida.jpg'],
+        ['nombre' => 'Caribe para dos', 'destino' => 'Mochima, Sucre', 'categoria' => 'playa', 'categoria_nombre' => 'Playa', 'agencia_id' => 1, 'agencia' => 'BeachCamp', 'fecha' => '05 feb. 2027', 'duracion' => '3 días · 2 noches', 'precio' => 220, 'personas' => 2, 'imagen' => 'assets/img/home/mochima.jpg'],
+    ],
     'destinos' => [
         [
             'id' => 1,

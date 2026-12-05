@@ -15,8 +15,20 @@ class Home extends Component
     #[Locked]
     public array $agencias = [];
 
+    #[Locked]
+    public array $categorias = [];
+
+    #[Locked]
+    public array $programaciones = [];
+
     public function mount(): void
     {
+        $this->categorias = config('home-turismo.categorias', []);
+        $this->programaciones = array_map(function (array $programacion) {
+            $programacion['imagen_url'] = asset($programacion['imagen']);
+
+            return $programacion;
+        }, config('home-turismo.programaciones', []));
         $this->destinos = array_map(function (array $destino) {
             $destino['imagen_url'] = asset($destino['imagen']);
 

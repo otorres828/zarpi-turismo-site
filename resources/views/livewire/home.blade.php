@@ -5,14 +5,15 @@
     Componentes utilizados:
     - <x-home.header />: Marca, navegación y acceso a agencias.
     - <x-home.hero />: Presentación y filtro local de destinos.
-    - <x-home.destinations />: Tarjetas de destinos de la maqueta.
+    - <x-home.categorias />: Filtro por tipo de experiencia.
+    - <x-home.programaciones />: Carrusel de próximas salidas.
     - <x-home.journey />: Orientación para elegir una experiencia.
     - <x-home.agencies />: Presentación de agencias y acceso a sus homes.
     - <x-home.footer />: Navegación y contacto de Zarpi Travel.
 --}}
 @section('title', 'Destinos y experiencias en Venezuela')
 
-<div class="zarpi-home" x-data="homeTurismo">
+<div class="zarpi-home" x-data="homeTurismo(@js($programaciones))">
 
     <x-home.header />
 
@@ -20,7 +21,9 @@
 
         <x-home.hero />
 
-        <x-home.destinations :destinos="$destinos" />
+        <x-home.categorias :categorias="$categorias" />
+
+        <x-home.programaciones :programaciones="$programaciones" />
 
         <x-home.journey />
 

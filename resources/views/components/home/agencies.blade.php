@@ -14,18 +14,16 @@
 
             </div>
 
-            @if ($agencies)
-                <div class="home-carousel-controls">
-
-                    <button type="button" class="home-carousel-arrow" @click="desplazarAgencias(-1)" aria-label="Ver agencias anteriores" aria-controls="agencias-carrusel">←</button>
-                    <button type="button" class="home-carousel-arrow" @click="desplazarAgencias(1)" aria-label="Ver agencias siguientes" aria-controls="agencias-carrusel">→</button>
-
-                </div>
-            @endif
 
         </div>
 
-        <div role="region" aria-roledescription="carrusel" aria-label="Logos de agencias asociadas">
+        <div class="home-carousel-stage" role="region" aria-roledescription="carrusel" aria-label="Logos de agencias asociadas">
+
+            @if ($agencies)
+                <button type="button" class="home-carousel-arrow" @click="desplazarAgencias(-1)" aria-label="Ver agencias anteriores" aria-controls="agencias-carrusel">←</button>
+            @else
+                <span aria-hidden="true"></span>
+            @endif
 
             <ul id="agencias-carrusel" class="home-agency-carousel" x-ref="carouselAgencias" tabindex="0" aria-label="Agencias; desliza para ver más">
 
@@ -33,7 +31,7 @@
                     <li class="home-agency-slide" x-show="coincide(@js($agency['nombre']))">
                         <a class="home-agency-logo-link" href="{{ route('agencias.home', ['agencia_id' => $agency['id']]) }}" wire:navigate aria-label="Conocer {{ $agency['nombre'] }}">
                             @if ($agency['logo_url'] ?? null)
-                                <img src="{{ $agency['logo_url'] }}" alt="{{ $agency['nombre'] }}" width="310" height="100" loading="lazy" draggable="false">
+                                <img src="{{ $agency['logo_url'] }}" alt="{{ $agency['nombre'] }}" width="310" height="100" draggable="false">
                             @else
                                 <span class="home-agency-wordmark">{{ $agency['nombre'] }}</span>
                             @endif
@@ -44,6 +42,12 @@
                 @endforelse
 
             </ul>
+
+            @if ($agencies)
+                <button type="button" class="home-carousel-arrow" @click="desplazarAgencias(1)" aria-label="Ver agencias siguientes" aria-controls="agencias-carrusel">→</button>
+            @else
+                <span aria-hidden="true"></span>
+            @endif
 
         </div>
 

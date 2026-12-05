@@ -34,3 +34,5 @@ La compra, el checkout y los dominios propios quedan para las siguientes etapas.
 Las pruebas del Home general bloquean solicitudes HTTP inesperadas y verifican que no se consume la API. Las de agencia simulan el contrato actual, sin datos de producción. La revisión en Chrome comprueba escritorio, móvil, ausencia de desbordamiento, imágenes, filtro y navegación Livewire.
 
 Fotografías y fuentes: [Créditos](creditos.md).
+
+Actualización: el Home general presenta un hero editorial con fotografías separadas, búsqueda por texto y selección de categoría. Las siete categorías son Playa, Montaña, Cultural, Gastronómico, De negocios, Deportivo y Urbano. El carrusel de próximas programaciones sustituye las tarjetas estáticas de destinos: ocho salidas de muestra con fecha, duración, agencia, precio por paquete y personas incluidas. Ambos carruseles muestran cuatro elementos en escritorio, dos en tablet y uno con avance parcial en móvil. Los filtros se combinan localmente; no se añadió una API ni una reserva real.

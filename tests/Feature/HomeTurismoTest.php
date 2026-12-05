@@ -27,16 +27,16 @@ class HomeTurismoTest extends TestCase
                 ->assertSee(route('agencias.home', ['agencia_id' => 1]), false)
                 ->assertSee('assets/img/home/mochima.jpg', false)
                 ->assertDontSee('Autobús')->assertDontSee('Buscar pasajes')
-                ->assertSee('Destino o agencia');
+                ->assertSee('Tu forma de viajar');
         }
         Http::assertNothingSent();
     }
 
     public function test_catalogo_vacio_no_inventa_tarjetas(): void
     {
-        config(['home-turismo.destinos' => [], 'home-turismo.agencias' => []]);
+        config(['home-turismo.programaciones' => [], 'home-turismo.agencias' => []]);
         $this->get('/home')->assertOk()
-            ->assertSee('Pronto encontrarás nuevos destinos')
+            ->assertSee('No encontramos salidas para esta búsqueda.')
             ->assertSee('Pronto encontrarás aquí nuestras agencias asociadas.')
             ->assertDontSee('Mérida</h3>', false);
         Http::assertNothingSent();
@@ -96,7 +96,7 @@ class HomeTurismoTest extends TestCase
         foreach (config('home-turismo.destinos') as $destination) {
             $this->assertFileExists(public_path($destination['imagen']));
         }
-        config(['home-turismo.destinos.0.nombre' => '<script>alert(1)</script>']);
+        config(['home-turismo.programaciones.0.nombre' => '<script>alert(1)</script>']);
         $this->get('/')->assertOk()->assertDontSee('<script>alert(1)</script>', false);
         Http::assertNothingSent();
     }
@@ -112,6 +112,23 @@ class HomeTurismoTest extends TestCase
             ->assertSee('Ver agencias siguientes')
             ->assertSee('Venezuela Mágica');
         $this->assertSame(20, substr_count($response->getContent(), 'class="home-agency-slide"'));
+        Http::assertNothingSent();
+    }
+
+    public function test_home_presenta_categorias_y_programaciones_con_fecha_y_precio(): void
+    {
+        $this->assertCount(7, config('home-turismo.categorias'));
+        $this->assertCount(8, config('home-turismo.programaciones'));
+        $response = $this->get('/home')->assertOk()
+            ->assertSee('Sal de la rutina.')
+            ->assertSee('Mochima, mar adentro')
+            ->assertSee('12 ene. 2027')
+            ->assertSee('USD 135.00')
+            ->assertSee('Ver programaciones siguientes');
+        foreach (config('home-turismo.categorias') as $category) {
+            $response->assertSee($category['nombre']);
+        }
+        $this->assertSame(8, substr_count($response->getContent(), 'class="home-programacion-slide"'));
         Http::assertNothingSent();
     }
 
