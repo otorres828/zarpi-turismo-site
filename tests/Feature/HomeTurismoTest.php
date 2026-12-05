@@ -27,7 +27,15 @@ class HomeTurismoTest extends TestCase
                 ->assertSee(route('agencias.home', ['agencia_id' => 1]), false)
                 ->assertSee('assets/img/home/mochima.jpg', false)
                 ->assertDontSee('Autobús')->assertDontSee('Buscar pasajes')
-                ->assertSee('Tu forma de viajar');
+                ->assertSee('¿Qué tienes en mente?')
+                ->assertDontSee('home-categoria')
+                ->assertSee('home-autocomplete-results', false)
+                ->assertSee('Buscar');
+            $content = $this->get($url)->getContent();
+            $this->assertSame(1, substr_count($content, 'id="buscar-viaje"'));
+            $this->assertLessThan(strpos($content, 'home-discover-art'), strpos($content, 'id="buscar-viaje"'));
+            $this->assertLessThan(strpos($content, 'home-categories'), strpos($content, 'home-destinos-carrusel'));
+            $this->assertLessThan(strpos($content, 'home-programacion-carousel'), strpos($content, 'home-categories'));
         }
         Http::assertNothingSent();
     }
@@ -36,9 +44,9 @@ class HomeTurismoTest extends TestCase
     {
         config(['home-turismo.programaciones' => [], 'home-turismo.agencias' => []]);
         $this->get('/home')->assertOk()
-            ->assertSee('No encontramos salidas para esta búsqueda.')
+            ->assertSee('Pronto publicaremos nuevas salidas para descubrir.')
             ->assertSee('Pronto encontrarás aquí nuestras agencias asociadas.')
-            ->assertDontSee('Mérida</h3>', false);
+            ->assertDontSee('Un respiro en los Andes');
         Http::assertNothingSent();
     }
 
@@ -124,11 +132,29 @@ class HomeTurismoTest extends TestCase
             ->assertSee('Mochima, mar adentro')
             ->assertSee('12 ene. 2027')
             ->assertSee('USD 135.00')
+            ->assertSee('home-destinos-carrusel', false)
+            ->assertSee('categorias/playa', false)
             ->assertSee('Ver programaciones siguientes');
         foreach (config('home-turismo.categorias') as $category) {
             $response->assertSee($category['nombre']);
         }
         $this->assertSame(8, substr_count($response->getContent(), 'class="home-programacion-slide"'));
+        Http::assertNothingSent();
+    }
+
+    public function test_categoria_abre_sus_resultados_sin_filtrar_el_home_general(): void
+    {
+        $this->get('/categorias/playa')->assertOk()
+            ->assertSee('Playa | Zarpi Travel')
+            ->assertSee('Mochima, mar adentro')
+            ->assertSee('Caribe para dos')
+            ->assertDontSee('Un respiro en los Andes');
+
+        $this->get('/categorias/no-existe')->assertNotFound();
+
+        $this->get('/')->assertOk()
+            ->assertSee('Mochima, mar adentro')
+            ->assertSee('Un respiro en los Andes');
         Http::assertNothingSent();
     }
 

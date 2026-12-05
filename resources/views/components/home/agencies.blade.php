@@ -28,7 +28,7 @@
             <ul id="agencias-carrusel" class="home-agency-carousel" x-ref="carouselAgencias" tabindex="0" aria-label="Agencias; desliza para ver más">
 
                 @forelse ($agencies as $agency)
-                    <li class="home-agency-slide" x-show="coincide(@js($agency['nombre']))">
+                    <li class="home-agency-slide" id="agencia-{{ $agency['id'] }}">
                         <a class="home-agency-logo-link" href="{{ route('agencias.home', ['agencia_id' => $agency['id']]) }}" wire:navigate aria-label="Conocer {{ $agency['nombre'] }}">
                             @if ($agency['logo_url'] ?? null)
                                 <img src="{{ $agency['logo_url'] }}" alt="{{ $agency['nombre'] }}" width="310" height="100" draggable="false">

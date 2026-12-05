@@ -46,6 +46,14 @@ return [
             'estado' => 'Bolívar',
             'imagen' => 'assets/img/home/hero-turismo.png',
         ],
+        [
+            'id' => 4,
+            'agencia_id' => 3,
+            'agencia' => 'Colonia Tovar',
+            'nombre' => 'Colonia Tovar',
+            'estado' => 'Bolívar',
+            'imagen' => 'assets/img/home/hero-turismo.png',
+        ],
     ],
     'agencias' => [
 

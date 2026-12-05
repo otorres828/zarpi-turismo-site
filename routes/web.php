@@ -10,6 +10,7 @@ use Illuminate\Support\Facades\Route;
 
 /* ------------------------------Inicio------------------------------------ */
 use App\Livewire\Home;
+use App\Livewire\CategoriaExperiencias;
 use App\Livewire\Agencias\HomeAgencia;
 /* ------------------------------Viajes------------------------------------ */
 use App\Livewire\Viajes\Resultados;
@@ -35,6 +36,7 @@ use App\Livewire\PoliticasEmpresa;
 
 Route::livewire('/', Home::class)->name('home');
 Route::livewire('home', Home::class)->name('home.index');
+Route::livewire('categorias/{categoria}', CategoriaExperiencias::class)->name('categorias.show');
 Route::livewire('agencias/{agencia_id}', HomeAgencia::class)->whereNumber('agencia_id')->name('agencias.home');
 
 /* ------------------------------Autenticación------------------------------------ */

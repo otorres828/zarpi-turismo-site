@@ -1,4 +1,4 @@
-{{-- HERO TURÍSTICO — Banner de presentación y búsqueda local por nombre. --}}
+{{-- HERO TURÍSTICO — Presentación y autocompletado de destinos y experiencias. --}}
 @props(['agencia' => [], 'banner' => []])
 
 @if (!$agencia)
@@ -13,8 +13,30 @@
                 <p class="home-eyebrow">VENEZUELA TIENE UN PLAN PARA TI</p>
                 <h1 id="hero-title">Sal de la rutina.<br>Entra en tu próxima <em>aventura.</em></h1>
                 <p>Un fin de semana junto al mar. Una ruta entre montañas. Ese lugar que llevas tiempo imaginando.</p>
-                <a class="home-button" href="#proximas-programaciones">Encuentra tu próximo viaje ↗</a>
-                <p class="home-discover-note">Experiencias distintas.<br><strong>Una misma manera de sentirte libre.</strong></p>
+
+                <form id="buscar-viaje" class="home-discover-search" @submit.prevent="mostrarSugerencias = true; $refs.busquedaHome.focus()" role="search" @click.outside="cerrarSugerencias()">
+
+                    <div class="home-autocomplete">
+
+                        <label for="home-busqueda">¿Qué tienes en mente?</label>
+                        <input id="home-busqueda" x-ref="busquedaHome" type="search" x-model="busqueda" @focus="mostrarSugerencias = true" @input="mostrarSugerencias = true" @keydown.escape="cerrarSugerencias()" placeholder="Un destino, una experiencia o una agencia…" maxlength="100" autocomplete="off" aria-autocomplete="list" aria-controls="home-sugerencias" :aria-expanded="mostrarSugerencias && busqueda.trim().length > 0">
+
+                        <div id="home-sugerencias" class="home-autocomplete-results" x-show="mostrarSugerencias && busqueda.trim().length > 0" x-cloak role="listbox" aria-label="Sugerencias">
+                            <template x-for="sugerencia in sugerenciasDisponibles()" :key="sugerencia.tipo + sugerencia.nombre">
+                                <a class="home-autocomplete-option" role="option" :href="sugerencia.url" :aria-selected="false" wire:navigate @click="cerrarSugerencias()">
+                                    <span class="material-symbols-outlined" aria-hidden="true" x-text="iconoSugerencia(sugerencia.tipo)"></span>
+                                    <span><strong x-text="sugerencia.nombre"></strong><small x-text="sugerencia.detalle"></small></span>
+                                    <span class="home-autocomplete-type" x-text="sugerencia.tipo"></span>
+                                </a>
+                            </template>
+                            <p class="home-autocomplete-empty" x-show="sugerenciasDisponibles().length === 0">No encontramos coincidencias. Prueba otro destino o experiencia.</p>
+                        </div>
+
+                    </div>
+
+                    <button class="home-button" type="submit">Buscar <span class="material-symbols-outlined" aria-hidden="true">search</span></button>
+
+                </form>
 
             </div>
 
@@ -40,35 +62,6 @@
             </div>
 
         </div>
-
-        <form id="buscar-viaje" class="home-discover-search" @submit.prevent="document.getElementById('proximas-programaciones').scrollIntoView({ behavior: 'smooth' })" role="search">
-
-            <div>
-
-                <label for="home-busqueda">¿Qué tienes en mente?</label>
-                <input id="home-busqueda" type="search" x-model.debounce.200ms="busqueda" placeholder="Un destino, una experiencia, una agencia…" maxlength="100" aria-controls="proximas-programaciones">
-
-            </div>
-
-            <div>
-
-                <label for="home-categoria">Tu forma de viajar</label>
-                <select id="home-categoria" x-model="categoria" @change="seleccionarCategoria(categoria)" aria-controls="proximas-programaciones">
-                    <option value="">Todas las experiencias</option>
-                    <option value="playa">Playa</option>
-                    <option value="montana">Montaña</option>
-                    <option value="cultural">Cultural</option>
-                    <option value="gastronomico">Gastronómico</option>
-                    <option value="negocios">De negocios</option>
-                    <option value="deportivo">Deportivo</option>
-                    <option value="urbano">Urbano</option>
-                </select>
-
-            </div>
-
-            <button class="home-button" type="submit">Vamos a explorar →</button>
-
-        </form>
 
     </div>
 

@@ -16,6 +16,9 @@ class Home extends Component
     public array $agencias = [];
 
     #[Locked]
+    public array $sugerencias = [];
+
+    #[Locked]
     public array $categorias = [];
 
     #[Locked]
@@ -39,10 +42,37 @@ class Home extends Component
 
             return $agencia;
         }, config('home-turismo.agencias', []));
+        $this->sugerencias = $this->crearSugerencias();
     }
 
     public function render()
     {
         return view('livewire.home');
+    }
+
+    protected function crearSugerencias(): array
+    {
+        $destinos = array_map(fn (array $destino) => [
+            'nombre' => $destino['nombre'],
+            'detalle' => $destino['estado'] ?? 'Destino',
+            'tipo' => 'Destino',
+            'url' => route('home').'#destino-'.str($destino['nombre'])->slug(),
+        ], $this->destinos);
+
+        $programaciones = array_map(fn (array $programacion) => [
+            'nombre' => $programacion['nombre'],
+            'detalle' => $programacion['destino'].' · '.$programacion['fecha'],
+            'tipo' => 'Próxima salida',
+            'url' => route('home').'#programacion-'.str($programacion['nombre'])->slug(),
+        ], $this->programaciones);
+
+        $agencias = array_map(fn (array $agencia) => [
+            'nombre' => $agencia['nombre'],
+            'detalle' => 'Conoce sus experiencias y próximas salidas',
+            'tipo' => 'Agencia',
+            'url' => route('agencias.home', ['agencia_id' => $agencia['id']]),
+        ], $this->agencias);
+
+        return array_merge($destinos, $programaciones, $agencias);
     }
 }

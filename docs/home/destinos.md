@@ -1,7 +1,7 @@
 # Destinos
 
-home.destinations recibe destinos y agenciaId opcional. El Home general entrega datos de muestra definidos en config/home-turismo.php; el Home de agencia entrega destinos_destacados de su endpoint existente.
+`home.destinos-carrusel` presenta en el Home general los destinos de muestra definidos en `config/home-turismo.php`. `home.destinations` mantiene la cuadrícula de destinos mejor valorados del Home de agencia y recibe `destinos_destacados` del endpoint existente.
 
-Las tarjetas usan portadas cuadradas y muestran destino, región y agencia. Una imagen ausente se representa con un icono de paisaje. No se inventan puntuaciones: únicamente se muestran cuando la API las entrega.
+El carrusel general muestra portadas cuadradas, destino, región y agencia. Las flechas quedan a los lados y se puede deslizar en pantallas táctiles. Los enlaces llevan a `/agencias/{agencia_id}#proximos-viajes`; en la maqueta general esos identificadores son de muestra.
 
-Los enlaces mantienen la ruta /agencias/{agencia_id} y el ancla de próximas salidas. En la maqueta general esos IDs son de muestra. Se incluyen estados vacíos del catálogo y de la búsqueda.
+La búsqueda del Home no filtra este carrusel.

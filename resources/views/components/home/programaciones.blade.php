@@ -1,4 +1,4 @@
-{{-- PRÓXIMAS PROGRAMACIONES — Carrusel de cuatro experiencias y filtros locales. --}}
+{{-- PRÓXIMAS PROGRAMACIONES — Carrusel de próximas experiencias turísticas. --}}
 @props(['programaciones' => []])
 
 <section id="proximas-programaciones" class="home-programaciones" aria-labelledby="programaciones-title">
@@ -20,12 +20,16 @@
 
         <div class="home-carousel-stage" role="region" aria-roledescription="carrusel" aria-label="Próximas programaciones">
 
-            <button type="button" class="home-carousel-arrow" @click="desplazarCarrusel('carouselProgramaciones', -1)" aria-label="Ver programaciones anteriores" aria-controls="programaciones-carrusel">←</button>
+            @if ($programaciones)
+                <button type="button" class="home-carousel-arrow" @click="desplazarCarrusel('carouselProgramaciones', -1)" aria-label="Ver programaciones anteriores" aria-controls="programaciones-carrusel">←</button>
+            @else
+                <span aria-hidden="true"></span>
+            @endif
 
             <ul class="home-programacion-carousel" id="programaciones-carrusel" x-ref="carouselProgramaciones" tabindex="0">
 
-                @foreach ($programaciones as $programacion)
-                    <li class="home-programacion-slide" x-show="coincideProgramacion(@js($programacion))">
+                @forelse ($programaciones as $programacion)
+                    <li class="home-programacion-slide" id="programacion-{{ str($programacion['nombre'])->slug() }}">
                         <article class="home-experience">
 
                             <a class="home-experience-cover" href="{{ route('agencias.home', ['agencia_id' => $programacion['agencia_id']]) }}#proximos-viajes" wire:navigate aria-label="Explorar {{ $programacion['nombre'] }}">
@@ -52,21 +56,19 @@
 
                         </article>
                     </li>
-                @endforeach
+                @empty
+                    <li class="home-empty">Pronto publicaremos nuevas salidas para descubrir.</li>
+                @endforelse
 
             </ul>
 
-            <button type="button" class="home-carousel-arrow" @click="desplazarCarrusel('carouselProgramaciones', 1)" aria-label="Ver programaciones siguientes" aria-controls="programaciones-carrusel">→</button>
+            @if ($programaciones)
+                <button type="button" class="home-carousel-arrow" @click="desplazarCarrusel('carouselProgramaciones', 1)" aria-label="Ver programaciones siguientes" aria-controls="programaciones-carrusel">→</button>
+            @else
+                <span aria-hidden="true"></span>
+            @endif
 
         </div>
-
-        <p class="home-empty" x-show="!programaciones.some(item => coincideProgramacion(item))" x-cloak role="status">
-            No encontramos salidas para esta búsqueda. Prueba otra categoría o destino.
-            <button type="button" class="home-text-link" @click="busqueda = ''; seleccionarCategoria('')">Ver todas las experiencias</button>
-        </p>
-
-        <p class="home-photo-credits">Fotos: <a href="https://turismosucre.com.ve/mochima/" target="_blank" rel="noopener noreferrer">TurismoSucre</a> · <a href="https://commons.wikimedia.org/wiki/File:El_Pico_Bol%C3%ADvar.jpg" target="_blank" rel="noopener noreferrer">Nancy Pestana González</a> (<a href="https://creativecommons.org/licenses/by-sa/3.0/" target="_blank" rel="noopener noreferrer">CC BY-SA 3.0</a>).</p>
-
     </div>
 
 </section>

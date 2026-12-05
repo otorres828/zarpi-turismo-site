@@ -47,10 +47,6 @@
 
         </div>
 
-        @if (!$agenciaId && $destinos)
-            <p class="home-photo-credits">Fotos: <a href="https://turismosucre.com.ve/mochima/" target="_blank" rel="noopener noreferrer">TurismoSucre</a> · <a href="https://commons.wikimedia.org/wiki/File:El_Pico_Bol%C3%ADvar.jpg" target="_blank" rel="noopener noreferrer">Nancy Pestana González</a> (<a href="https://creativecommons.org/licenses/by-sa/3.0/" target="_blank" rel="noopener noreferrer">CC BY-SA 3.0</a>).</p>
-        @endif
-
         @if ($destinos)
             <p class="home-empty" x-show="!hayCoincidencias(@js(array_map(function ($destino) { return $destino['nombre'].' '.($destino['agencia'] ?? '').' '.($destino['estado'] ?? ''); }, $destinos)))" x-cloak>No encontramos destinos con ese nombre. Prueba otra búsqueda.</p>
         @endif

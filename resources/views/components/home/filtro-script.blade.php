@@ -1,10 +1,25 @@
-{{-- Filtro local de las tarjetas ya descargadas; no consulta terminales ni genera peticiones. --}}
+{{-- Autocompletado y desplazamiento de carruseles; los resultados del Home no se filtran al escribir. --}}
 @script
     <script>
-        Alpine.data('homeTurismo', (programaciones = []) => ({
+        Alpine.data('homeTurismo', (programaciones = [], destinos = [], agencias = [], sugerencias = []) => ({
             programaciones,
-            categoria: '',
             busqueda: '',
+            sugerencias,
+            mostrarSugerencias: false,
+            sugerenciasDisponibles() {
+                const termino = this.normalizar(this.busqueda);
+                if (!termino) return [];
+
+                return this.sugerencias
+                    .filter(sugerencia => this.normalizar(sugerencia.nombre + ' ' + sugerencia.detalle).includes(termino))
+                    .slice(0, 6);
+            },
+            iconoSugerencia(tipo) {
+                return ({ Destino: 'landscape', 'Próxima salida': 'event_available', Agencia: 'storefront' })[tipo] ?? 'search';
+            },
+            cerrarSugerencias() {
+                this.mostrarSugerencias = false;
+            },
             desplazarAgencias(direccion) {
                 this.desplazarCarrusel('carouselAgencias', direccion);
             },
@@ -21,19 +36,11 @@
                     behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth',
                 });
             },
-            seleccionarCategoria(valor) {
-                this.categoria = valor;
-                this.$nextTick(() => {
-                    if (this.$refs.carouselProgramaciones) this.$refs.carouselProgramaciones.scrollLeft = 0;
-                });
-            },
-            coincideProgramacion(item) {
-                return (!this.categoria || item.categoria === this.categoria)
-                    && this.coincide(item.nombre + ' ' + item.destino + ' ' + item.agencia);
+            normalizar(valor) {
+                return String(valor ?? '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().trim();
             },
             coincide(texto) {
-                const normalizar = valor => String(valor ?? '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().trim();
-                return normalizar(texto).includes(normalizar(this.busqueda));
+                return this.normalizar(texto).includes(this.normalizar(this.busqueda));
             },
             hayCoincidencias(textos) {
                 return textos.some(texto => this.coincide(texto));

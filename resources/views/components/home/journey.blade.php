@@ -37,12 +37,13 @@
 
             <div>
 
-                <p class="home-eyebrow">VENEZUELA TE ESPERA</p>
-                <h2>Las mejores historias<br>empiezan con una aventura.</h2>
+                <p class="home-eyebrow">¿TIENES UNA AGENCIA DE VIAJES?</p>
+                <h2>Publica tus viajes en Zarpi.</h2>
+                <p class="home-callout-description">Conecta tus experiencias con viajeros que buscan su próxima aventura. Escríbenos y te contamos cómo sumar tu agencia.</p>
 
             </div>
 
-            <a class="home-button" href="#destinos">Descubrir destinos <span aria-hidden="true">→</span></a>
+            <a class="home-button" href="mailto:contacto@zarpitravel.com?subject=Quiero%20publicar%20mis%20viajes%20en%20Zarpi">Contactar a Zarpi <span aria-hidden="true">→</span></a>
 
         </div>
 

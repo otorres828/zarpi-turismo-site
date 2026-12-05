@@ -4,8 +4,9 @@
 
     Componentes utilizados:
     - <x-home.header />: Marca, navegación y acceso a agencias.
-    - <x-home.hero />: Presentación y filtro local de destinos.
-    - <x-home.categorias />: Filtro por tipo de experiencia.
+    - <x-home.hero />: Presentación y autocompletado local.
+    - <x-home.destinos-carrusel />: Carrusel de destinos para descubrir.
+    - <x-home.categorias />: Acceso directo a cada tipo de experiencia.
     - <x-home.programaciones />: Carrusel de próximas salidas.
     - <x-home.journey />: Orientación para elegir una experiencia.
     - <x-home.agencies />: Presentación de agencias y acceso a sus homes.
@@ -13,13 +14,15 @@
 --}}
 @section('title', 'Destinos y experiencias en Venezuela')
 
-<div class="zarpi-home" x-data="homeTurismo(@js($programaciones))">
+<div class="zarpi-home" x-data="homeTurismo([], [], [], @js($sugerencias))">
 
     <x-home.header />
 
     <main>
 
         <x-home.hero />
+
+        <x-home.destinos-carrusel :destinos="$destinos" />
 
         <x-home.categorias :categorias="$categorias" />
 
