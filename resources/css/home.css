@@ -713,3 +713,126 @@
     appearance: none;
 }
 
+
+/* Legibilidad del buscador y ritmo vertical más compacto del home. */
+.home-discover {
+    padding-block: 24px 22px;
+}
+.home-discover-grid {
+    gap: 48px;
+}
+.home-discover-art {
+    height: 360px;
+}
+.home-discover-search {
+    margin-top: 18px;
+    padding: 16px 18px;
+}
+.home-discover-search label {
+    font-size: 14px;
+}
+.home-discover-search input {
+    min-height: 24px;
+    padding-top: 8px;
+    font-size: 15px;
+}
+.home-discover-search .home-button {
+    font-size: 14px;
+}
+.home-autocomplete-results {
+    top: calc(100% + 8px);
+}
+.home-autocomplete-option {
+    grid-template-columns: 28px minmax(0, 1fr) auto;
+    gap: 13px;
+    padding: 14px 18px;
+}
+.home-autocomplete-option > .material-symbols-outlined {
+    font-size: 22px;
+}
+.home-autocomplete-option strong {
+    font-size: 14px;
+}
+.home-autocomplete-option small {
+    font-size: 12px;
+}
+.home-autocomplete-type {
+    font-size: 11px;
+}
+.home-section-heading {
+    margin-bottom: 22px;
+}
+.home-categories {
+    padding-block: 24px;
+}
+.home-categories .home-container {
+    padding-block: 20px 24px;
+}
+.home-categories-heading {
+    margin-bottom: 14px;
+}
+.home-programaciones {
+    padding-block: 18px 36px;
+}
+.home-destinations {
+    padding-block: 32px 28px;
+}
+.home-journey {
+    padding-block: 44px 48px;
+}
+@media (max-width: 640px) {
+    .home-discover {
+        padding-block: 20px 18px;
+    }
+    .home-discover-grid {
+        gap: 18px;
+    }
+    .home-discover-search {
+        margin-top: 16px;
+        padding: 14px 15px;
+    }
+    .home-discover-search label {
+        font-size: 14px;
+    }
+    .home-discover-search input {
+        min-height: 26px;
+        font-size: 15px;
+    }
+    .home-discover-search .home-button {
+        min-height: 46px;
+        font-size: 14px;
+    }
+    .home-autocomplete-results {
+        top: calc(100% + 8px);
+    }
+    .home-autocomplete-option {
+        grid-template-columns: 26px minmax(0, 1fr);
+        gap: 10px;
+        padding: 13px 14px;
+    }
+    .home-autocomplete-option strong {
+        font-size: 14px;
+    }
+    .home-autocomplete-option small {
+        font-size: 12px;
+    }
+    .home-autocomplete-type {
+        grid-column: 2;
+        font-size: 11px;
+    }
+    .home-categories {
+        padding-block: 18px;
+    }
+    .home-categories .home-container {
+        padding-block: 18px 20px;
+    }
+    .home-programaciones {
+        padding-block: 18px 30px;
+    }
+    .home-destinations {
+        padding-block: 26px 22px;
+    }
+    .home-journey {
+        padding-block: 34px 40px;
+    }
+}
