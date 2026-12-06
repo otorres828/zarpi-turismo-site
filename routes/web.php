@@ -16,7 +16,7 @@ use App\Livewire\Auth\Register;
 use App\Livewire\Home;
 
 /* ------------------------------Viajes------------------------------------ */
-use App\Livewire\Viajes\ExplorarExperiencias;
+use App\Livewire\Viajes\Resultados;
 
 
 
@@ -35,6 +35,6 @@ Route::livewire('/', Home::class)->name('home');
 Route::livewire('/home', Home::class)->name('home.alias');
 
 /* ------------------------------Viajes------------------------------------------- */
-Route::livewire('/explorar', ExplorarExperiencias::class)->name('experiencias.resultados');
+Route::livewire('/resultados', Resultados::class)->name('resultados');
 
 

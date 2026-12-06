@@ -19,7 +19,7 @@
         <nav class="home-category-list" aria-label="Categorías de experiencias">
 
             @foreach ($categorias as $categoria)
-                <a class="home-category" href="{{ route('experiencias.resultados', ['tipo' => 'programaciones', 'categoriasSeleccionadas' => [$categoria['id']]]) }}" wire:navigate>
+                <a class="home-category" href="{{ route('resultados', ['tipo' => 'programaciones', 'categoriasSeleccionadas' => [$categoria['id']]]) }}" wire:navigate>
                     <span class="material-symbols-outlined" aria-hidden="true">{{ $categoria['icono'] }}</span>
                     {{ $categoria['nombre'] }}
                 </a>
