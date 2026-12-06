@@ -1,69 +1,43 @@
-.zarpi-home .home-program-detail { padding: 26px 0 72px; background: #f5f8fc; }
-.zarpi-home .home-program-breadcrumb { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin-bottom: 22px; color: #7a899d; font-size: 12px; }
-.zarpi-home .home-program-breadcrumb a { color: #0877d1; font-weight: 700; }
-.zarpi-home .home-program-breadcrumb a:hover { text-decoration: underline; text-underline-offset: 3px; }
-.zarpi-home .home-program-breadcrumb [aria-current="page"] { color: #52647b; }
-.zarpi-home .home-program-detail-hero { display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(360px, .9fr); overflow: hidden; border: 1px solid #e0e8f1; border-radius: 22px; background: #fff; box-shadow: 0 15px 44px #091c3b0a; }
-.zarpi-home .home-program-detail-image { position: relative; min-height: 530px; overflow: hidden; background: #eaf2f9; }
-.zarpi-home .home-program-detail-image::after { position: absolute; inset: 45% 0 0; background: linear-gradient(transparent, #091c3b33); content: ''; pointer-events: none; }
-.zarpi-home .home-program-detail-image img { display: block; width: 100%; height: 100%; min-height: 530px; object-fit: cover; }
-.zarpi-home .home-program-detail-category { position: absolute; z-index: 1; top: 24px; left: 24px; padding: 9px 14px; border: 1px solid #ffffff80; border-radius: 999px; background: #ffffffed; color: #0755a3; font-size: 12px; font-weight: 800; }
-.zarpi-home .home-program-detail-summary { display: flex; flex-direction: column; padding: 38px; }
-.zarpi-home .home-program-detail-summary .home-eyebrow { margin-bottom: 12px; }
-.zarpi-home .home-program-detail-summary h1 { margin: 0; color: #091c3b; font-size: clamp(34px, 4vw, 48px); font-weight: 800; letter-spacing: -1.8px; line-height: 1.08; }
-.zarpi-home .home-program-detail-intro { margin: 16px 0 25px; color: #637189; font-size: 15px; line-height: 1.75; }
-.zarpi-home .home-program-facts { display: grid; gap: 13px; padding: 21px 0; border-top: 1px solid #e9eef4; border-bottom: 1px solid #e9eef4; }
-.zarpi-home .home-program-facts > div { display: flex; align-items: center; gap: 13px; }
-.zarpi-home .home-program-facts > div > .material-symbols-outlined { display: grid; width: 42px; height: 42px; flex: 0 0 42px; place-items: center; border-radius: 13px; background: #eaf5ff; color: #0877d1; font-size: 21px; }
-.zarpi-home .home-program-facts small,
-.zarpi-home .home-program-facts strong { display: block; }
-.zarpi-home .home-program-facts small { margin-bottom: 3px; color: #7a899d; font-size: 11px; }
-.zarpi-home .home-program-facts strong { color: #091c3b; font-size: 13px; }
-.zarpi-home .home-program-price-card { display: flex; align-items: flex-end; justify-content: space-between; gap: 16px; margin-top: auto; padding-top: 24px; }
-.zarpi-home .home-program-price-card > div > span,
-.zarpi-home .home-program-price-card small { display: block; color: #7a899d; font-size: 11px; }
-.zarpi-home .home-program-price-card strong { display: block; margin: 3px 0; color: #0877d1; font-size: 27px; font-weight: 800; letter-spacing: -.5px; }
-.zarpi-home .home-program-price-card .home-button { min-height: 46px; padding: 12px 15px; gap: 10px; font-size: 11px; white-space: nowrap; }
-.zarpi-home .home-program-detail-lower { display: grid; grid-template-columns: minmax(0, 1.35fr) minmax(260px, .65fr); gap: 22px; margin-top: 24px; }
-.zarpi-home .home-program-detail-info,
-.zarpi-home .home-program-agency-card { padding: 28px; border: 1px solid #e0e8f1; border-radius: 18px; background: #fff; }
-.zarpi-home .home-program-detail-info .home-eyebrow,
-.zarpi-home .home-program-agency-card .home-eyebrow { margin-bottom: 10px; }
-.zarpi-home .home-program-detail-info h2 { margin: 0 0 12px; color: #091c3b; font-size: 23px; font-weight: 800; letter-spacing: -.7px; }
-.zarpi-home .home-program-detail-info > p:not(.home-eyebrow) { max-width: 700px; margin: 0; color: #637189; font-size: 14px; line-height: 1.8; }
-.zarpi-home .home-program-note { display: flex; align-items: flex-start; gap: 11px; margin-top: 20px; padding: 15px; border-radius: 12px; background: #f2f8fe; color: #52647b; font-size: 12px; line-height: 1.65; }
-.zarpi-home .home-program-note .material-symbols-outlined { color: #0877d1; font-size: 19px; }
-.zarpi-home .home-program-agency-card > img { display: block; width: 100%; max-width: 230px; height: 66px; margin: 12px 0 15px; object-fit: contain; object-position: left center; }
-.zarpi-home .home-program-agency-icon { display: block; margin: 18px 0; color: #0877d1; font-size: 42px; }
-.zarpi-home .home-program-agency-card h2 { margin: 0 0 7px; color: #091c3b; font-size: 18px; font-weight: 800; }
-.zarpi-home .home-program-agency-card > p:not(.home-eyebrow) { margin: 0 0 16px; color: #637189; font-size: 12px; line-height: 1.65; }
-.zarpi-home .home-program-agency-card > a { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding-top: 14px; border-top: 1px solid #e9eef4; color: #0877d1; font-size: 12px; font-weight: 800; }
-.zarpi-home .home-program-detail-back { margin-top: 24px; }
-.zarpi-home .home-program-detail-back a { color: #52647b; font-size: 13px; font-weight: 700; }
-.zarpi-home .home-program-detail-back a:hover { color: #0877d1; }
-.zarpi-home .home-program-detail-back span { margin-right: 5px; color: #0877d1; }
-@media (max-width: 950px) {
-    .zarpi-home .home-program-detail-hero { grid-template-columns: minmax(0, 1fr); }
-    .zarpi-home .home-program-detail-image,
-    .zarpi-home .home-program-detail-image img { min-height: 0; height: auto; aspect-ratio: 16 / 9; }
-    .zarpi-home .home-program-detail-summary { padding: 30px; }
-}
-@media (max-width: 640px) {
-    .zarpi-home .home-program-detail { padding: 18px 0 48px; }
-    .zarpi-home .home-program-breadcrumb { gap: 7px; margin-bottom: 15px; font-size: 10px; }
-    .zarpi-home .home-program-detail-hero { border-radius: 17px; }
-    .zarpi-home .home-program-detail-image,
-    .zarpi-home .home-program-detail-image img { aspect-ratio: 1.12; }
-    .zarpi-home .home-program-detail-category { top: 15px; left: 15px; padding: 7px 11px; font-size: 10px; }
-    .zarpi-home .home-program-detail-summary { padding: 23px 20px; }
-    .zarpi-home .home-program-detail-summary h1 { font-size: 34px; letter-spacing: -1.2px; }
-    .zarpi-home .home-program-detail-intro { margin: 12px 0 19px; font-size: 14px; }
-    .zarpi-home .home-program-facts { gap: 11px; padding: 17px 0; }
-    .zarpi-home .home-program-facts > div > .material-symbols-outlined { width: 38px; height: 38px; flex-basis: 38px; }
-    .zarpi-home .home-program-price-card { align-items: stretch; flex-direction: column; gap: 14px; padding-top: 19px; }
-    .zarpi-home .home-program-price-card .home-button { width: 100%; min-height: 48px; white-space: normal; }
-    .zarpi-home .home-program-detail-lower { grid-template-columns: minmax(0, 1fr); gap: 14px; margin-top: 15px; }
-    .zarpi-home .home-program-detail-info,
-    .zarpi-home .home-program-agency-card { padding: 22px 20px; }
-    .zarpi-home .home-program-detail-info h2 { font-size: 21px; }
+.home-program-detail { padding: 24px 0 64px; background: #f5f8fc; color: #091c3b; }
+.program-nav, .cart-total, .package-order { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.program-nav { margin-bottom: 18px; font-size: 14px; }
+.program-nav a, .cart-line a { color: #0755a3; font-weight: 700; }
+.program-banner { position: relative; isolation: isolate; display: grid; align-items: end; min-height: clamp(225px, 28vw, 350px); overflow: hidden; border-radius: 20px; background: #123758; color: white; }
+.program-banner img, .program-banner::after { position: absolute; inset: 0; z-index: -1; width: 100%; height: 100%; object-fit: cover; }
+.program-banner::after { content: ''; background: linear-gradient(0deg,#071b37ed,transparent 100%); }
+.program-banner > div { padding: clamp(20px, 4vw, 42px); }
+.program-banner h1 { margin: 4px 0 10px; font-size: clamp(30px, 4vw, 52px); color: white; line-height: 1.08; }
+.program-banner p { margin: 0; }
+.program-banner a { color: white; text-decoration: underline; }
+.program-facts { display: flex; flex-wrap: wrap; gap: 16px 40px; margin: 0 0 24px; padding: 20px 4px; border-bottom: 1px solid #dce5ef; }
+.home-program-detail dt, .package-order label { font-size: 13px; color: #52647b; }
+.home-program-detail dd { margin: 2px 0 0; font-weight: 600; }
+.program-columns { display: grid; grid-template-columns: minmax(0, 2fr) minmax(250px, 1fr); align-items: start; gap: 24px; }
+.program-columns h2 { margin: 0 0 14px; font-size: 23px; }
+.program-package, .program-cart { border: 1px solid #dce5ef; border-radius: 14px; background: white; }
+.program-package { margin-bottom: 10px; }
+.program-package summary { display: flex; align-items: center; gap: 12px; padding: 18px; cursor: pointer; list-style: none; }
+.program-package summary::-webkit-details-marker { display: none; }
+.program-package summary small, .cart-line span { display: block; font-size: 13px; color: #52647b; }
+.program-package summary b { margin-left: auto; color: #0755a3; white-space: nowrap; }
+.program-package summary::after { content: '+'; font-size: 20px; }
+.program-package[open] summary::after { content: '−'; }
+.package-body { margin: 0 18px; padding: 16px 0; border-top: 1px solid #e2eaf2; }
+.package-body h3 { margin: 16px 0 5px; font-size: 16px; }
+.package-body p, .package-body ul { margin: 4px 0; white-space: pre-line; }
+.package-body ul { list-style: disc; padding-left: 22px; }
+.package-body dl { display: grid; gap: 6px 16px; grid-template-columns: auto 1fr; margin: 16px 0; }
+.package-photo { width: 100%; max-height: 260px; object-fit: cover; border-radius: 8px; }
+.package-order { margin-top: 18px; padding-top: 16px; border-top: 1px solid #e2eaf2; flex-wrap: wrap; }
+.package-order input { display: block; width: 76px; padding: 8px; border: 1px solid #a9b9cc; border-radius: 6px; font-size: 16px; color: #091c3b; }
+.package-order [role=alert] { flex-basis: 100%; color: #aa2537; }
+.program-cart { padding: 22px; }
+.program-cart > small { display: block; margin-top: 16px; color: #52647b; }
+.cart-status:empty { display: none; }
+.cart-line, .cart-total { padding: 12px 0; border-top: 1px solid #e2eaf2; }
+.cart-line button { margin-top: 4px; color: #0755a3; text-decoration: underline; cursor: pointer; }
+@media (max-width: 720px) {
+    .program-columns { grid-template-columns: minmax(0, 1fr); gap: 12px; }
+    .program-package summary { padding: 14px; }
+    .program-facts { gap: 12px 20px; }
 }
