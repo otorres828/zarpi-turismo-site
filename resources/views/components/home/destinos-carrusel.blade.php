@@ -13,9 +13,9 @@
 
             </div>
 
-            <button type="button" class="home-text-link" @click="desplazarCarrusel('carouselDestinos', 1)" aria-controls="destinos-carrusel">
+            <a class="home-text-link" href="{{ route('experiencias.resultados', ['tipo' => 'destinos']) }}" wire:navigate>
                 Ver más <span aria-hidden="true">→</span>
-            </button>
+            </a>
 
                 </div>
 
