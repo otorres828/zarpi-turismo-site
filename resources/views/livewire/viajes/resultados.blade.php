@@ -1,3 +1,4 @@
+{{-- RESULTADOS — Filtros, tarjetas y paginación del catálogo de salidas. --}}
 @push('styles')
     @vite('resources/css/resultados.css')
 @endpush
@@ -13,81 +14,34 @@
             </header>
 
             <div class="home-results-layout">
-                <aside class="home-results-filters" aria-label="Filtros de búsqueda">
-                    <form wire:submit="aplicarFiltros">
-                        <div class="home-results-filter-heading">
-                            <h2>Filtros</h2>
-                            <button type="button" wire:click="limpiarFiltros" wire:loading.attr="disabled" wire:target="aplicarFiltros,limpiarFiltros">Limpiar</button>
-                        </div>
-
-                        @foreach (['destinosSeleccionados' => ['Destinos', $destinos], 'agenciasSeleccionadas' => ['Agencias', $agencias]] as $modelo => [$tituloFiltro, $opciones])
-                            <details class="home-filter-accordion" wire:key="filtro-{{ $modelo }}" wire:ignore.self @if ($this->{$modelo}) open @endif>
-                                <summary>{{ $tituloFiltro }}</summary>
-                                <div class="home-filter-options" role="group" aria-label="{{ $tituloFiltro }}">
-                                    @foreach ($opciones as $opcion)
-                                        <label>
-                                            <input type="checkbox" wire:model="{{ $modelo }}" value="{{ $opcion['id'] }}">
-                                            <span>{{ $opcion['nombre'] }}</span>
-                                        </label>
-                                    @endforeach
-                                </div>
-                            </details>
-                        @endforeach
-
-                        <fieldset class="home-results-category-filter">
-                            <legend>Categorías</legend>
-                            @foreach ($categorias as $categoria)
-                                <label>
-                                    <input type="checkbox" value="{{ $categoria['id'] }}" wire:model="categoriasSeleccionadas">
-                                    <span>{{ $categoria['nombre'] }}</span>
-                                </label>
-                            @endforeach
-                        </fieldset>
-
-                        <label class="home-filter-label" for="filtro-mes">Fecha (mes)</label>
-                        <select id="filtro-mes" wire:model="mes">
-                            <option value="">Cualquier fecha</option>
-                            @foreach (['Enero', 'Febrero', 'Marzo', 'Abril', 'Mayo', 'Junio', 'Julio', 'Agosto', 'Septiembre', 'Octubre', 'Noviembre', 'Diciembre'] as $indiceMes => $nombreMes)
-                                <option value="{{ $indiceMes + 1 }}">{{ $nombreMes }}</option>
-                            @endforeach
-                        </select>
-
-                        <label class="home-filter-label" for="filtro-precio">Precio hasta (USD)</label>
-                        <div class="home-filter-price">
-                            <span>$</span>
-                            <input id="filtro-precio" type="number" min="0" step="1" placeholder="Sin máximo" wire:model="precioHasta">
-                        </div>
-
-                        <label class="home-filter-label" for="filtro-busqueda">Buscar</label>
-                        <input class="home-filter-search" id="filtro-busqueda" type="search" placeholder="Destino, salida o agencia" wire:model="busqueda">
-
-                        <button class="home-button home-results-apply" type="submit" wire:loading.attr="disabled" wire:target="aplicarFiltros,limpiarFiltros">
-                            <span wire:loading.remove wire:target="aplicarFiltros,limpiarFiltros">Aplicar filtros <span class="material-symbols-outlined" aria-hidden="true">tune</span></span>
-                            <span wire:loading.flex wire:target="aplicarFiltros,limpiarFiltros" class="home-results-loading-label"><span class="home-results-spinner" aria-hidden="true"></span>Actualizando…</span>
-                        </button>
-                    </form>
-                </aside>
+                <x-results.filtros-catalogo
+                    :destinos="$destinos"
+                    :agencias="$agencias"
+                    :categorias="$categorias"
+                    :selecciones="['destinosSeleccionados' => $destinosSeleccionados, 'agenciasSeleccionadas' => $agenciasSeleccionadas]"
+                />
 
                 <section class="home-results-content" aria-labelledby="home-results-title">
                     <div class="home-results-toolbar">
-                        <p id="home-results-title">
+                        <p id="home-results-title" aria-live="polite">
                             @if ($totalResultados > 0)
                                 Mostrando <strong>{{ $inicioResultado }}–{{ $finResultado }}</strong> de {{ $totalResultados }} resultados
                             @else
                                 <strong>0</strong> resultados
                             @endif
                         </p>
+                        <x-results.filtros-catalogo-movil :destinos="$destinos" :agencias="$agencias" :categorias="$categorias" />
                         <span>Venezuela <span class="material-symbols-outlined" aria-hidden="true">location_on</span></span>
                     </div>
 
-                    <div wire:loading.remove wire:target="aplicarFiltros,limpiarFiltros">
+                    <div wire:loading.remove>
                         <div class="home-results-grid home-results-grid-trips">
                             @forelse ($resultados as $programacion)
                                 <article class="home-experience">
                                     <a class="home-experience-cover" href="{{ route('programaciones.show', ['slug' => str($programacion['nombre'])->slug()]) }}" wire:navigate aria-label="Ver {{ $programacion['nombre'] }}">
                                         <img src="{{ asset($programacion['imagen']) }}" alt="{{ $programacion['destino'] }}" width="800" height="600" loading="lazy">
                                         <span class="home-experience-category">{{ $programacion['categoria_nombre'] }}</span>
-                                        <span class="home-experience-duration">{{ $programacion['duracion'] }}</span>
+                                        <span class="home-experience-duration">{{ $programacion['duracion_catalogo'] }}</span>
                                     </a>
                                     <div class="home-experience-body">
                                         <p class="home-experience-location"><span class="material-symbols-outlined" aria-hidden="true">location_on</span>{{ $programacion['destino'] }}</p>
@@ -105,13 +59,13 @@
                                     <span class="material-symbols-outlined" aria-hidden="true">travel_explore</span>
                                     <h2>No encontramos salidas con esos filtros</h2>
                                     <p>Prueba con otra categoría, agencia o rango de precio.</p>
-                                    <button type="button" wire:click="limpiarFiltros">Quitar filtros</button>
+                                    <button type="button" x-on:click="window.matchMedia('(max-width: 640px)').matches ? $dispatch('abrir-filtros-catalogo') : $wire.limpiarFiltros()" x-text="window.matchMedia('(max-width: 640px)').matches ? 'Editar filtros' : 'Quitar filtros'">Quitar filtros</button>
                                 </div>
                             @endforelse
                         </div>
                     </div>
 
-                    <div wire:loading.block wire:target="aplicarFiltros,limpiarFiltros" style="display: none" role="status" aria-label="Cargando resultados">
+                    <div wire:loading.block style="display: none" role="status" aria-label="Cargando resultados">
                         <div class="home-results-grid home-results-loading-grid home-results-grid-trips" aria-hidden="true">
                             <x-results.loading-cards />
                         </div>

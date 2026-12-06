@@ -1,56 +1,62 @@
-{{-- FOOTER — Información de contacto y navegación del catálogo turístico. --}}
+{{--
+    FOOTER — ZARPI TRAVEL
+    Reúne la identidad de la plataforma, la navegación y los documentos legales.
+    La franja inferior muestra el contacto correspondiente al sitio o a la agencia.
+--}}
 @props(['agencia' => []])
 
 <footer id="contacto" class="home-footer">
+    <div class="home-container">
+        <div class="home-footer-main">
+            <div class="home-footer-identity">
+                <a href="{{ route('home') }}" wire:navigate aria-label="Zarpi Travel, inicio">
+                    <img
+                        src="{{ asset('assets/img/logo/icon-header.png') }}"
+                        alt="Zarpi Travel"
+                        width="2172"
+                        height="724"
+                        loading="lazy"
+                    >
+                </a>
+                <p>Conectamos viajeros con agencias verificadas.</p>
+            </div>
 
-    <div class="home-container home-footer-top">
+            <nav class="home-footer-group" aria-label="Explorar Zarpi Travel">
+                <h2>Explorar</h2>
+                <a href="{{ route('destinos.index') }}" wire:navigate>Destinos</a>
+                <a href="{{ route('agencias.index') }}" wire:navigate>Agencias</a>
+                @if ($agencia)
+                    <a href="#proximos-viajes">Próximas salidas</a>
+                @else
+                    <a href="{{ route('guia.viaje') }}" wire:navigate>Cómo elegir tu viaje</a>
+                @endif
+            </nav>
 
-        <div>
-
-            <a class="home-brand" href="{{ route('home') }}" wire:navigate>
-                <img class="home-logo" src="{{ asset('assets/img/logo/icon-header.png') }}" alt="Zarpi Travel" width="2172" height="724" loading="lazy">
-            </a>
-            <p>Conectamos viajeros con agencias.<br>Creamos espacio para nuevas historias.</p>
-
+            @if ($agencia)
+                <nav class="home-footer-group" aria-label="Información de la agencia">
+                    <h2>{{ $agencia['nombre'] ?? 'Agencia' }}</h2>
+                    <a href="{{ route('home') }}" wire:navigate>Volver a Zarpi Travel</a>
+                </nav>
+            @else
+                <nav class="home-footer-group" aria-label="Información legal de Zarpi Travel">
+                    <h2>Información legal</h2>
+                    <a href="{{ route('terminos-condiciones') }}" wire:navigate>Términos y condiciones</a>
+                    <a href="{{ route('politicas-privacidad') }}" wire:navigate>Política de privacidad</a>
+                </nav>
+            @endif
         </div>
 
-        <nav aria-label="Explorar Zarpi Travel">
-            <h2>Tu próxima experiencia</h2>
-            <a href="{{ route('destinos.index') }}" wire:navigate>Descubrir destinos</a>
-            <a href="{{ route('agencias.index') }}" wire:navigate>Conocer las agencias</a>
-            @if ($agencia)
-                <a href="#proximos-viajes">Próximas salidas</a>
-            @else
-                <a href="{{ route('guia.viaje') }}" wire:navigate>Cómo elegir tu viaje</a>
-            @endif
-        </nav>
-
-        <nav aria-label="Contacto">
-            <h2>{{ $agencia['nombre'] ?? 'Hablemos de viajes' }}</h2>
+        <div class="home-footer-base">
+            <small>© {{ now()->year }} Zarpi Travel. Todos los derechos reservados.</small>
             @if ($agencia)
                 @if ($agencia['telefono_publico'] ?? null)
-                    <a href="tel:{{ preg_replace('/[^+0-9]/', '', $agencia['telefono_publico']) }}">{{ $agencia['telefono_publico'] }}</a>
+                    <a href="tel:{{ preg_replace('/[^+0-9]/', '', $agencia['telefono_publico']) }}">
+                        {{ $agencia['telefono_publico'] }}
+                    </a>
                 @endif
-                <a href="{{ route('home') }}" wire:navigate>Volver a Zarpi Travel</a>
             @else
                 <a href="mailto:contacto@zarpitravel.com">contacto@zarpitravel.com</a>
             @endif
-        </nav>
-
-        <p class="home-footer-motto">Venezuela,<br><span>un mundo por descubrir.</span></p>
-
+        </div>
     </div>
-
-    <div class="home-container home-footer-bottom">
-
-        <span>© {{ now()->year }} Zarpi Travel. Todos los derechos reservados.</span>
-        @unless ($agencia)
-            <nav class="flex flex-wrap gap-x-5 gap-y-2 text-sm" aria-label="Información legal de Zarpi Travel">
-                <a href="{{ route('terminos-condiciones') }}" wire:navigate>Términos y condiciones</a>
-                <a href="{{ route('politicas-privacidad') }}" wire:navigate>Política de privacidad</a>
-            </nav>
-        @endunless
-
-    </div>
-
 </footer>

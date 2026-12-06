@@ -96,19 +96,6 @@
 .home-agencies p span { color: #7b8799; font-size: 11px; }
 .home-agencies-icon { font-size: 40px; color: var(--cyan); }
 .home-agency-logo { max-width: 145px; max-height: 40px; object-fit: contain; }
-.home-footer { background: var(--navy); color: #fff; padding: 48px 0 20px; }
-.home-footer-top { display: grid; grid-template-columns: 1.3fr 1fr 1fr 1.1fr; gap: 30px; }
-.home-footer .home-brand { color: #fff; }
-.home-footer .home-brand { width: fit-content; padding: 10px 14px; border-radius: 10px; background: #fff; }
-.home-footer-top > div > p { margin-top: 20px; font-size: 12px; line-height: 1.8; color: #a7b8cf; }
-.home-footer nav { display: flex; flex-direction: column; align-items: flex-start; gap: 12px; font-size: 11px; }
-.home-footer nav h2 { font-size: 12px; font-weight: 800; margin: 0 0 6px; }
-.home-footer nav a { color: #b6c6dc; }
-.home-footer nav a:hover { color: white; }
-.home-footer-motto { font-size: 24px; font-style: italic; line-height: 1.5; margin: 0; }
-.home-footer-motto span { font-size: 16px; color: #79c6ff; }
-.home-footer-bottom { border-top: 1px solid #ffffff1f; margin-top: 36px; padding-top: 20px; display: flex; justify-content: space-between; gap: 15px; color: #9caec7; font-size: 9px; }
-
 @media (max-width: 1000px) {
     .home-hero-content { padding-top: 48px; }
     .home-search { max-width: 760px; }
@@ -119,7 +106,6 @@
     .home-destination { height: 275px; }
     .home-destination-grid { grid-template-columns: repeat(3, 1fr); }
     .home-hero-note { right: 3%; font-size: 17px; }
-    .home-footer-top { grid-template-columns: repeat(2, 1fr); gap: 35px; }
 }
 
 @media (max-width: 640px) {
@@ -160,10 +146,6 @@
     .home-callout h2 { font-size: 26px; }
     .home-agencies-row { gap: 20px; flex-wrap: wrap; }
     .home-agencies-icon { display: none; }
-    .home-footer-top { grid-template-columns: repeat(2, 1fr); gap: 30px 18px; }
-    .home-footer-top > div:first-child { grid-column: 1 / -1; }
-    .home-footer-motto { grid-column: 1 / -1; font-size: 23px; }
-    .home-footer-bottom { flex-direction: column; line-height: 1.7; }
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -232,7 +214,6 @@
     .home-destination { height: auto; aspect-ratio: 1; }
     .home-agency-card { flex-direction: row; }
     .home-mobile-nav { grid-template-columns: repeat(5, minmax(0, 1fr)); }
-    .home-footer { padding-bottom: 30px; }
     .home-featured-content { gap: 24px; }
     .home-load-error { padding: 24px; }
 }

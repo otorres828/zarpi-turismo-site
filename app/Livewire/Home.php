@@ -2,6 +2,7 @@
 
 namespace App\Livewire;
 
+use App\Support\ProgramacionCatalogo;
 use Livewire\Attributes\Layout;
 use Livewire\Component;
 
@@ -21,10 +22,7 @@ class Home extends Component
     public function mount(): void
     {
         $this->categorias = config('home-turismo.categorias', []);
-        $this->programaciones = array_map(fn (array $programacion) => [
-            ...$programacion,
-            'imagen_url' => asset($programacion['imagen']),
-        ], config('home-turismo.programaciones', []));
+        $this->programaciones = array_map(ProgramacionCatalogo::preparar(...), config('home-turismo.programaciones', []));
         $this->destinos = array_map(fn (array $destino) => [
             ...$destino,
             'imagen_url' => asset($destino['imagen']),

@@ -38,7 +38,7 @@
                             <a class="home-experience-cover" href="{{ route('programaciones.show', ['slug' => str($programacion['nombre'])->slug()]) }}" wire:navigate aria-label="Ver {{ $programacion['nombre'] }}">
                                 <img src="{{ $programacion['imagen_url'] }}" alt="{{ $programacion['destino'] }}" width="800" height="600">
                                 <span class="home-experience-category">{{ $programacion['categoria_nombre'] }}</span>
-                                <span class="home-experience-duration">{{ $programacion['duracion'] }}</span>
+                                <span class="home-experience-duration">{{ $programacion['duracion_catalogo'] }}</span>
                             </a>
 
                             <div class="home-experience-body">

@@ -1,0 +1,89 @@
+.home-footer {
+    background: #091c3b;
+    color: #fff;
+}
+
+.home-footer-main {
+    display: grid;
+    grid-template-columns: minmax(0, 1.6fr) repeat(2, minmax(0, 1fr));
+    gap: clamp(24px, 5vw, 80px);
+    padding-block: 40px 28px;
+}
+
+.home-footer-identity a { display: inline-block; }
+
+.home-footer-identity img {
+    display: block;
+    width: 154px;
+    height: auto;
+    filter: brightness(0) invert(1);
+}
+
+.home-footer-identity p {
+    max-width: 29ch;
+    margin: 10px 0 0;
+    color: #b6c9df;
+    font-size: 15px;
+    line-height: 1.6;
+}
+
+.home-footer-group {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+}
+
+.home-footer-group h2 {
+    margin: 0 0 7px;
+    color: white;
+    font-size: 16px;
+    font-weight: 700;
+    line-height: 1.5;
+}
+
+.home-footer-group a,
+.home-footer-base a {
+    display: inline-flex;
+    align-items: center;
+    min-height: 32px;
+    color: #c5d4e7;
+    font-size: 14px;
+    line-height: 1.5;
+    overflow-wrap: anywhere;
+}
+
+.home-footer a:is(:hover, :focus-visible) {
+    color: white;
+    text-decoration: underline;
+    text-underline-offset: 4px;
+}
+
+.home-footer a:focus-visible { outline: 2px solid #79c6ff; outline-offset: 3px; }
+
+.home-footer-base {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 4px 20px;
+    padding-block: 12px;
+    border-top: 1px solid #34465f;
+}
+
+.home-footer-base small { color: #b6c9df; font-size: 12px; }
+.home-footer-base a { color: #b4ddff; }
+
+@media (max-width: 640px) {
+    .home-footer-main {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 22px 18px;
+        padding-block: 24px 18px;
+    }
+
+    .home-footer-identity { grid-column: 1 / -1; }
+    .home-footer-identity img { width: 130px; }
+    .home-footer-identity p { max-width: none; margin-top: 4px; }
+    .home-footer-group h2 { margin-bottom: 2px; }
+    .home-footer-group a, .home-footer-base a { min-height: 44px; }
+    .home-footer-base { align-items: flex-start; flex-direction: column; }
+}

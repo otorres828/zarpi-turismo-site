@@ -2,6 +2,7 @@
 
 namespace App\Livewire\Viajes;
 
+use App\Support\ProgramacionCatalogo;
 use Livewire\Attributes\Layout;
 use Livewire\Attributes\Url;
 use Livewire\Component;
@@ -43,13 +44,18 @@ class Resultados extends Component
         $this->agenciasSeleccionadas = (array) ($consulta['agencia'] ?? []);
 
         $this->categorias = config('home-turismo.categorias', []);
-        $this->programaciones = config('home-turismo.programaciones', []);
+        $this->programaciones = array_map(ProgramacionCatalogo::preparar(...), config('home-turismo.programaciones', []));
         $this->destinos = config('home-turismo.destinos', []);
         $this->agencias = config('home-turismo.agencias', []);
     }
 
-    public function aplicarFiltros(): void
+    public function updated(string $propiedad): void
     {
+        $filtro = explode('.', $propiedad, 2)[0];
+        if (! in_array($filtro, ['destinosSeleccionados', 'agenciasSeleccionadas', 'categoriasSeleccionadas', 'precioHasta', 'mes', 'busqueda'], true)) {
+            return;
+        }
+
         if ($this->precioHasta !== '' && (! is_numeric($this->precioHasta) || (float) $this->precioHasta < 0)) {
             $this->precioHasta = '';
         }

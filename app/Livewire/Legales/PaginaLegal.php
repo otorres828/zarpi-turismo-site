@@ -2,8 +2,8 @@
 
 namespace App\Livewire\Legales;
 
-use Illuminate\Http\Client\ConnectionException;
-use Illuminate\Support\Facades\Http;
+use Illuminate\Database\QueryException;
+use Illuminate\Support\Facades\DB;
 use Livewire\Attributes\Layout;
 use Livewire\Attributes\Locked;
 use Livewire\Component;
@@ -28,17 +28,17 @@ class PaginaLegal extends Component
         };
 
         try {
-            $url = rtrim(config('services.api.base_url'), '/').'/v1/legales/'.$this->pagina;
-            $respuesta = Http::acceptJson()->connectTimeout(3)->timeout(8)->get($url);
-            $contenido = $respuesta->successful() ? $respuesta->json('contenido') : null;
-        } catch (ConnectionException $exception) {
+            $contenido = DB::table('paginas_legales')
+                ->where('slug', $this->pagina)
+                ->value('contenido_publico');
+        } catch (QueryException $exception) {
             report($exception);
             $contenido = null;
         }
 
         return view('livewire.legales.pagina', [
             'titulo' => $titulo,
-            'contenido' => is_string($contenido) ? $contenido : null,
+            'contenido' => $contenido,
         ]);
     }
 }

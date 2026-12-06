@@ -2,6 +2,7 @@
 
 namespace App\Livewire\Programaciones;
 
+use App\Support\ProgramacionCatalogo;
 use Illuminate\Validation\ValidationException;
 use Livewire\Attributes\Layout;
 use Livewire\Attributes\Locked;
@@ -25,8 +26,7 @@ class Detalle extends Component
             ->first(fn (array $item) => str($item['nombre'])->slug()->toString() === $slug);
         abort_if($salida === null, 404);
 
-        $this->programacion = $salida;
-        $this->programacion['imagen_banner_url'] = asset($salida['imagen_banner_url'] ?? $salida['imagen_banner'] ?? $salida['imagen']);
+        $this->programacion = ProgramacionCatalogo::preparar($salida);
         $this->cantidades = array_fill_keys(array_keys($salida['paquetes']), 1);
     }
 

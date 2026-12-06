@@ -72,7 +72,14 @@ return [
             'imagen' => 'assets/img/home/hero-turismo.png',
             'paquetes' => [
                 'individual' => ['nombre' => 'Individual', 'precio' => 420, 'personas_incluidas' => 1],
-                'doble' => ['nombre' => 'Doble', 'precio' => 800, 'personas_incluidas' => 2],
+                'doble' => [
+                    'nombre' => 'Doble',
+                    'precio' => 800,
+                    'personas_incluidas' => 2,
+                    'imagen_banner_url' => 'assets/img/home/salto-angel.webp',
+                    'dias' => 4,
+                    'noches' => 3,
+                ],
             ],
         ],
         [

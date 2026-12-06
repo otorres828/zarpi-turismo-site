@@ -1,5 +1,7 @@
 # Footer
 
-home.footer presenta Zarpi Travel, enlaces a los destinos y agencias, contacto@zarpitravel.com y el año actual. En contexto de agencia muestra el teléfono público únicamente si el contrato lo proporciona.
+El footer general presenta la marca, la navegación de viajes y las páginas de información legal. La franja inferior reúne el copyright y el correo de contacto. En móvil, la marca ocupa la primera fila y los dos grupos de enlaces se distribuyen debajo.
 
-El pie no enlaza a módulos de ayuda, reserva o promociones de autobuses que aún no están adaptados. Las rutas internas conservan wire:navigate. Los créditos de las imágenes de la maqueta están documentados y enlazados desde la sección Destinos.
+El footer de agencia conserva el acceso a sus próximas salidas, el regreso a Zarpi y el teléfono público cuando está configurado. Las rutas internas usan `wire:navigate`.
+
+La vista está en `resources/views/components/home/footer.blade.php` y sus estilos en `resources/css/footer.css`.

@@ -14,3 +14,9 @@ Actualizar los documentos junto con cada cambio de implementación. Mantener la 
 
 - [Home de turismo: maqueta general y API de agencia](home/README.md)
 - [Servicio del Home de agencia](servicios/home.md)
+
+## Convenciones de las vistas Blade
+
+Cada vista y componente comienza con un comentario Blade que identifica su propósito. La vista de página compone las secciones y conserva la estructura general. Usa cuatro espacios por nivel y coloca las directivas de bucles y condicionales en líneas propias.
+
+Antes de crear un componente, revisa los existentes. Los controles de formulario compartidos van en `resources/views/components/form`. Los listados, tablas y acordeones propios de una sección van en la carpeta de esa sección. Declara los datos de entrada con `@props` y conserva las acciones y validaciones en el componente Livewire que gestiona el formulario.
