@@ -231,7 +231,7 @@
     .home-destination-grid, .home-agency-grid, .home-trip-grid, .home-featured-content { grid-template-columns: 1fr; }
     .home-destination { height: auto; aspect-ratio: 1; }
     .home-agency-card { flex-direction: row; }
-    .home-mobile-nav { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+    .home-mobile-nav { grid-template-columns: repeat(5, minmax(0, 1fr)); }
     .home-footer { padding-bottom: 30px; }
     .home-featured-content { gap: 24px; }
     .home-load-error { padding: 24px; }
@@ -515,4 +515,161 @@
 .home-destinations .home-text-link { color: #0877d1; }
 @media (max-width: 640px) {
     .home-categories .home-container { padding: 22px 0; }
+}
+/* Ajustes móviles: evitar desbordamiento y centrar las páginas de los carruseles. */
+@media (max-width: 640px) {
+    .zarpi-home {
+        width: 100%;
+        max-width: 100%;
+        overflow-x: clip;
+    }
+
+    .home-categories .home-container,
+    .home-section-heading,
+    .home-carousel-stage {
+        min-width: 0;
+    }
+
+    .home-category-list {
+        max-width: 100%;
+        overscroll-behavior-x: contain;
+    }
+
+    .home-programaciones .home-section-heading,
+    .home-destinations .home-section-heading {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) auto;
+        align-items: end;
+        gap: 8px 12px;
+        margin-bottom: 20px;
+    }
+
+    .home-programaciones .home-section-heading > div,
+    .home-destinations .home-section-heading > div {
+        min-width: 0;
+    }
+
+    .home-programaciones .home-section-heading h2,
+    .home-destinations .home-section-heading h2 {
+        font-size: clamp(20px, 5.4vw, 22px);
+        line-height: 1.2;
+        letter-spacing: -.6px;
+        overflow-wrap: normal;
+    }
+
+    .home-programaciones .home-section-heading .home-text-link,
+    .home-destinations .home-section-heading .home-text-link {
+        align-self: end;
+        padding: 4px 0;
+        font-size: 11px;
+        gap: 4px;
+    }
+
+    .home-carousel-stage {
+        position: relative;
+        display: block;
+        padding-inline: 34px;
+    }
+
+    .home-carousel-stage > .home-carousel-arrow {
+        position: absolute;
+        z-index: 2;
+        top: 50%;
+        width: 30px;
+        height: 30px;
+        font-size: 16px;
+        transform: translateY(-50%);
+    }
+
+    .home-carousel-stage > .home-carousel-arrow:first-child {
+        left: 0;
+    }
+
+    .home-carousel-stage > .home-carousel-arrow:last-child {
+        right: 0;
+    }
+
+    .home-programacion-carousel,
+    .home-destinos-carrusel,
+    .home-agency-carousel {
+        width: 100%;
+        max-width: 100%;
+        min-width: 0;
+        gap: 12px;
+        padding: 2px 0 12px;
+        scroll-padding-inline: 0;
+    }
+
+    .home-programacion-slide,
+    .home-destino-slide,
+    .home-agency-slide {
+        flex: 0 0 100%;
+        min-width: 0;
+        scroll-snap-align: center;
+    }
+
+    .home-experience,
+    .home-destino-slide .home-destination {
+        width: 100%;
+        margin-inline: auto;
+    }
+}
+
+/* En móvil, el carrusel sigue el patrón de tarjeta centrada con flechas superpuestas. */
+@media (max-width: 640px) {
+    .home-carousel-stage {
+        padding-inline: 0;
+    }
+
+    .home-carousel-stage > .home-carousel-arrow:first-child {
+        left: -4px;
+    }
+
+    .home-carousel-stage > .home-carousel-arrow:last-child {
+        right: -4px;
+    }
+
+    .home-programacion-slide,
+    .home-destino-slide,
+    .home-agency-slide {
+        display: flex;
+        justify-content: center;
+    }
+
+    .home-experience,
+    .home-destino-slide .home-destination,
+    .home-agency-logo-link {
+        width: calc(100% - 18px);
+        margin-inline: auto;
+    }
+}
+
+
+/* La página de agencia tiene su propio menú móvil, separado del home de Zarpi. */
+.agency-mobile-nav { display: none; }
+@media (max-width: 640px) {
+    .agency-mobile-nav {
+        display: grid;
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+        position: fixed;
+        inset: auto 0 0;
+        z-index: 50;
+        background: #fff;
+        border-top: 1px solid #e2eaf3;
+        padding: 8px 8px calc(8px + env(safe-area-inset-bottom, 0px));
+        box-shadow: 0 -4px 20px #091c3b0a;
+    }
+    .agency-mobile-nav a {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        gap: 4px;
+        min-height: 48px;
+        border-radius: 10px;
+        color: #637189;
+        font-size: 10px;
+        font-weight: 600;
+    }
+    .agency-mobile-nav .material-symbols-outlined { font-size: 24px; }
 }

@@ -1,21 +1,23 @@
-{{-- Navegación móvil del catálogo turístico y del home de agencia. --}}
-@props(['agencia' => []])
-
+{{-- Navegación móvil principal del sitio turístico. --}}
 <nav class="home-mobile-nav" aria-label="Navegación móvil">
-    <a href="{{ route('home') }}" wire:navigate @if (!$agencia) aria-current="page" @endif>
+    <a href="{{ route('home') }}" wire:navigate aria-current="page">
         <span class="material-symbols-outlined" aria-hidden="true">home</span>
         <span>Inicio</span>
     </a>
-    <a href="#destinos">
+    <a href="{{ route('home') }}#destinos" wire:navigate>
         <span class="material-symbols-outlined" aria-hidden="true">explore</span>
         <span>Destinos</span>
     </a>
-    <a href="{{ $agencia ? '#proximos-viajes' : '#agencias' }}">
-        <span class="material-symbols-outlined" aria-hidden="true">{{ $agencia ? 'landscape' : 'storefront' }}</span>
-        <span>{{ $agencia ? 'Salidas' : 'Agencias' }}</span>
+    <a href="{{ route('home') }}#proximas-programaciones" wire:navigate>
+        <span class="material-symbols-outlined" aria-hidden="true">confirmation_number</span>
+        <span>Mi reserva</span>
     </a>
-    <a href="#contacto">
-        <span class="material-symbols-outlined" aria-hidden="true">chat</span>
-        <span>Contacto</span>
+    <a href="{{ route('home') }}#como-viajar" wire:navigate>
+        <span class="material-symbols-outlined" aria-hidden="true">help</span>
+        <span>Ayuda</span>
+    </a>
+    <a href="{{ route('home') }}" wire:navigate aria-label="Cuenta">
+        <span class="material-symbols-outlined" aria-hidden="true">person</span>
+        <span>Cuenta</span>
     </a>
 </nav>

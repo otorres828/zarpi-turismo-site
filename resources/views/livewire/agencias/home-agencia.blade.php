@@ -15,7 +15,7 @@
 
 <div class="zarpi-home" x-data="homeTurismo">
 
-    <x-home.header :agencia="$agencia" />
+    <x-agencias.header :agencia="$agencia" />
 
     <main>
 
@@ -47,3 +47,4 @@
 </div>
 
 @include('components.home.filtro-script')
+
