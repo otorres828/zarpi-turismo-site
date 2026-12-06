@@ -16,8 +16,8 @@
                 <span class="home-profile-label">Mi perfil</span>
                 <a class="home-login" href="{{ route('home') }}" wire:navigate>Mi perfil</a>
             @else
-                <a class="home-login" href="{{ route('home') }}" wire:navigate>Iniciar sesión</a>
-                <a class="home-button home-button-small" href="{{ route('home') }}" wire:navigate>
+                <a class="home-login" href="{{ route('login') }}" wire:navigate>Iniciar sesión</a>
+                <a class="home-button home-button-small" href="{{ route('register') }}" wire:navigate>
                     Registrarse <span aria-hidden="true">↗</span>
                 </a>
             @endauth
