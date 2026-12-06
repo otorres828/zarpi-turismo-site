@@ -1,11 +1,14 @@
 param([int]$Port = 8093, [string]$PhpBinary = '')
 $ErrorActionPreference = 'Stop'
 if (-not $PhpBinary) {
-    $laragonPhp = 'C:\laragon\bin\php\php-8.3.0-nts-Win32-vs16-x64\php.exe'
-    $PhpBinary = if (Test-Path -LiteralPath $laragonPhp) { $laragonPhp } else { (Get-Command php).Source }
+    $laragonPhp = Get-ChildItem -LiteralPath 'C:\laragon\bin\php' -Directory -Filter 'php-8.5*' -ErrorAction SilentlyContinue |
+        Where-Object { Test-Path -LiteralPath (Join-Path $_.FullName 'php.exe') } |
+        Sort-Object Name -Descending |
+        Select-Object -First 1
+    $PhpBinary = if ($laragonPhp) { Join-Path $laragonPhp.FullName 'php.exe' } else { (Get-Command php -ErrorAction Stop).Source }
 }
 $version = & $PhpBinary -r 'echo PHP_VERSION;'
-if ([version]$version -lt [version]'8.3.0') { throw 'Laravel 13 requiere PHP 8.3 o superior. Usa -PhpBinary con la ruta correcta.' }
+if ([version]$version -lt [version]'8.5.0') { throw 'Este proyecto requiere PHP 8.5 o superior. Usa -PhpBinary con la ruta correcta.' }
 $phpOptions = @()
 $modules = & $PhpBinary -m
 if ($modules -notcontains 'pdo_sqlite') { $phpOptions += @('-d', 'extension=pdo_sqlite') }

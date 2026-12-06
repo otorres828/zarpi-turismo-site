@@ -2,7 +2,7 @@
 
 Aplicación migrada desde el proyecto React Router original situado en la carpeta superior. El original y sus cambios locales se conservan intactos. Todas las páginas web son componentes de página completa de Livewire 4; no se usa React, Next.js ni Inertia en esta aplicación.
 
-Versiones instaladas: Laravel **13.31.0**, Livewire **4.4.4**, Tailwind **3.4.19**. Los archivos de bloqueo fijan las dependencias. Tailwind conserva la paleta, clases, imágenes y estilos del original.
+Versiones instaladas: Laravel **13.31.0**, Livewire **4.4.4**, Tailwind **3.4.19**. Los archivos de bloqueo fijan las dependencias. Tailwind conserva la paleta, clases, imágenes y estilos del original. El proyecto requiere PHP **8.5 o superior**.
 
 ## Inicio en este equipo
 
@@ -12,13 +12,13 @@ Desde esta carpeta, ejecutar en PowerShell:
 .\start.ps1
 ```
 
-Abrir http://127.0.0.1:8093. El script usa el PHP 8.3 instalado en Laragon, habilita SQLite para ese proceso y prepara las tablas sin modificar la configuración global de PHP. Puede elegirse otro puerto con `-Port 8094` o un ejecutable PHP con `-PhpBinary`.
+Abrir http://127.0.0.1:8093. El script usa una instalación de PHP 8.5 de Laragon, habilita SQLite para ese proceso y prepara las tablas sin modificar la configuración global de PHP. Puede elegirse otro puerto con `-Port 8094` o un ejecutable PHP con `-PhpBinary`.
 
-En Laragon, el directorio público del sitio debe apuntar a **laravel-app/public**, con PHP 8.3 o superior. Habilitar `pdo_sqlite` en ese PHP, o configurar MySQL en `.env` y ejecutar las migraciones. Nunca servir la raíz de Laravel.
+En Laragon, el directorio público del sitio debe apuntar a **laravel-app/public**, con PHP 8.5 o superior. Habilitar `pdo_sqlite` en ese PHP, o configurar MySQL en `.env` y ejecutar las migraciones. Nunca servir la raíz de Laravel.
 
 ## Instalación en otro equipo
 
-Requisitos: PHP >= 8.3 con las extensiones habituales de Laravel y PDO SQLite, Composer 2, Node.js 22.12 o superior (o Node 20.19).
+Requisitos: PHP >= 8.5 con las extensiones habituales de Laravel y PDO SQLite, Composer 2, Node.js 22.12 o superior (o Node 20.19).
 
 ```sh
 composer install
@@ -76,7 +76,7 @@ php artisan view:cache
 En este equipo, para las pruebas con SQLite:
 
 ```powershell
-& C:\laragon\bin\php\php-8.3.0-nts-Win32-vs16-x64\php.exe -d extension=pdo_sqlite vendor/phpunit/phpunit/phpunit --testdox
+php -d extension=pdo_sqlite vendor/phpunit/phpunit/phpunit --testdox
 ```
 
 La batería prueba las 16 páginas, fechas y destinos inválidos, filtros, pasajeros, registro y acceso, consultas, estado pendiente e idempotencia de la reserva. Usa una base SQLite en memoria y no altera las reservas locales.
