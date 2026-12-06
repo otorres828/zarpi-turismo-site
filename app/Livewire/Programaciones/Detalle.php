@@ -21,7 +21,7 @@ class Detalle extends Component
 
         $this->programacion = [
             ...$programacion,
-            'imagen_url' => asset($programacion['imagen']),
+            'imagen_banner_url' => $this->urlImagen($programacion['imagen_banner_url'] ?? $programacion['imagen_banner'] ?? $programacion['imagen']),
         ];
 
         $this->agencia = collect(config('home-turismo.agencias', []))
@@ -35,5 +35,14 @@ class Detalle extends Component
     public function render()
     {
         return view('livewire.programaciones.detalle');
+    }
+
+    private function urlImagen(?string $imagen): string
+    {
+        if ($imagen && filter_var($imagen, FILTER_VALIDATE_URL)) {
+            return $imagen;
+        }
+
+        return asset($imagen ?? 'assets/img/misc/placeholder-image.png');
     }
 }

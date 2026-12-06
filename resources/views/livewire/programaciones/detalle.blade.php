@@ -17,7 +17,7 @@
 
             <section class="home-program-detail-hero">
                 <div class="home-program-detail-image">
-                    <img src="{{ $programacion['imagen_url'] }}" alt="Paisaje de {{ $programacion['destino'] }}" width="1200" height="820">
+                    <img src="{{ $programacion['imagen_banner_url'] }}" alt="Paisaje de {{ $programacion['destino'] }}" width="1200" height="820">
                     <span class="home-program-detail-category">{{ $programacion['categoria_nombre'] }}</span>
                 </div>
 
