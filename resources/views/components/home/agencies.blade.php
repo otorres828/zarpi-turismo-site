@@ -14,7 +14,7 @@
 
             </div>
 
-            <a class="home-text-link" href="{{ route('resultados') }}" wire:navigate>Ver más <span aria-hidden="true">→</span></a>
+            <a class="home-text-link" href="{{ route('agencias.index') }}" wire:navigate>Ver más <span aria-hidden="true">→</span></a>
 
 
 

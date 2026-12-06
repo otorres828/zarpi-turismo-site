@@ -14,6 +14,8 @@ use App\Livewire\Auth\Register;
 
 /* ------------------------------Inicio------------------------------------ */
 use App\Livewire\Home;
+use App\Livewire\Catalogos\Agencias;
+use App\Livewire\Catalogos\Destinos;
 
 /* ------------------------------Viajes------------------------------------ */
 use App\Livewire\Viajes\Resultados;
@@ -36,5 +38,7 @@ Route::livewire('/home', Home::class)->name('home.alias');
 
 /* ------------------------------Viajes------------------------------------------- */
 Route::livewire('/resultados', Resultados::class)->name('resultados');
+Route::livewire('/agencias', Agencias::class)->name('agencias.index');
+Route::livewire('/destinos', Destinos::class)->name('destinos.index');
 
 

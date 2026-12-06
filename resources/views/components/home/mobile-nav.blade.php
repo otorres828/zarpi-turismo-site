@@ -1,10 +1,10 @@
 {{-- Navegación móvil principal del sitio turístico. --}}
 <nav class="home-mobile-nav" aria-label="Navegación móvil">
-    <a href="{{ route('home') }}" wire:navigate aria-current="page">
+    <a href="{{ route('home') }}" wire:navigate @if (request()->routeIs('home', 'home.alias')) aria-current="page" @endif>
         <span class="material-symbols-outlined" aria-hidden="true">home</span>
         <span>Inicio</span>
     </a>
-    <a href="{{ route('home') }}#destinos" wire:navigate>
+    <a href="{{ route('destinos.index') }}" wire:navigate @if (request()->routeIs('destinos.index')) aria-current="page" @endif>
         <span class="material-symbols-outlined" aria-hidden="true">explore</span>
         <span>Destinos</span>
     </a>

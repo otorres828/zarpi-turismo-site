@@ -6,8 +6,8 @@
         </a>
 
         <nav class="home-links" aria-label="Navegación principal">
-            <a href="{{ route('home') }}#destinos" wire:navigate>Destinos</a>
-            <a href="{{ route('home') }}#agencias" wire:navigate>Agencias</a>
+            <a href="{{ route('destinos.index') }}" wire:navigate @if (request()->routeIs('destinos.index')) aria-current="page" @endif>Destinos</a>
+            <a href="{{ route('agencias.index') }}" wire:navigate @if (request()->routeIs('agencias.index')) aria-current="page" @endif>Agencias</a>
             <a href="{{ route('home') }}#como-viajar" wire:navigate>Cómo elegir tu viaje</a>
         </nav>
 

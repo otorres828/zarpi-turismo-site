@@ -1,0 +1,24 @@
+.zarpi-home .home-catalog-page { min-height: 60vh; padding: 56px 0 76px; background: #f5f8fc; }
+.zarpi-home .home-catalog-heading { max-width: 780px; margin: 0 auto 36px; text-align: center; }
+.zarpi-home .home-catalog-heading .home-eyebrow { margin-bottom: 12px; }
+.zarpi-home .home-catalog-heading h1 { margin: 0; color: #091c3b; font-size: clamp(34px, 4vw, 52px); font-weight: 800; letter-spacing: -1.8px; line-height: 1.08; }
+.zarpi-home .home-catalog-heading > p:not(.home-eyebrow) { margin: 15px auto 0; max-width: 620px; color: #637189; font-size: 16px; line-height: 1.7; }
+.zarpi-home .home-catalog-count { display: inline-flex; margin-top: 20px; padding: 8px 13px; border: 1px solid #dce7f3; border-radius: 999px; background: #fff; color: #52647b; font-size: 12px; font-weight: 700; }
+.zarpi-home .home-catalog-destinations-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 20px; }
+.zarpi-home .home-catalog-destination { display: block; height: auto; aspect-ratio: 1.08; }
+.zarpi-home .home-catalog-destination .home-destination-caption { right: 20px; bottom: 20px; left: 20px; }
+.zarpi-home .home-catalog-destination .home-destination-caption h2 { margin: 0; font-size: clamp(22px, 2.2vw, 30px); font-weight: 800; letter-spacing: -.7px; }
+.zarpi-home .home-catalog-destination .home-destination-caption > span { display: inline-flex; align-items: center; gap: 8px; margin-top: 12px; color: #fff; font-size: 12px; font-weight: 700; }
+.zarpi-home .home-catalog-destination:hover .home-destination-caption > span { color: #9dd5ff; }
+@media (max-width: 900px) {
+    .zarpi-home .home-catalog-page { padding: 44px 0 60px; }
+    .zarpi-home .home-catalog-destinations-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
+}
+@media (max-width: 560px) {
+    .zarpi-home .home-catalog-page { padding: 32px 0 48px; }
+    .zarpi-home .home-catalog-heading { margin-bottom: 24px; text-align: left; }
+    .zarpi-home .home-catalog-heading h1 { font-size: 34px; }
+    .zarpi-home .home-catalog-heading > p:not(.home-eyebrow) { font-size: 14px; }
+    .zarpi-home .home-catalog-destinations-grid { grid-template-columns: minmax(0, 1fr); gap: 14px; }
+    .zarpi-home .home-catalog-destination { aspect-ratio: 1.12; }
+}

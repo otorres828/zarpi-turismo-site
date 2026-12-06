@@ -16,12 +16,12 @@
 
         <nav aria-label="Explorar Zarpi Travel">
             <h2>Tu próxima experiencia</h2>
-            <a href="#destinos">Descubrir destinos</a>
-            <a href="{{ route('home') }}#agencias" wire:navigate>Conocer las agencias</a>
+            <a href="{{ route('destinos.index') }}" wire:navigate>Descubrir destinos</a>
+            <a href="{{ route('agencias.index') }}" wire:navigate>Conocer las agencias</a>
             @if ($agencia)
                 <a href="#proximos-viajes">Próximas salidas</a>
             @else
-                <a href="#como-viajar">Cómo elegir tu viaje</a>
+                <a href="{{ route('home') }}#como-viajar" wire:navigate>Cómo elegir tu viaje</a>
             @endif
         </nav>
 
