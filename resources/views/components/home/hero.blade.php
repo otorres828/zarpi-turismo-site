@@ -57,8 +57,6 @@
 
                 </div>
 
-                <span class="home-discover-stamp">HECHO PARA<br><strong>explorar</strong> ✦</span>
-
             </div>
 
         </div>
