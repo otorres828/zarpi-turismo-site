@@ -77,6 +77,7 @@ return [
                     'precio' => 800,
                     'personas_incluidas' => 2,
                     'imagen_banner_url' => 'assets/img/home/salto-angel.webp',
+                    'credito_banner' => ['autor' => 'Benedict Adam', 'url' => 'https://commons.wikimedia.org/wiki/File:SaltoAngel3.jpg', 'licencia' => 'CC BY 2.0', 'licencia_url' => 'https://creativecommons.org/licenses/by/2.0/'],
                     'dias' => 4,
                     'noches' => 3,
                 ],

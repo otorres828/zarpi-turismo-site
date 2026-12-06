@@ -53,3 +53,9 @@
         @endforeach
     </ul>
 @endif
+@if (!empty($paquete['credito_banner']))
+    <small>
+        Foto del banner de <a href="{{ $paquete['credito_banner']['url'] }}">{{ $paquete['credito_banner']['autor'] }}</a>
+        (<a href="{{ $paquete['credito_banner']['licencia_url'] }}">{{ $paquete['credito_banner']['licencia'] }}</a>).
+    </small>
+@endif

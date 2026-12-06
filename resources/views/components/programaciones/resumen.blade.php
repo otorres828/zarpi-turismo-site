@@ -1,33 +1,25 @@
-{{--
-    RESUMEN DE LA SELECCIÓN
-    Agrupa los paquetes por salida y muestra el total de todas las unidades.
---}}
-@props(['carrito', 'totalCentavos'])
+{{-- RESUMEN DE LA SALIDA — Paquetes seleccionados y total para el paso de viajeros. --}}
+@props(['slug', 'carrito', 'totalCentavos'])
 
-<aside id="carrito" class="program-cart" aria-labelledby="titulo-carrito">
-    <h2 id="titulo-carrito">Tu selección</h2>
+<aside id="seleccion" class="program-cart" aria-labelledby="titulo-seleccion">
+    <h2 id="titulo-seleccion">Tu selección</h2>
     <p class="cart-status" role="status">{{ session('carrito_mensaje') }}</p>
 
-    @forelse (collect($carrito)->groupBy('slug', preserveKeys: true) as $slug => $lineas)
-        <section class="cart-group" wire:key="salida-{{ $slug }}">
-            <h3>
-                <a href="{{ route('programaciones.show', $slug) }}" wire:navigate>{{ $lineas->first()['salida'] }}</a>
-            </h3>
+    @if ($carrito)
+        <div class="cart-group">
             <ul>
-                @foreach ($lineas as $clave => $linea)
+                @foreach ($carrito as $clave => $linea)
                     <x-programaciones.linea-seleccion :clave="$clave" :linea="$linea" />
                 @endforeach
             </ul>
-        </section>
-    @empty
-        <p>Selecciona un paquete para añadirlo al carrito.</p>
-    @endforelse
-
-    @if ($carrito)
+        </div>
         <div class="cart-total">
             <span>Total</span>
             <strong>USD {{ number_format($totalCentavos / 100, 2) }}</strong>
         </div>
+        <a class="home-button" href="{{ route('programaciones.viajeros', $slug) }}" wire:navigate>Continuar con los viajeros</a>
+        <small>Catálogo de muestra. La selección se guarda en esta sesión.</small>
+    @else
+        <p>Elige los paquetes y la cantidad que necesitas para esta salida.</p>
     @endif
-    <small>Catálogo de muestra. Añadir paquetes no reserva cupos.</small>
 </aside>

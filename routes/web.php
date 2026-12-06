@@ -19,6 +19,7 @@ use App\Livewire\Catalogos\Destinos;
 use App\Livewire\ComoElegirViaje;
 use App\Livewire\Legales\PaginaLegal;
 use App\Livewire\Programaciones\Detalle;
+use App\Livewire\Programaciones\Viajeros;
 
 /* ------------------------------Viajes------------------------------------ */
 use App\Livewire\Viajes\Resultados;
@@ -47,5 +48,4 @@ Route::livewire('/terminos-condiciones', PaginaLegal::class)->name('terminos-con
 Route::livewire('/politicas-privacidad', PaginaLegal::class)->name('politicas-privacidad');
 Route::livewire('/como-elegir-tu-viaje', ComoElegirViaje::class)->name('guia.viaje');
 Route::livewire('/programaciones/{slug}', Detalle::class)->name('programaciones.show');
-
-
+Route::livewire('/programaciones/{slug}/viajeros', Viajeros::class)->name('programaciones.viajeros');

@@ -2,7 +2,7 @@
     PANEL DEL PAQUETE
     Muestra las condiciones y la cantidad que se añadirá para la opción seleccionada.
 --}}
-@props(['id', 'slug', 'paquete', 'duracion', 'indice'])
+@props(['id', 'slug', 'paquete', 'duracion', 'indice', 'indiceInicial'])
 
 <div
     class="package-body"
@@ -12,8 +12,10 @@
     tabindex="0"
     wire:key="oferta-{{ $slug }}-{{ $id }}"
     x-bind:hidden="activo !== {{ $indice }}"
-    @if ($indice > 0) hidden @endif
+    @if ($indice !== $indiceInicial) hidden @endif
 >
+    <img class="package-photo" src="{{ $paquete['imagen_banner_url'] }}" alt="" loading="lazy">
+
     <x-programaciones.contenido-paquete :paquete="$paquete" :duracion="$duracion" />
 
     <form wire:submit="agregar('{{ $id }}')" class="package-order">
@@ -27,7 +29,7 @@
         />
 
         <button type="submit" class="home-button" wire:loading.attr="disabled">
-            Añadir al carrito
+            Añadir a mi selección
         </button>
     </form>
 </div>

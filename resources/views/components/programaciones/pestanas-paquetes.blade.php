@@ -2,7 +2,7 @@
     PESTAÑAS DE PAQUETES
     Permite comparar precios y personas incluidas y consultar una oferta a la vez.
 --}}
-@props(['slug', 'paquetes', 'duracion'])
+@props(['slug', 'paquetes', 'duracion', 'indiceInicial'])
 
 <section class="program-offers" aria-labelledby="titulo-paquetes">
     <h2 id="titulo-paquetes">Paquetes disponibles</h2>
@@ -26,6 +26,8 @@
                         role="tab"
                         id="tab-{{ $slug }}-{{ $id }}"
                         aria-controls="panel-{{ $slug }}-{{ $id }}"
+                        aria-selected="{{ $loop->index === $indiceInicial ? 'true' : 'false' }}"
+                        tabindex="{{ $loop->index === $indiceInicial ? 0 : -1 }}"
                         x-bind:aria-selected="activo === {{ $loop->index }} ? 'true' : 'false'"
                         x-bind:tabindex="activo === {{ $loop->index }} ? 0 : -1"
                         @click="activo = {{ $loop->index }}"
@@ -44,6 +46,7 @@
                     :paquete="$paquete"
                     :duracion="$duracion"
                     :indice="$loop->index"
+                    :indice-inicial="$indiceInicial"
                 />
             @endforeach
         </div>

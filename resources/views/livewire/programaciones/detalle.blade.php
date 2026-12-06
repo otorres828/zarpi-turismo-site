@@ -12,16 +12,12 @@
     <x-home.header />
     <main
         class="home-program-detail"
-        x-data="{
-            activo: 0,
-            banners: @js(array_column($programacion['paquetes'], 'imagen_banner_url')),
-            duraciones: @js(array_column($programacion['paquetes'], 'duracion'))
-        }"
+        x-data="{ activo: {{ $indiceInicial }} }"
     >
         <div class="home-container">
             <nav class="program-nav" aria-label="Ruta de navegación">
                 <a href="{{ route('resultados') }}" wire:navigate>← Volver a próximas salidas</a>
-                <a href="#carrito">Carrito ({{ array_sum(array_column($carrito, 'cantidad')) }})</a>
+                <a href="#seleccion">Mi selección ({{ array_sum(array_column($carrito, 'cantidad')) }})</a>
             </nav>
 
             <x-programaciones.encabezado :programacion="$programacion" />
@@ -29,12 +25,15 @@
             <div class="program-columns">
                 <x-programaciones.pestanas-paquetes
                     :slug="$slug"
+                    :indice-inicial="$indiceInicial"
                     :paquetes="$programacion['paquetes']"
                     :duracion="$programacion['duracion']"
                 />
 
-                <x-programaciones.resumen :carrito="$carrito" :total-centavos="$totalCentavos" />
+                <x-programaciones.resumen :slug="$slug" :carrito="$carrito" :total-centavos="$totalCentavos" />
             </div>
+
+            <x-programaciones.otras-salidas :salidas="$relacionadas" />
         </div>
     </main>
 

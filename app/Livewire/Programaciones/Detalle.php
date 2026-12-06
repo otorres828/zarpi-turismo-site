@@ -3,6 +3,7 @@
 namespace App\Livewire\Programaciones;
 
 use App\Support\ProgramacionCatalogo;
+use App\Support\SeleccionSalida;
 use Illuminate\Validation\ValidationException;
 use Livewire\Attributes\Layout;
 use Livewire\Attributes\Locked;
@@ -17,17 +18,20 @@ class Detalle extends Component
     #[Locked]
     public array $programacion;
 
+    #[Locked]
+    public int $indiceInicial = 0;
+
     public array $cantidades = [];
 
     public function mount(string $slug): void
     {
         $this->slug = $slug;
-        $salida = collect(config('home-turismo.programaciones', []))
-            ->first(fn (array $item) => str($item['nombre'])->slug()->toString() === $slug);
-        abort_if($salida === null, 404);
-
-        $this->programacion = ProgramacionCatalogo::preparar($salida);
-        $this->cantidades = array_fill_keys(array_keys($salida['paquetes']), 1);
+        $this->programacion = ProgramacionCatalogo::buscar($slug);
+        $ids = array_keys($this->programacion['paquetes']);
+        $solicitado = request()->query('paquete');
+        $inicial = in_array($solicitado, $ids, true) ? $solicitado : ($this->programacion['paquete_inicial'] ?? null);
+        $this->indiceInicial = (int) array_search($inicial, $ids, true);
+        $this->cantidades = array_fill_keys($ids, 1);
     }
 
     public function agregar(string $id): void
@@ -42,38 +46,39 @@ class Detalle extends Component
             $campo.'.max' => 'Puedes añadir hasta 99 unidades de este paquete.',
         ]);
 
-        $carrito = session('turismo.carrito', []);
-        $clave = $this->slug.':'.$id;
-        $cantidad = ($carrito[$clave]['cantidad'] ?? 0) + (int) $this->cantidades[$id];
+        $seleccion = SeleccionSalida::cantidades($this->slug, $this->programacion['paquetes']);
+        $cantidad = ($seleccion[$id] ?? 0) + (int) $this->cantidades[$id];
         if ($cantidad > 99) {
-            throw ValidationException::withMessages([$campo => 'Ya tienes unidades en el carrito. El máximo por paquete es 99.']);
+            throw ValidationException::withMessages([$campo => 'El máximo es de 99 unidades por paquete.']);
         }
 
-        $carrito[$clave] = [
-            'slug' => $this->slug,
-            'salida' => $this->programacion['nombre'],
-            'paquete' => $paquete['nombre'],
-            'cantidad' => $cantidad,
-            'precio_centavos' => (int) round($paquete['precio'] * 100),
-        ];
-        session()->put('turismo.carrito', $carrito);
+        $seleccion[$id] = $cantidad;
+        session()->put('turismo.selecciones.'.$this->slug, $seleccion);
         $this->cantidades[$id] = 1;
-        session()->flash('carrito_mensaje', $paquete['nombre'].' añadido al carrito.');
+        session()->flash('carrito_mensaje', $paquete['nombre'].' añadido a tu selección.');
     }
 
-    public function quitar(string $clave): void
+    public function quitar(string $id): void
     {
-        $carrito = session('turismo.carrito', []);
-        unset($carrito[$clave]);
-        session()->put('turismo.carrito', $carrito);
+        abort_unless(array_key_exists($id, $this->programacion['paquetes']), 404);
+        $seleccion = SeleccionSalida::cantidades($this->slug, $this->programacion['paquetes']);
+        unset($seleccion[$id]);
+        session()->put('turismo.selecciones.'.$this->slug, $seleccion);
+        session()->forget('turismo.viajeros.'.$this->slug.'.'.$id);
     }
 
     public function render()
     {
-        $carrito = session('turismo.carrito', []);
+        $cantidades = SeleccionSalida::cantidades($this->slug, $this->programacion['paquetes']);
+        $carrito = SeleccionSalida::lineas($cantidades, $this->programacion);
+        $relacionadas = collect(ProgramacionCatalogo::salidas())
+            ->filter(fn (array $salida) => $salida['slug'] !== $this->slug && ! empty($salida['paquetes']))
+            ->sortByDesc(fn (array $salida) => $salida['destino'] === $this->programacion['destino'])
+            ->take(3)->values()->all();
 
         return view('livewire.programaciones.detalle', [
             'carrito' => $carrito,
+            'relacionadas' => $relacionadas,
             'totalCentavos' => collect($carrito)->sum(fn ($linea) => $linea['cantidad'] * $linea['precio_centavos']),
         ]);
     }

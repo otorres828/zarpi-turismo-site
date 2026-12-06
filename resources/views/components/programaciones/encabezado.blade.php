@@ -5,10 +5,8 @@
 @props(['programacion'])
 
 <header class="program-banner">
-    @php($bannerInicial = head($programacion['paquetes'])['imagen_banner_url'] ?? $programacion['imagen_banner_url'])
     <img
-        src="{{ $bannerInicial }}"
-        x-bind:src="banners[activo] ?? @js($programacion['imagen_banner_url'])"
+        src="{{ $programacion['imagen_banner_url'] }}"
         alt=""
         fetchpriority="high"
     >
@@ -25,7 +23,7 @@
             <div>
                 <dt>{{ $etiqueta }}</dt>
                 @if ($campo === 'duracion')
-                    <dd x-text="duraciones[activo] ?? @js($programacion['duracion'])">{{ head($programacion['paquetes'])['duracion'] ?? $programacion['duracion'] }}</dd>
+                    <dd>{{ $programacion['duracion_catalogo'] }}</dd>
                 @else
                     <dd>{{ $programacion[$campo] }}</dd>
                 @endif
