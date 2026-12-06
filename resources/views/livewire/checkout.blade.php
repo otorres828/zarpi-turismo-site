@@ -172,8 +172,8 @@
               <p class="text-xs font-bold">© 2026 Parada Venezuela S.A.</p>
             </div>
             <div class="flex gap-6">
-              <a class="text-xs font-bold text-[#637f88] hover:text-primary transition-colors" href="#">Política de Privacidad</a>
-              <a class="text-xs font-bold text-[#637f88] hover:text-primary transition-colors" href="#">Términos de Servicio</a>
+              <a class="text-xs font-bold text-[#637f88] hover:text-primary transition-colors" href="{{ route('politicas-privacidad') }}" target="_blank" rel="noopener">Política de privacidad</a>
+              <a class="text-xs font-bold text-[#637f88] hover:text-primary transition-colors" href="{{ route('terminos-condiciones') }}" target="_blank" rel="noopener">Términos y condiciones</a>
               <a class="text-xs font-bold text-[#637f88] hover:text-primary transition-colors" href="#">Contacto</a>
             </div>
           </div>

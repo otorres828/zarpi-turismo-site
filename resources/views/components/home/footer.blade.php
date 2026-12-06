@@ -44,7 +44,12 @@
     <div class="home-container home-footer-bottom">
 
         <span>© {{ now()->year }} Zarpi Travel. Todos los derechos reservados.</span>
-        <span>Tu próxima historia empieza aquí <span aria-hidden="true">↗</span></span>
+        @unless ($agencia)
+            <nav class="flex flex-wrap gap-x-5 gap-y-2 text-sm" aria-label="Información legal de Zarpi Travel">
+                <a href="{{ route('terminos-condiciones') }}" wire:navigate>Términos y condiciones</a>
+                <a href="{{ route('politicas-privacidad') }}" wire:navigate>Política de privacidad</a>
+            </nav>
+        @endunless
 
     </div>
 

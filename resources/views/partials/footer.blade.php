@@ -34,8 +34,8 @@
                         <h4 class="font-bold dark:text-white mb-6">Soporte</h4>
                         <ul class="space-y-4 text-sm text-[#637f88] dark:text-gray-400">
                             <li><a class="hover:text-primary transition-colors" href="/ayuda" wire:navigate>Centro de Ayuda</a></li>
-                            <li><a class="hover:text-primary transition-colors" href="#">Términos de Uso</a></li>
-                            <li><a class="hover:text-primary transition-colors" href="#">Privacidad</a></li>
+                            <li><a class="hover:text-primary transition-colors" href="{{ route('terminos-condiciones') }}">Términos y condiciones</a></li>
+                            <li><a class="hover:text-primary transition-colors" href="{{ route('politicas-privacidad') }}">Privacidad</a></li>
                         </ul>
                     </div>
                     <div>

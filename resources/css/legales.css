@@ -1,0 +1,10 @@
+.legal-page { padding: clamp(24px, 5vw, 64px) 16px; background: #f5f8fc; color: #172e4b; }
+.legal-page article { max-width: 800px; margin: auto; padding: clamp(22px, 5vw, 56px); border: 1px solid #dce5ef; border-radius: 16px; background: #fff; overflow-wrap: anywhere; }
+.legal-page h1 { margin: 20px 0; font-size: clamp(30px, 5vw, 46px); line-height: 1.1; }
+.legal-page h2, .legal-page h3, .legal-page h4 { margin: 1.6em 0 .45em; font-size: 1.3rem; font-weight: 700; }
+.legal-page p, .legal-page li { margin: .75em 0; line-height: 1.7; }
+.legal-page a { color: #0755a3; text-decoration: underline; }
+.legal-page ul, .legal-page ol { padding-inline-start: 1.5rem; }
+.legal-page ul { list-style: disc; }
+.legal-page ol { list-style: decimal; }
+.legal-copy { overflow-x: auto; }

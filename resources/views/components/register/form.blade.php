@@ -43,8 +43,13 @@
 
         <label class="flex cursor-pointer items-start gap-2 text-sm text-slate-600">
             <input name="terms" type="checkbox" wire:model="terms" class="mt-1 accent-[#0091FF]">
-            <span>Acepto los términos y condiciones.</span>
+            <span>Acepto los términos y condiciones de Zarpi Travel.</span>
         </label>
+
+        <p class="text-sm text-slate-600">
+            <a class="underline" href="{{ route('terminos-condiciones') }}" target="_blank" rel="noopener">Leer términos y condiciones</a>
+            · <a class="underline" href="{{ route('politicas-privacidad') }}" target="_blank" rel="noopener">Consultar política de privacidad</a>
+        </p>
 
         @error('terms')
             <p class="text-xs text-red-600" role="alert">{{ $message }}</p>
