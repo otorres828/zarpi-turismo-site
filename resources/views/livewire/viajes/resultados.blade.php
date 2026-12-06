@@ -111,8 +111,10 @@
                         </div>
                     </div>
 
-                    <div class="home-results-grid home-results-loading-grid home-results-grid-trips" wire:loading.delay.grid wire:target="aplicarFiltros,limpiarFiltros" aria-live="polite" aria-busy="true">
-                        <x-results.loading-cards />
+                    <div wire:loading.block wire:target="aplicarFiltros,limpiarFiltros" style="display: none" role="status" aria-label="Cargando resultados">
+                        <div class="home-results-grid home-results-loading-grid home-results-grid-trips" aria-hidden="true">
+                            <x-results.loading-cards />
+                        </div>
                     </div>
 
                     @if ($totalPaginas > 1)
