@@ -9,9 +9,6 @@ use Livewire\Component;
 #[Layout('layouts.home')]
 class Resultados extends Component
 {
-    #[Url(except: 'programaciones')]
-    public string $tipo = 'programaciones';
-
     #[Url(except: 1)]
     public int $pagina = 1;
 
@@ -40,16 +37,14 @@ class Resultados extends Component
 
     public function mount(): void
     {
-        $this->tipo = in_array($this->tipo, ['programaciones', 'destinos', 'agencias'], true) ? $this->tipo : 'programaciones';
         $this->categorias = config('home-turismo.categorias', []);
         $this->programaciones = config('home-turismo.programaciones', []);
-        $this->destinos = array_map(fn (array $destino) => [...$destino, 'imagen_url' => asset($destino['imagen'])], config('home-turismo.destinos', []));
-        $this->agencias = array_map(fn (array $agencia) => [...$agencia, 'logo_url' => asset($agencia['logo_url'])], config('home-turismo.agencias', []));
+        $this->destinos = config('home-turismo.destinos', []);
+        $this->agencias = config('home-turismo.agencias', []);
     }
 
     public function aplicarFiltros(): void
     {
-        $this->tipo = in_array($this->tipo, ['programaciones', 'destinos', 'agencias'], true) ? $this->tipo : 'programaciones';
         if ($this->precioHasta !== '' && (! is_numeric($this->precioHasta) || (float) $this->precioHasta < 0)) {
             $this->precioHasta = '';
         }
@@ -89,11 +84,7 @@ class Resultados extends Component
             'paginaActual' => $paginaActual,
             'totalPaginas' => $totalPaginas,
             'paginasVisibles' => range($paginaInicio, $paginaFin),
-            'titulo' => match ($this->tipo) {
-                'destinos' => 'Lugares para descubrir',
-                'agencias' => 'Agencias que te llevan',
-                default => 'Próximas experiencias',
-            },
+            'titulo' => 'Próximas experiencias',
             'filtros' => array_filter([
                 'destino' => $this->destino,
                 'agencia' => $this->agencia,
@@ -107,11 +98,7 @@ class Resultados extends Component
 
     protected function resultadosFiltrados(): array
     {
-        return match ($this->tipo) {
-            'destinos' => array_values(array_filter($this->destinos, fn (array $destino) => $this->coincideDestino($destino))),
-            'agencias' => array_values(array_filter($this->agencias, fn (array $agencia) => $this->coincideAgencia($agencia))),
-            default => array_values(array_filter($this->programaciones, fn (array $programacion) => $this->coincideProgramacion($programacion))),
-        };
+        return array_values(array_filter($this->programaciones, fn (array $programacion) => $this->coincideProgramacion($programacion)));
     }
 
     protected function coincideProgramacion(array $programacion): bool
@@ -125,32 +112,6 @@ class Resultados extends Component
             && ($this->precioHasta === '' || (float) $programacion['precio'] <= (float) $this->precioHasta)
             && ($this->mes === '' || $this->mesDeFecha($programacion['fecha']) === (int) $this->mes)
             && ($this->busqueda === '' || str_contains($texto, mb_strtolower(trim($this->busqueda))));
-    }
-
-    protected function coincideDestino(array $destino): bool
-    {
-        $programaciones = $this->programacionesDelDestino($destino);
-        $filtrosDeExperiencia = $this->categoriasSeleccionadas !== [] || $this->precioHasta !== '' || $this->mes !== '';
-
-        return ($this->agencia === '' || (string) $destino['agencia_id'] === $this->agencia)
-            && ($this->destino === '' || (string) $destino['id'] === $this->destino)
-            && (! $filtrosDeExperiencia || count(array_filter($programaciones, fn (array $programacion) => $this->coincideProgramacion($programacion))) > 0)
-            && ($this->busqueda === '' || str_contains(mb_strtolower($destino['nombre'].' '.$destino['estado'].' '.$destino['agencia']), mb_strtolower(trim($this->busqueda))));
-    }
-
-    protected function coincideAgencia(array $agencia): bool
-    {
-        $programaciones = array_filter($this->programaciones, fn (array $programacion) => (string) $programacion['agencia_id'] === (string) $agencia['id']);
-        $filtrosDeExperiencia = $this->destino !== '' || $this->categoriasSeleccionadas !== [] || $this->precioHasta !== '' || $this->mes !== '';
-
-        return ($this->agencia === '' || (string) $agencia['id'] === $this->agencia)
-            && (! $filtrosDeExperiencia || count(array_filter($programaciones, fn (array $programacion) => $this->coincideProgramacion($programacion))) > 0)
-            && ($this->busqueda === '' || str_contains(mb_strtolower($agencia['nombre']), mb_strtolower(trim($this->busqueda))));
-    }
-
-    protected function programacionesDelDestino(array $destino): array
-    {
-        return array_values(array_filter($this->programaciones, fn (array $programacion) => str_contains(mb_strtolower($programacion['destino']), mb_strtolower($destino['nombre']))));
     }
 
     protected function buscarDestino(string $texto): ?array

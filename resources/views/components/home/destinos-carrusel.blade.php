@@ -13,7 +13,7 @@
 
             </div>
 
-            <a class="home-text-link" href="{{ route('resultados', ['tipo' => 'destinos']) }}" wire:navigate>
+            <a class="home-text-link" href="{{ route('resultados') }}" wire:navigate>
                 Ver más <span aria-hidden="true">→</span>
             </a>
 
