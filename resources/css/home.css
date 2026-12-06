@@ -836,3 +836,20 @@
         padding-block: 34px 40px;
     }
 }
+
+/* En móvil, las sugerencias ocupan todo el ancho de la caja de búsqueda. */
+@media (max-width: 640px) {
+    .home-discover-search {
+        position: relative;
+    }
+    .home-discover-search .home-autocomplete {
+        position: static;
+    }
+    .home-discover-search .home-autocomplete-results {
+        left: -1px;
+        right: -1px;
+        width: auto;
+        max-height: min(52vh, 360px);
+        overflow-y: auto;
+    }
+}
