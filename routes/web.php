@@ -8,12 +8,17 @@ use Illuminate\Support\Facades\Route;
 |--------------------------------------------------------------------------
 */
 
+/* ------------------------------Autenticación------------------------------ */
+use App\Livewire\Auth\Login;
+use App\Livewire\Auth\Register;
+
 /* ------------------------------Inicio------------------------------------ */
 use App\Livewire\Home;
 
-/* ------------------------------Autenticación------------------------------------ */
-use App\Livewire\Auth\Login;
-use App\Livewire\Auth\Register;
+/* ------------------------------Viajes------------------------------------ */
+use App\Livewire\Viajes\ExplorarExperiencias;
+
+
 
 /*
 |--------------------------------------------------------------------------
@@ -21,13 +26,15 @@ use App\Livewire\Auth\Register;
 |--------------------------------------------------------------------------
 */
 
-/* ------------------------------Inicio------------------------------------ */
+/* ------------------------------Autenticación------------------------------------ */
+Route::livewire('iniciar-sesion', Login::class)->name('login');
+Route::livewire('registrarse', Register::class)->name('register');
 
+/* ------------------------------Inicio------------------------------------------- */
 Route::livewire('/', Home::class)->name('home');
 Route::livewire('/home', Home::class)->name('home.alias');
 
-/* ------------------------------Autenticación------------------------------------ */
+/* ------------------------------Viajes------------------------------------------- */
+Route::livewire('/explorar', ExplorarExperiencias::class)->name('experiencias.resultados');
 
-Route::livewire('iniciar-sesion', Login::class)->name('login');
-Route::livewire('registrarse', Register::class)->name('register');
 
