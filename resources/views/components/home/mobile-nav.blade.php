@@ -12,7 +12,7 @@
         <span class="material-symbols-outlined" aria-hidden="true">confirmation_number</span>
         <span>Mi reserva</span>
     </a>
-    <a href="{{ route('home') }}#como-viajar" wire:navigate>
+    <a href="{{ route('guia.viaje') }}" wire:navigate @if (request()->routeIs('guia.viaje')) aria-current="page" @endif>
         <span class="material-symbols-outlined" aria-hidden="true">help</span>
         <span>Ayuda</span>
     </a>

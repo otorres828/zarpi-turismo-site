@@ -21,7 +21,7 @@
             @if ($agencia)
                 <a href="#proximos-viajes">Próximas salidas</a>
             @else
-                <a href="{{ route('home') }}#como-viajar" wire:navigate>Cómo elegir tu viaje</a>
+                <a href="{{ route('guia.viaje') }}" wire:navigate>Cómo elegir tu viaje</a>
             @endif
         </nav>
 

@@ -1,0 +1,53 @@
+.zarpi-home .home-guide-hero { position: relative; overflow: hidden; padding: 76px 0 82px; background: linear-gradient(120deg, #eef6fc 0%, #f5f8fc 57%, #e7f3ff 100%); }
+.zarpi-home .home-guide-hero::after { position: absolute; top: -190px; right: max(-80px, calc((100vw - 1380px) / 2)); width: 510px; height: 510px; border: 1px solid #0091ff20; border-radius: 50%; box-shadow: 0 0 0 42px #0091ff08, 0 0 0 92px #0091ff06; content: ''; pointer-events: none; }
+.zarpi-home .home-guide-hero-content { position: relative; z-index: 1; }
+.zarpi-home .home-guide-hero .home-eyebrow { margin-bottom: 16px; }
+.zarpi-home .home-guide-hero h1 { max-width: 820px; margin: 0; color: #091c3b; font-family: 'Outfit', 'Plus Jakarta Sans', sans-serif; font-size: clamp(42px, 6vw, 72px); font-weight: 900; letter-spacing: -2.3px; line-height: 1.02; }
+.zarpi-home .home-guide-hero h1 span { color: #ff6f00; }
+.zarpi-home .home-guide-hero-content > p:not(.home-eyebrow) { max-width: 600px; margin: 22px 0 28px; color: #52647b; font-size: 18px; line-height: 1.7; }
+.zarpi-home .home-guide-hero .home-button { min-height: 52px; }
+.zarpi-home .home-guide-steps-section { padding: 74px 0 80px; background: #fff; }
+.zarpi-home .home-guide-section-heading { max-width: 700px; margin-bottom: 38px; }
+.zarpi-home .home-guide-section-heading .home-eyebrow { margin-bottom: 12px; }
+.zarpi-home .home-guide-section-heading h2,
+.zarpi-home .home-guide-checklist-layout h2 { margin: 0; color: #091c3b; font-size: clamp(28px, 3.6vw, 42px); font-weight: 800; letter-spacing: -1.5px; line-height: 1.15; }
+.zarpi-home .home-guide-steps { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 20px; }
+.zarpi-home .home-guide-step { position: relative; min-height: 286px; padding: 28px 28px 30px; border: 1px solid #e0e8f1; border-radius: 18px; background: #fff; box-shadow: 0 10px 30px #091c3b08; }
+.zarpi-home .home-guide-step-number { position: absolute; top: 18px; right: 22px; color: #dce8f5; font-size: 30px; font-weight: 800; }
+.zarpi-home .home-guide-step-icon { display: grid; width: 54px; height: 54px; place-items: center; border-radius: 16px; background: #eaf5ff; color: #0877d1; font-size: 27px; }
+.zarpi-home .home-guide-step h3 { margin: 24px 0 10px; color: #091c3b; font-size: 20px; font-weight: 800; }
+.zarpi-home .home-guide-step p { margin: 0; color: #637189; font-size: 14px; line-height: 1.8; }
+.zarpi-home .home-guide-checklist-section { padding: 72px 0; background: #f5f8fc; }
+.zarpi-home .home-guide-checklist-layout { display: grid; grid-template-columns: minmax(0, .9fr) minmax(0, 1.1fr); align-items: center; gap: 72px; }
+.zarpi-home .home-guide-checklist-layout .home-eyebrow { margin-bottom: 12px; }
+.zarpi-home .home-guide-checklist-intro { margin: 18px 0 0; color: #637189; font-size: 15px; line-height: 1.8; }
+.zarpi-home .home-guide-checklist { display: grid; gap: 12px; margin: 0; padding: 0; list-style: none; }
+.zarpi-home .home-guide-checklist li { display: flex; align-items: flex-start; gap: 15px; padding: 18px; border: 1px solid #e0e8f1; border-radius: 14px; background: #fff; }
+.zarpi-home .home-guide-checklist li > .material-symbols-outlined { display: grid; width: 42px; height: 42px; flex: 0 0 42px; place-items: center; border-radius: 12px; background: #fff2e8; color: #ff6f00; font-size: 23px; }
+.zarpi-home .home-guide-checklist li strong { display: block; margin: 1px 0 4px; color: #091c3b; font-size: 14px; }
+.zarpi-home .home-guide-checklist li span:last-child { color: #637189; font-size: 13px; line-height: 1.65; }
+.zarpi-home .home-guide-cta-section { padding: 0 0 76px; background: #f5f8fc; }
+.zarpi-home .home-guide-cta { display: flex; align-items: center; justify-content: space-between; gap: 30px; padding: 38px 44px; border-radius: 18px; background: #091c3b; background-image: radial-gradient(ellipse at top right, #0091ff50, transparent 65%); color: #fff; }
+.zarpi-home .home-guide-cta .home-eyebrow { margin-bottom: 10px; color: #79c6ff; }
+.zarpi-home .home-guide-cta h2 { margin: 0; font-size: 28px; font-weight: 800; letter-spacing: -.8px; }
+.zarpi-home .home-guide-cta p:not(.home-eyebrow) { margin: 8px 0 0; color: #d5e6f7; font-size: 14px; }
+.zarpi-home .home-guide-cta .home-button { flex: 0 0 auto; }
+@media (max-width: 850px) {
+    .zarpi-home .home-guide-steps { grid-template-columns: 1fr; gap: 14px; }
+    .zarpi-home .home-guide-step { min-height: auto; }
+    .zarpi-home .home-guide-checklist-layout { grid-template-columns: 1fr; gap: 30px; }
+}
+@media (max-width: 600px) {
+    .zarpi-home .home-guide-hero { padding: 50px 0 58px; }
+    .zarpi-home .home-guide-hero::after { top: -85px; right: -330px; }
+    .zarpi-home .home-guide-hero h1 { font-size: 44px; letter-spacing: -1.5px; }
+    .zarpi-home .home-guide-hero-content > p:not(.home-eyebrow) { max-width: 420px; font-size: 15px; }
+    .zarpi-home .home-guide-steps-section,
+    .zarpi-home .home-guide-checklist-section { padding: 48px 0; }
+    .zarpi-home .home-guide-section-heading { margin-bottom: 24px; }
+    .zarpi-home .home-guide-step { padding: 22px; }
+    .zarpi-home .home-guide-step h3 { margin-top: 19px; font-size: 18px; }
+    .zarpi-home .home-guide-cta-section { padding-bottom: 52px; }
+    .zarpi-home .home-guide-cta { align-items: flex-start; flex-direction: column; padding: 28px 24px; }
+    .zarpi-home .home-guide-cta h2 { font-size: 24px; }
+}
