@@ -12,6 +12,9 @@ class ExplorarExperiencias extends Component
     #[Url(except: 'programaciones')]
     public string $tipo = 'programaciones';
 
+    #[Url(except: 1)]
+    public int $pagina = 1;
+
     #[Url]
     public string $destino = '';
 
@@ -51,6 +54,7 @@ class ExplorarExperiencias extends Component
             $this->precioHasta = '';
         }
         $this->categoriasSeleccionadas = array_values(array_intersect($this->categoriasSeleccionadas, array_column($this->categorias, 'id')));
+        $this->pagina = 1;
     }
 
     public function limpiarFiltros(): void
@@ -61,17 +65,43 @@ class ExplorarExperiencias extends Component
         $this->precioHasta = '';
         $this->mes = '';
         $this->busqueda = '';
+        $this->pagina = 1;
     }
 
     public function render()
     {
+        $resultados = $this->resultadosFiltrados();
+        $totalResultados = count($resultados);
+        $porPagina = 6;
+        $totalPaginas = max(1, (int) ceil($totalResultados / $porPagina));
+        $paginaActual = min(max(1, $this->pagina), $totalPaginas);
+        $inicioResultado = $totalResultados > 0 ? (($paginaActual - 1) * $porPagina) + 1 : 0;
+        $finResultado = min($paginaActual * $porPagina, $totalResultados);
+        $paginaInicio = max(1, $paginaActual - 2);
+        $paginaFin = min($totalPaginas, $paginaInicio + 4);
+        $paginaInicio = max(1, $paginaFin - 4);
+
         return view('livewire.viajes.explorar', [
-            'resultados' => $this->resultadosFiltrados(),
+            'resultados' => array_slice($resultados, ($paginaActual - 1) * $porPagina, $porPagina),
+            'totalResultados' => $totalResultados,
+            'inicioResultado' => $inicioResultado,
+            'finResultado' => $finResultado,
+            'paginaActual' => $paginaActual,
+            'totalPaginas' => $totalPaginas,
+            'paginasVisibles' => range($paginaInicio, $paginaFin),
             'titulo' => match ($this->tipo) {
                 'destinos' => 'Lugares para descubrir',
                 'agencias' => 'Agencias que te llevan',
                 default => 'Próximas experiencias',
             },
+            'filtros' => array_filter([
+                'destino' => $this->destino,
+                'agencia' => $this->agencia,
+                'categoriasSeleccionadas' => $this->categoriasSeleccionadas,
+                'precioHasta' => $this->precioHasta,
+                'mes' => $this->mes,
+                'busqueda' => $this->busqueda,
+            ], fn ($valor) => $valor !== '' && $valor !== []),
         ]);
     }
 

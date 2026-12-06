@@ -1,3 +1,6 @@
+@push('styles')
+    @vite('resources/css/resultados.css')
+@endpush
 @section('title', $titulo.' | Zarpi Travel')
 <div class="zarpi-home">
     <x-home.header />
@@ -10,9 +13,9 @@
             </header>
 
             <nav class="home-results-tabs" aria-label="Tipo de resultado">
-                <a href="{{ route('experiencias.resultados', request()->except('tipo')) }}" wire:navigate @class(['is-active' => $tipo === 'programaciones'])>Próximas salidas</a>
-                <a href="{{ route('experiencias.resultados', array_merge(request()->except('tipo'), ['tipo' => 'destinos'])) }}" wire:navigate @class(['is-active' => $tipo === 'destinos'])>Destinos</a>
-                <a href="{{ route('experiencias.resultados', array_merge(request()->except('tipo'), ['tipo' => 'agencias'])) }}" wire:navigate @class(['is-active' => $tipo === 'agencias'])>Agencias</a>
+                <a href="{{ route('experiencias.resultados', array_merge($filtros, ['tipo' => 'programaciones'])) }}" wire:navigate @class(['is-active' => $tipo === 'programaciones'])>Próximas salidas</a>
+                <a href="{{ route('experiencias.resultados', array_merge($filtros, ['tipo' => 'destinos'])) }}" wire:navigate @class(['is-active' => $tipo === 'destinos'])>Destinos</a>
+                <a href="{{ route('experiencias.resultados', array_merge($filtros, ['tipo' => 'agencias'])) }}" wire:navigate @class(['is-active' => $tipo === 'agencias'])>Agencias</a>
             </nav>
 
             <div class="home-results-layout">
@@ -72,7 +75,13 @@
 
                 <section class="home-results-content" aria-labelledby="home-results-title">
                     <div class="home-results-toolbar">
-                        <p id="home-results-title"><strong>{{ count($resultados) }}</strong> {{ count($resultados) === 1 ? 'resultado' : 'resultados' }}</p>
+                        <p id="home-results-title">
+                            @if ($totalResultados > 0)
+                                Mostrando <strong>{{ $inicioResultado }}–{{ $finResultado }}</strong> de {{ $totalResultados }} resultados
+                            @else
+                                <strong>0</strong> resultados
+                            @endif
+                        </p>
                         <span>Venezuela <span class="material-symbols-outlined" aria-hidden="true">location_on</span></span>
                     </div>
 
@@ -141,6 +150,56 @@
                                 </div>
                             @endforelse
                         </div>
+                    @endif
+
+                    @if ($totalPaginas > 1)
+                        <nav class="home-results-pagination" aria-label="Paginación de resultados">
+                            @if ($paginaActual > 1)
+                                <a class="home-results-page-arrow" href="{{ route('experiencias.resultados', array_merge($filtros, ['tipo' => $tipo, 'pagina' => $paginaActual - 1])) }}" wire:navigate rel="prev" aria-label="Página anterior">
+                                    <span class="material-symbols-outlined" aria-hidden="true">chevron_left</span>
+                                    <span>Anterior</span>
+                                </a>
+                            @else
+                                <span class="home-results-page-arrow is-disabled" aria-disabled="true">
+                                    <span class="material-symbols-outlined" aria-hidden="true">chevron_left</span>
+                                    <span>Anterior</span>
+                                </span>
+                            @endif
+
+                            <div class="home-results-page-numbers">
+                                @if ($paginasVisibles[0] > 1)
+                                    <a href="{{ route('experiencias.resultados', array_merge($filtros, ['tipo' => $tipo, 'pagina' => 1])) }}" wire:navigate>1</a>
+                                    @if ($paginasVisibles[0] > 2)
+                                        <span class="home-results-page-ellipsis" aria-hidden="true">…</span>
+                                    @endif
+                                @endif
+
+                                @foreach ($paginasVisibles as $numeroPagina)
+                                    <a href="{{ route('experiencias.resultados', array_merge($filtros, ['tipo' => $tipo, 'pagina' => $numeroPagina])) }}" wire:navigate @class(['is-active' => $numeroPagina === $paginaActual]) @if ($numeroPagina === $paginaActual) aria-current="page" @endif>
+                                        {{ $numeroPagina }}
+                                    </a>
+                                @endforeach
+
+                                @if ($paginasVisibles[count($paginasVisibles) - 1] < $totalPaginas)
+                                    @if ($paginasVisibles[count($paginasVisibles) - 1] < $totalPaginas - 1)
+                                        <span class="home-results-page-ellipsis" aria-hidden="true">…</span>
+                                    @endif
+                                    <a href="{{ route('experiencias.resultados', array_merge($filtros, ['tipo' => $tipo, 'pagina' => $totalPaginas])) }}" wire:navigate>{{ $totalPaginas }}</a>
+                                @endif
+                            </div>
+
+                            @if ($paginaActual < $totalPaginas)
+                                <a class="home-results-page-arrow" href="{{ route('experiencias.resultados', array_merge($filtros, ['tipo' => $tipo, 'pagina' => $paginaActual + 1])) }}" wire:navigate rel="next" aria-label="Página siguiente">
+                                    <span>Siguiente</span>
+                                    <span class="material-symbols-outlined" aria-hidden="true">chevron_right</span>
+                                </a>
+                            @else
+                                <span class="home-results-page-arrow is-disabled" aria-disabled="true">
+                                    <span>Siguiente</span>
+                                    <span class="material-symbols-outlined" aria-hidden="true">chevron_right</span>
+                                </span>
+                            @endif
+                        </nav>
                     @endif
                 </section>
             </div>
