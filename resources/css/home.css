@@ -282,8 +282,6 @@
 .home-discover-inset { position:absolute; bottom:-12px; left:-30px; width:175px; padding:7px; background:white; border-radius:16px; transform:rotate(-6deg); box-shadow:0 15px 35px #091c3b24; }
 .home-discover-inset img { width:100%; height:133px; object-fit:cover; border-radius:11px; }
 .home-discover-inset > span { display:block; padding:11px 4px 6px; font-size:10px; font-weight:700; }
-.home-discover-stamp { position:absolute; right:-25px; bottom:32px; width:96px; height:96px; border-radius:50%; background:#e4f2ff; display:flex; flex-direction:column; justify-content:center; align-items:center; font-size:8px; letter-spacing:2px; color:#0755a3; transform:rotate(12deg); }
-.home-discover-stamp strong { font:italic 26px Georgia,serif; letter-spacing:0; margin:5px 0; }
 .home-discover-search { display:grid; grid-template-columns:minmax(0,1fr) auto; gap:12px; align-items:center; margin-top:23px; padding:15px 16px; background:white; border-radius:14px; box-shadow:0 8px 35px #1e374b08; border:1px solid #dce8f4; }
 .home-autocomplete { position:relative; min-width:0; }
 .home-discover-search label { display:block; font-size:12px; font-weight:700; }
@@ -341,7 +339,6 @@
 .home-discover-art { height:380px; margin-right:15px; }
 .home-discover-inset { width:150px; left:-15px; }
 .home-discover-inset img { height:95px; }
-.home-discover-stamp { width:90px; height:90px; right:-15px; }
 .home-discover-search { gap:16px; padding:20px; }
 .home-destino-slide { flex-basis:calc((100% - 24px) / 2); }
 .home-programacion-slide,.home-agency-slide { flex-basis:calc((100% - 24px) / 2); }
@@ -361,8 +358,6 @@
 .home-discover-place { top:18px; right:12px; padding:8px; }
 .home-discover-place p { font-size:8px; }
 .home-discover-place strong { font-size:10px; }
-.home-discover-stamp { bottom:20px; width:80px; height:80px; }
-.home-discover-stamp strong { font-size:20px; }
 .home-discover-search { grid-template-columns:minmax(0,1fr) auto; gap:8px; padding:11px; }
 .home-discover-search input { font-size:11px; }
 .home-discover-search .home-button { min-width:58px; padding:11px 12px; }
@@ -698,3 +693,23 @@
         transform: translateY(-50%);
     }
 }
+
+/* El estado activo del buscador móvil conserva el contorno redondeado de la tarjeta. */
+.home-discover-search {
+    transition: border-color .2s ease, box-shadow .2s ease;
+}
+.home-discover-search:focus-within {
+    border-color: #0091ff;
+    box-shadow: 0 0 0 3px #0091ff1f, 0 8px 35px #1e374b08;
+}
+.zarpi-home .home-discover-search input,
+.zarpi-home .home-discover-search input:focus,
+.zarpi-home .home-discover-search input:focus-visible {
+    border: 0 !important;
+    border-radius: 0;
+    outline: none !important;
+    box-shadow: none !important;
+    -webkit-appearance: none;
+    appearance: none;
+}
+
