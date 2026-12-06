@@ -10,6 +10,7 @@ export default defineConfig({
             'resources/css/destinos.css',
             'resources/css/agencias.css',
             'resources/css/como-elegir-viaje.css',
+            'resources/css/programacion-detalle.css',
             'resources/js/app.js',
             'resources/js/viaje.js',
         ],

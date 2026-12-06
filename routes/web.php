@@ -17,6 +17,7 @@ use App\Livewire\Home;
 use App\Livewire\Catalogos\Agencias;
 use App\Livewire\Catalogos\Destinos;
 use App\Livewire\ComoElegirViaje;
+use App\Livewire\Programaciones\Detalle;
 
 /* ------------------------------Viajes------------------------------------ */
 use App\Livewire\Viajes\Resultados;
@@ -42,5 +43,6 @@ Route::livewire('/resultados', Resultados::class)->name('resultados');
 Route::livewire('/agencias', Agencias::class)->name('agencias.index');
 Route::livewire('/destinos', Destinos::class)->name('destinos.index');
 Route::livewire('/como-elegir-tu-viaje', ComoElegirViaje::class)->name('guia.viaje');
+Route::livewire('/programaciones/{slug}', Detalle::class)->name('programaciones.show');
 
 
