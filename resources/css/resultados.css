@@ -12,6 +12,14 @@
 .zarpi-home .home-results-filter-heading button, .zarpi-home .home-results-empty button { padding: 0; border: 0; background: none; color: #0877d1; font: inherit; font-size: 12px; font-weight: 700; cursor: pointer; }
 .zarpi-home .home-filter-label, .zarpi-home .home-results-category-filter legend { color: #52647b; font-size: 12px; font-weight: 800; }
 .zarpi-home .home-results-filters select, .zarpi-home .home-filter-search, .zarpi-home .home-filter-price { width: 100%; min-height: 42px; padding: 0 12px; border: 1px solid #dce5ef; border-radius: 9px; background: #fff; color: #091c3b; font: inherit; font-size: 13px; }
+.zarpi-home .home-filter-accordion { grid-column: 1 / -1; border-bottom: 1px solid #dfe8f3; }
+.zarpi-home .home-filter-accordion summary { display: flex; align-items: center; justify-content: space-between; min-height: 44px; color: #091c3b; font-weight: 700; cursor: pointer; list-style: none; }
+.zarpi-home .home-filter-accordion summary::-webkit-details-marker { display: none; }
+.zarpi-home .home-filter-accordion summary::after { content: "+"; color: #ff6f00; font-size: 20px; }
+.zarpi-home .home-filter-accordion[open] summary::after { content: "−"; }
+.zarpi-home .home-filter-options { max-height: 13rem; padding: 0 4px 6px; overflow-y: auto; }
+.zarpi-home .home-filter-options label { display: flex; align-items: center; gap: 9px; min-height: 32px; color: #394d65; font-size: 14px; cursor: pointer; }
+.zarpi-home .home-filter-options input { flex: none; width: 16px; height: 16px; accent-color: #ff6f00; }
 .zarpi-home .home-results-category-filter { display: flex; flex-direction: column; gap: 11px; margin: 8px 0; padding: 0; border: 0; }
 .zarpi-home .home-results-category-filter legend { margin-bottom: 5px; }
 .zarpi-home .home-results-category-filter label { display: flex; align-items: center; gap: 9px; color: #394d65; font-size: 12px; cursor: pointer; }

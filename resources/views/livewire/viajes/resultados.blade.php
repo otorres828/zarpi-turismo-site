@@ -20,21 +20,19 @@
                             <button type="button" wire:click="limpiarFiltros" wire:loading.attr="disabled" wire:target="aplicarFiltros,limpiarFiltros">Limpiar</button>
                         </div>
 
-                        <label class="home-filter-label" for="filtro-destino">Destino</label>
-                        <select id="filtro-destino" wire:model="destino">
-                            <option value="">Todos los destinos</option>
-                            @foreach ($destinos as $opcionDestino)
-                                <option value="{{ $opcionDestino['id'] }}">{{ $opcionDestino['nombre'] }}</option>
-                            @endforeach
-                        </select>
-
-                        <label class="home-filter-label" for="filtro-agencia">Agencia</label>
-                        <select id="filtro-agencia" wire:model="agencia">
-                            <option value="">Todas las agencias</option>
-                            @foreach ($agencias as $opcionAgencia)
-                                <option value="{{ $opcionAgencia['id'] }}">{{ $opcionAgencia['nombre'] }}</option>
-                            @endforeach
-                        </select>
+                        @foreach (['destinosSeleccionados' => ['Destinos', $destinos], 'agenciasSeleccionadas' => ['Agencias', $agencias]] as $modelo => [$tituloFiltro, $opciones])
+                            <details class="home-filter-accordion" wire:key="filtro-{{ $modelo }}" wire:ignore.self @if ($this->{$modelo}) open @endif>
+                                <summary>{{ $tituloFiltro }}</summary>
+                                <div class="home-filter-options" role="group" aria-label="{{ $tituloFiltro }}">
+                                    @foreach ($opciones as $opcion)
+                                        <label>
+                                            <input type="checkbox" wire:model="{{ $modelo }}" value="{{ $opcion['id'] }}">
+                                            <span>{{ $opcion['nombre'] }}</span>
+                                        </label>
+                                    @endforeach
+                                </div>
+                            </details>
+                        @endforeach
 
                         <fieldset class="home-results-category-filter">
                             <legend>Categorías</legend>

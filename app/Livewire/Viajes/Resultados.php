@@ -12,11 +12,11 @@ class Resultados extends Component
     #[Url(except: 1)]
     public int $pagina = 1;
 
-    #[Url]
-    public string $destino = '';
+    #[Url(as: 'destino')]
+    public array $destinosSeleccionados = [];
 
-    #[Url]
-    public string $agencia = '';
+    #[Url(as: 'agencia')]
+    public array $agenciasSeleccionadas = [];
 
     #[Url]
     public array $categoriasSeleccionadas = [];
@@ -37,6 +37,11 @@ class Resultados extends Component
 
     public function mount(): void
     {
+        // Los enlaces del catálogo también pueden enviar un solo ID.
+        $consulta = request()->query();
+        $this->destinosSeleccionados = (array) ($consulta['destino'] ?? []);
+        $this->agenciasSeleccionadas = (array) ($consulta['agencia'] ?? []);
+
         $this->categorias = config('home-turismo.categorias', []);
         $this->programaciones = config('home-turismo.programaciones', []);
         $this->destinos = config('home-turismo.destinos', []);
@@ -54,8 +59,8 @@ class Resultados extends Component
 
     public function limpiarFiltros(): void
     {
-        $this->destino = '';
-        $this->agencia = '';
+        $this->destinosSeleccionados = [];
+        $this->agenciasSeleccionadas = [];
         $this->categoriasSeleccionadas = [];
         $this->precioHasta = '';
         $this->mes = '';
@@ -86,8 +91,8 @@ class Resultados extends Component
             'paginasVisibles' => range($paginaInicio, $paginaFin),
             'titulo' => 'Próximas experiencias',
             'filtros' => array_filter([
-                'destino' => $this->destino,
-                'agencia' => $this->agencia,
+                'destino' => $this->destinosSeleccionados,
+                'agencia' => $this->agenciasSeleccionadas,
                 'categoriasSeleccionadas' => $this->categoriasSeleccionadas,
                 'precioHasta' => $this->precioHasta,
                 'mes' => $this->mes,
@@ -106,8 +111,8 @@ class Resultados extends Component
         $destino = $this->buscarDestino($programacion['destino']);
         $texto = mb_strtolower(implode(' ', [$programacion['nombre'], $programacion['destino'], $programacion['agencia']]));
 
-        return ($this->agencia === '' || (string) $programacion['agencia_id'] === $this->agencia)
-            && ($this->destino === '' || ($destino && (string) $destino['id'] === $this->destino))
+        return ($this->agenciasSeleccionadas === [] || in_array((string) $programacion['agencia_id'], $this->agenciasSeleccionadas, true))
+            && ($this->destinosSeleccionados === [] || ($destino && in_array((string) $destino['id'], $this->destinosSeleccionados, true)))
             && ($this->categoriasSeleccionadas === [] || in_array($programacion['categoria'], $this->categoriasSeleccionadas, true))
             && ($this->precioHasta === '' || (float) $programacion['precio'] <= (float) $this->precioHasta)
             && ($this->mes === '' || $this->mesDeFecha($programacion['fecha']) === (int) $this->mes)
