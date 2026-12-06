@@ -56,6 +56,4 @@
         <span x-text="procesando ? 'Creando cuenta…' : 'Crear cuenta'">Crear cuenta</span>
     </button>
 
-    <p class="border-t border-slate-100 pt-4 text-center text-xs text-slate-500">¿Necesitas ayuda? <a href="{{ route('help') }}" wire:navigate class="font-semibold text-[#0091FF]">Centro de ayuda</a></p>
-
 </form>

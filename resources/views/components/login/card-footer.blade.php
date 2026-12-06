@@ -8,6 +8,4 @@
 
     <p class="text-center text-sm text-slate-500">¿Todavía no tienes cuenta? <a href="{{ $rutaRegistro ?? route('register') }}" wire:navigate class="font-semibold text-[#0091FF] hover:underline">Regístrate</a></p>
 
-    <p class="border-t border-slate-100 pt-4 text-center text-xs text-slate-500">¿Necesitas ayuda para ingresar? <a href="{{ route('help') }}" wire:navigate class="font-semibold text-[#0091FF] hover:underline">Centro de ayuda</a></p>
-
 </div>
