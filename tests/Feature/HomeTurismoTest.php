@@ -138,7 +138,7 @@ class HomeTurismoTest extends TestCase
         foreach (config('home-turismo.categorias') as $category) {
             $response->assertSee($category['nombre']);
         }
-        $this->assertSame(8, substr_count($response->getContent(), 'class="home-programacion-slide"'));
+        $this->assertSame(16, substr_count($response->getContent(), 'class="home-programacion-slide"'));
         Http::assertNothingSent();
     }
 

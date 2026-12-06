@@ -44,7 +44,7 @@ class Resultados extends Component
         $this->agenciasSeleccionadas = (array) ($consulta['agencia'] ?? []);
 
         $this->categorias = config('home-turismo.categorias', []);
-        $this->programaciones = ProgramacionCatalogo::salidas();
+        $this->programaciones = ProgramacionCatalogo::ofertas(ProgramacionCatalogo::salidas());
         $this->destinos = config('home-turismo.destinos', []);
         $this->agencias = config('home-turismo.agencias', []);
     }
@@ -111,17 +111,18 @@ class Resultados extends Component
     {
         return collect($this->programaciones)
             ->filter(fn (array $salida) => $this->coincideProgramacion($salida))
-            ->map(fn (array $salida) => ProgramacionCatalogo::conOferta($salida, $this->categoriasSeleccionadas, $this->precioHasta))
-            ->filter()->values()->all();
+            ->values()->all();
     }
 
     protected function coincideProgramacion(array $programacion): bool
     {
         $destino = $this->buscarDestino($programacion['destino']);
-        $texto = mb_strtolower(implode(' ', [$programacion['nombre'], $programacion['destino'], $programacion['agencia']]));
+        $texto = mb_strtolower(implode(' ', [$programacion['nombre'], $programacion['nombre_paquete'], $programacion['destino'], $programacion['agencia']]));
 
         return ($this->agenciasSeleccionadas === [] || in_array((string) $programacion['agencia_id'], $this->agenciasSeleccionadas, true))
             && ($this->destinosSeleccionados === [] || ($destino && in_array((string) $destino['id'], $this->destinosSeleccionados, true)))
+            && ($this->categoriasSeleccionadas === [] || in_array($programacion['categoria'], $this->categoriasSeleccionadas, true))
+            && ($this->precioHasta === '' || $programacion['precio'] <= (float) $this->precioHasta)
             && ($this->mes === '' || $this->mesDeFecha($programacion['fecha']) === (int) $this->mes)
             && ($this->busqueda === '' || str_contains($texto, mb_strtolower(trim($this->busqueda))));
     }

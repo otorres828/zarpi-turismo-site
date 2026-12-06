@@ -1,41 +1,38 @@
-{{--
-    DETALLE DE PROGRAMACIÓN — ZARPI TRAVEL
-    Organiza el encabezado de la salida, las pestañas de paquetes y el resumen de la selección.
-    Los componentes de programaciones presentan la oferta dentro de la navegación general del sitio.
---}}
+{{-- DETALLE DE PAQUETE — Portada, condiciones y selección para una sola salida. --}}
 @push('styles')
     @vite('resources/css/programacion-detalle.css')
 @endpush
-@section('title', $programacion['nombre'].' | Zarpi Travel')
+@section('title', $programacion['nombre'].' · '.$paquete['nombre'].' | Zarpi Travel')
 
 <div class="zarpi-home">
     <x-home.header />
-    <main
-        class="home-program-detail"
-        x-data="{ activo: {{ $indiceInicial }} }"
-    >
+    <main class="home-program-detail">
         <div class="home-container">
             <nav class="program-nav" aria-label="Ruta de navegación">
-                <a href="{{ route('resultados') }}" wire:navigate>← Volver a próximas salidas</a>
-                <a href="#seleccion">Mi selección ({{ array_sum(array_column($carrito, 'cantidad')) }})</a>
+                <a href="{{ route('resultados') }}" wire:navigate>← Volver a los paquetes</a>
+                <a href="#seleccion">Ver selección</a>
             </nav>
 
-            <x-programaciones.encabezado :programacion="$programacion" />
-
+            <x-programaciones.encabezado :programacion="$programacion" :paquete="$paquete" />
             <div class="program-columns">
-                <x-programaciones.pestanas-paquetes
-                    :slug="$slug"
-                    :indice-inicial="$indiceInicial"
-                    :paquetes="$programacion['paquetes']"
-                    :duracion="$programacion['duracion']"
-                />
-
-                <x-programaciones.resumen :slug="$slug" :carrito="$carrito" :total-centavos="$totalCentavos" />
+                <div>
+                    <p class="package-departure"><span class="material-symbols-outlined" aria-hidden="true">calendar_month</span> Salida · {{ $programacion['fecha'] }}</p>
+                    <x-programaciones.paquete :paquete="$paquete" :programacion="$programacion" />
+                </div>
+                <x-programaciones.resumen :slug="$slug" :paquete="$paquete" :carrito="$carrito" :total-centavos="$totalCentavos" />
             </div>
 
-            <x-programaciones.otras-salidas :salidas="$relacionadas" />
+            @if ($alternativas)
+                <section class="program-related" aria-labelledby="otros-paquetes">
+                    <h2 id="otros-paquetes">Otros paquetes de esta salida</h2>
+                    <div>
+                        @foreach ($alternativas as $oferta)
+                            <x-programaciones.tarjeta :programacion="$oferta" />
+                        @endforeach
+                    </div>
+                </section>
+            @endif
         </div>
     </main>
-
     <x-home.footer />
 </div>

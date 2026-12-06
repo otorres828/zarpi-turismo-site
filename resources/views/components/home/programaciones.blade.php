@@ -32,7 +32,7 @@
             <ul class="home-programacion-carousel" id="programaciones-carrusel" x-ref="carouselProgramaciones" tabindex="0">
 
                 @forelse ($programaciones as $programacion)
-                    <li class="home-programacion-slide" id="programacion-{{ $programacion['slug'] }}">
+                    <li class="home-programacion-slide" id="programacion-{{ $programacion['slug'] }}-{{ $programacion['paquete_id'] }}">
                         <x-programaciones.tarjeta :programacion="$programacion" />
                     </li>
                 @empty

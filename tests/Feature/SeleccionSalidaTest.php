@@ -22,21 +22,25 @@ class SeleccionSalidaTest extends TestCase
         $salida['paquetes']['pareja']['categoria'] = 'cultural';
         config(['home-turismo.programaciones' => [$salida]]);
 
-        $this->get('/')->assertOk()->assertSee('2 paquetes');
+        $home = $this->get('/')->assertOk()->assertSee('paquete=individual')->assertSee('paquete=pareja');
+        $this->assertSame(2, substr_count($home->getContent(), 'class="offer-card"'));
         Livewire::test(Resultados::class)
             ->set('categoriasSeleccionadas', ['cultural'])
             ->assertSee('paquete=pareja')->assertSee('USD 250.00')
             ->set('precioHasta', '200')->assertSee('0</strong> resultados', false);
         Livewire::withQueryParams(['paquete' => 'pareja'])
             ->test(Detalle::class, ['slug' => 'mochima-mar-adentro'])
-            ->assertSet('indiceInicial', 1);
+            ->assertSet('paqueteId', 'pareja')->assertDontSee('role="tablist"', false);
+        $this->get('/programaciones/mochima-mar-adentro?paquete=inexistente')->assertNotFound();
     }
 
     public function test_combina_dos_paquetes_y_conserva_tres_viajeros_de_la_misma_salida(): void
     {
         $slug = 'mochima-mar-adentro';
         Livewire::test(Detalle::class, ['slug' => $slug])
-            ->call('agregar', 'individual')->call('agregar', 'pareja')
+            ->call('agregar');
+        Livewire::withQueryParams(['paquete' => 'pareja'])->test(Detalle::class, ['slug' => $slug])
+            ->call('agregar')
             ->assertSee('USD 385.00')->assertSee('Continuar con los viajeros');
 
         Livewire::test(Viajeros::class, ['slug' => $slug])
@@ -46,7 +50,7 @@ class SeleccionSalidaTest extends TestCase
         Livewire::test(Viajeros::class, ['slug' => $slug])->assertSet('nombres.pareja.1', 'Luz');
 
         Livewire::test(Detalle::class, ['slug' => 'un-respiro-en-los-andes'])
-            ->assertDontSee('Continuar con los viajeros')->call('agregar', 'doble')->assertSee('USD 240.00');
+            ->assertDontSee('Continuar con los viajeros')->call('agregar')->assertSee('USD 240.00');
         Livewire::test(Detalle::class, ['slug' => $slug])
             ->assertSee('USD 385.00')->call('quitar', 'pareja')->assertDontSee('USD 385.00');
         $this->assertNull(session('turismo.viajeros.'.$slug.'.pareja'));

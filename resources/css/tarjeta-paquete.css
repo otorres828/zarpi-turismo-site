@@ -1,0 +1,26 @@
+/* Tarjeta compartida por el home, los resultados y las alternativas de la salida. */
+.zarpi-home .offer-card {
+    height: 100%;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+    min-width: 0;
+    background: white;
+    color: #102746;
+    border: 1px solid #dbe4ec;
+    border-radius: 16px;
+    text-decoration: none;
+    transition: border-color .18s, box-shadow .18s;
+}
+.offer-card:is(:hover, :focus-visible) { border-color: #8ab7df; box-shadow: 0 5px 16px #173b5b12; }
+.offer-card-photo { position: relative; aspect-ratio: 16/10; background: #e8eff5; }
+.offer-card-photo img { width: 100%; height: 100%; object-fit: cover; }
+.offer-card-photo > span { position: absolute; left: 12px; bottom: 12px; border-radius: 6px; background: white; padding: 4px 9px; font-weight: 650; font-size: 12px; }
+.offer-card-copy { display: flex; flex-direction: column; flex: 1; padding: 16px 18px; }
+.offer-card-copy small, .offer-date { color: #4f657b; font-size: 13px; line-height: 1.5; }
+.offer-card-copy h3 { margin: 6px 0 2px; font-weight: 750; font-size: 19px; line-height: 1.25; }
+.offer-option { margin: 0; font-size: 15px; font-weight: 650; color: #15588b; }
+.offer-date { margin: 10px 0 14px; }
+.offer-card-foot { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-top: auto; padding-top: 12px; border-top: 1px solid #e1e8ef; color: #51627a; font-size: 12px; }
+.offer-card-foot strong { font-size: 18px; color: #0d3158; }
+.offer-card-foot .material-symbols-outlined { font-size: 20px; color: #0965aa; }

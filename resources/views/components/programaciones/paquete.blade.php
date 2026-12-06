@@ -1,35 +1,13 @@
-{{--
-    PANEL DEL PAQUETE
-    Muestra las condiciones y la cantidad que se añadirá para la opción seleccionada.
---}}
-@props(['id', 'slug', 'paquete', 'duracion', 'indice', 'indiceInicial'])
+{{-- INFORMACIÓN DEL PAQUETE — Condiciones y datos de encuentro de esta salida. --}}
+@props(['paquete', 'programacion'])
 
-<div
-    class="package-body"
-    id="panel-{{ $slug }}-{{ $id }}"
-    role="tabpanel"
-    aria-labelledby="tab-{{ $slug }}-{{ $id }}"
-    tabindex="0"
-    wire:key="oferta-{{ $slug }}-{{ $id }}"
-    x-bind:hidden="activo !== {{ $indice }}"
-    @if ($indice !== $indiceInicial) hidden @endif
->
-    <img class="package-photo" src="{{ $paquete['imagen_banner_url'] }}" alt="" loading="lazy">
-
-    <x-programaciones.contenido-paquete :paquete="$paquete" :duracion="$duracion" />
-
-    <form wire:submit="agregar('{{ $id }}')" class="package-order">
-        <x-form.cantidad
-            label="Cantidad de paquetes"
-            campo="{{ 'cantidades.'.$id }}"
-            min="1"
-            max="99"
-            required
-            wire:model="cantidades.{{ $id }}"
-        />
-
-        <button type="submit" class="home-button" wire:loading.attr="disabled">
-            Añadir a mi selección
-        </button>
-    </form>
-</div>
+<section class="package-body" aria-labelledby="package-title">
+    <h2 id="package-title">Sobre este paquete</h2>
+    <x-programaciones.contenido-paquete :paquete="$paquete" :duracion="$paquete['duracion']" />
+    @foreach (['fin_at' => 'Finalización', 'cupos_disponibles' => 'Cupos disponibles', 'encuentro' => 'Punto de encuentro', 'instrucciones' => 'Indicaciones'] as $campo => $etiqueta)
+        @if (isset($programacion[$campo]))
+            <h3>{{ $etiqueta }}</h3>
+            <p>{{ $programacion[$campo] }}</p>
+        @endif
+    @endforeach
+</section>

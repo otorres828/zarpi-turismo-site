@@ -19,26 +19,24 @@ class Detalle extends Component
     public array $programacion;
 
     #[Locked]
-    public int $indiceInicial = 0;
+    public string $paqueteId;
 
-    public array $cantidades = [];
+    public $cantidad = 1;
 
     public function mount(string $slug): void
     {
         $this->slug = $slug;
         $this->programacion = ProgramacionCatalogo::buscar($slug);
-        $ids = array_keys($this->programacion['paquetes']);
-        $solicitado = request()->query('paquete');
-        $inicial = in_array($solicitado, $ids, true) ? $solicitado : ($this->programacion['paquete_inicial'] ?? null);
-        $this->indiceInicial = (int) array_search($inicial, $ids, true);
-        $this->cantidades = array_fill_keys($ids, 1);
+        $id = request()->query('paquete') ?? collect($this->programacion['paquetes'])->sortBy('precio')->keys()->first();
+        abort_unless(is_scalar($id) && isset($this->programacion['paquetes'][$id]), 404);
+        $this->paqueteId = (string) $id;
     }
 
-    public function agregar(string $id): void
+    public function agregar(): void
     {
-        $paquete = $this->programacion['paquetes'][$id] ?? null;
-        abort_unless($paquete, 404);
-        $campo = 'cantidades.'.$id;
+        $id = $this->paqueteId;
+        $paquete = $this->programacion['paquetes'][$id];
+        $campo = 'cantidad';
         $this->validate([$campo => 'required|integer|min:1|max:99'], [
             $campo.'.required' => 'Indica cuántos paquetes quieres añadir.',
             $campo.'.integer' => 'La cantidad debe ser un número entero.',
@@ -47,14 +45,14 @@ class Detalle extends Component
         ]);
 
         $seleccion = SeleccionSalida::cantidades($this->slug, $this->programacion['paquetes']);
-        $cantidad = ($seleccion[$id] ?? 0) + (int) $this->cantidades[$id];
+        $cantidad = ($seleccion[$id] ?? 0) + (int) $this->cantidad;
         if ($cantidad > 99) {
             throw ValidationException::withMessages([$campo => 'El máximo es de 99 unidades por paquete.']);
         }
 
         $seleccion[$id] = $cantidad;
         session()->put('turismo.selecciones.'.$this->slug, $seleccion);
-        $this->cantidades[$id] = 1;
+        $this->cantidad = 1;
         session()->flash('carrito_mensaje', $paquete['nombre'].' añadido a tu selección.');
     }
 
@@ -71,14 +69,14 @@ class Detalle extends Component
     {
         $cantidades = SeleccionSalida::cantidades($this->slug, $this->programacion['paquetes']);
         $carrito = SeleccionSalida::lineas($cantidades, $this->programacion);
-        $relacionadas = collect(ProgramacionCatalogo::salidas())
-            ->filter(fn (array $salida) => $salida['slug'] !== $this->slug && ! empty($salida['paquetes']))
-            ->sortByDesc(fn (array $salida) => $salida['destino'] === $this->programacion['destino'])
-            ->take(3)->values()->all();
+        $alternativas = collect(ProgramacionCatalogo::ofertas([$this->programacion]))
+            ->reject(fn (array $oferta) => $oferta['paquete_id'] === $this->paqueteId)
+            ->values()->all();
 
         return view('livewire.programaciones.detalle', [
             'carrito' => $carrito,
-            'relacionadas' => $relacionadas,
+            'alternativas' => $alternativas,
+            'paquete' => $this->programacion['paquetes'][$this->paqueteId],
             'totalCentavos' => collect($carrito)->sum(fn ($linea) => $linea['cantidad'] * $linea['precio_centavos']),
         ]);
     }

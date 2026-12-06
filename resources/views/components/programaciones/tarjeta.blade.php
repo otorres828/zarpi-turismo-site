@@ -1,21 +1,20 @@
-{{-- TARJETA DE SALIDA — Precio y enlace al paquete que coincide con la búsqueda. --}}
+{{-- TARJETA DE PAQUETE — Enlace a la oferta concreta dentro de una salida. --}}
 @props(['programacion'])
-@php($url = route('programaciones.show', ['slug' => $programacion['slug'], 'paquete' => $programacion['paquete_inicial']]))
+@php($url = route('programaciones.show', ['slug' => $programacion['slug'], 'paquete' => $programacion['paquete_id']]))
 
-<article class="home-experience">
-    <a class="home-experience-cover" href="{{ $url }}" wire:navigate aria-label="Ver {{ $programacion['nombre'] }}">
-        <img src="{{ asset($programacion['imagen']) }}" alt="{{ $programacion['destino'] }}" width="800" height="600" loading="lazy">
-        <span class="home-experience-category">{{ $programacion['categoria_nombre'] }}</span>
-        <span class="home-experience-duration">{{ $programacion['duracion_catalogo'] }}</span>
-    </a>
-    <div class="home-experience-body">
-        <p class="home-experience-location"><span class="material-symbols-outlined" aria-hidden="true">location_on</span>{{ $programacion['destino'] }}</p>
-        <h3><a href="{{ $url }}" wire:navigate>{{ $programacion['nombre'] }}</a></h3>
-        <p class="home-experience-date"><span class="material-symbols-outlined" aria-hidden="true">calendar_month</span>{{ $programacion['fecha'] }}</p>
-        <p class="home-experience-agency">{{ $programacion['agencia'] }} · {{ trans_choice('1 paquete|:count paquetes', count($programacion['paquetes'])) }}</p>
-        <div class="home-experience-price">
-            <p><span>Desde</span> <strong>USD {{ number_format($programacion['precio'], 2) }}</strong><small>por paquete · {{ $programacion['personas'] }} {{ $programacion['personas'] === 1 ? 'persona' : 'personas' }}</small></p>
-            <a href="{{ $url }}" wire:navigate aria-label="Ver {{ $programacion['nombre'] }}">↗</a>
+<a href="{{ $url }}" class="offer-card" wire:navigate>
+    <div class="offer-card-photo">
+        <img src="{{ $programacion['imagen_url'] }}" alt="" width="800" height="500" loading="lazy">
+        <span>{{ $programacion['categoria_nombre'] }}</span>
+    </div>
+    <div class="offer-card-copy">
+        <small>{{ $programacion['destino'] }} · {{ $programacion['agencia'] }}</small>
+        <h3>{{ $programacion['nombre'] }}</h3>
+        <p class="offer-option">{{ $programacion['nombre_paquete'] }} · {{ trans_choice('1 persona|:count personas', $programacion['personas']) }}</p>
+        <p class="offer-date">{{ $programacion['fecha'] }} · {{ $programacion['duracion'] }}</p>
+        <div class="offer-card-foot">
+            <span><strong>USD {{ number_format($programacion['precio'], 2) }}</strong> por paquete</span>
+            <span class="material-symbols-outlined" aria-hidden="true">arrow_forward</span>
         </div>
     </div>
-</article>
+</a>

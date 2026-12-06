@@ -26,7 +26,7 @@ class ProgramacionCatalogo
     {
         $duracionSalida = $salida['duracion'];
         $bannerSalida = asset($salida['imagen_banner_url'] ?? $salida['imagen_banner'] ?? $salida['imagen']);
-        $duraciones = [];
+        $categorias = array_column(config('home-turismo.categorias', []), 'nombre', 'id');
 
         foreach ($salida['paquetes'] as $id => $oferta) {
             $duracion = $oferta['duracion'] ?? $duracionSalida;
@@ -37,16 +37,15 @@ class ProgramacionCatalogo
 
             $salida['paquetes'][$id]['imagen_banner_url'] = asset($oferta['imagen_banner_url'] ?? $oferta['imagen_card_url'] ?? $oferta['imagen_url'] ?? $bannerSalida);
             $salida['paquetes'][$id]['duracion'] = $duracion;
-            $duraciones[] = $duracion;
+            $categoria = $oferta['categoria'] ?? $salida['categoria'];
+            $salida['paquetes'][$id]['categoria'] = $categoria;
+            $salida['paquetes'][$id]['categoria_nombre'] = $categorias[$categoria] ?? $salida['categoria_nombre'];
+            $salida['paquetes'][$id]['imagen_card_url'] = asset($oferta['imagen_card_url'] ?? $oferta['imagen_url'] ?? $salida['imagen']);
         }
 
         $salida['imagen_url'] = asset($salida['imagen']);
         $salida['imagen_banner_url'] = $bannerSalida;
-        $salida['duracion_catalogo'] = count(array_unique($duraciones)) > 1
-            ? 'Duración según el paquete'
-            : ($duraciones[0] ?? $duracionSalida);
-
-        return self::conOferta($salida) ?? $salida;
+        return $salida;
     }
 
     public static function buscar(string $slug): array
@@ -57,28 +56,26 @@ class ProgramacionCatalogo
         return $salida;
     }
 
-    public static function conOferta(array $salida, array $categorias = [], string $precioHasta = ''): ?array
+    public static function ofertas(array $salidas): array
     {
-        $coincidencias = collect($salida['paquetes'])->filter(function (array $paquete) use ($salida, $categorias, $precioHasta) {
-            $categoria = $paquete['categoria'] ?? $salida['categoria'];
-
-            return ($categorias === [] || in_array($categoria, $categorias, true))
-                && ($precioHasta === '' || $paquete['precio'] <= (float) $precioHasta);
-        })->sortBy('precio');
-
-        if ($coincidencias->isEmpty()) {
-            return null;
+        $ofertas = [];
+        foreach ($salidas as $salida) {
+            $datosSalida = array_diff_key($salida, ['paquetes' => true]);
+            foreach ($salida['paquetes'] as $id => $paquete) {
+                $ofertas[] = [
+                    ...$datosSalida,
+                    'paquete_id' => (string) $id,
+                    'nombre_paquete' => $paquete['nombre'],
+                    'categoria' => $paquete['categoria'],
+                    'categoria_nombre' => $paquete['categoria_nombre'],
+                    'precio' => $paquete['precio'],
+                    'personas' => $paquete['personas_incluidas'],
+                    'duracion' => $paquete['duracion'],
+                    'imagen_url' => $paquete['imagen_card_url'],
+                ];
+            }
         }
 
-        $oferta = $coincidencias->first();
-        $categoria = $oferta['categoria'] ?? $salida['categoria'];
-
-        return [
-            ...$salida,
-            'paquete_inicial' => $coincidencias->keys()->first(),
-            'precio' => $oferta['precio'],
-            'personas' => $oferta['personas_incluidas'],
-            'categoria_nombre' => collect(config('home-turismo.categorias'))->firstWhere('id', $categoria)['nombre'] ?? $salida['categoria_nombre'],
-        ];
+        return $ofertas;
     }
 }

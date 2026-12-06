@@ -1,5 +1,6 @@
 @import './home.css';
 @import './footer.css';
+@import './tarjeta-paquete.css';
 
 @tailwind base;
 @tailwind components;
