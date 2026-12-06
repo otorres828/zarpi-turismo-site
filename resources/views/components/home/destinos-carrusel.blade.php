@@ -22,7 +22,7 @@
         <div class="home-carousel-stage" role="region" aria-roledescription="carrusel" aria-label="Destinos para descubrir">
 
             @if ($destinos)
-                <button type="button" class="home-carousel-arrow" @click="desplazarCarrusel('carouselDestinos', -1)" aria-label="Ver destinos anteriores" aria-controls="destinos-carrusel">←</button>
+                <button type="button" class="home-carousel-arrow" @click="desplazarCarrusel('carouselDestinos', -1)" aria-label="Ver destinos anteriores" aria-controls="destinos-carrusel"><span class="material-symbols-outlined" aria-hidden="true">chevron_left</span></button>
             @else
                 <span aria-hidden="true"></span>
             @endif
@@ -45,7 +45,7 @@
             </ul>
 
             @if ($destinos)
-                <button type="button" class="home-carousel-arrow" @click="desplazarCarrusel('carouselDestinos', 1)" aria-label="Ver destinos siguientes" aria-controls="destinos-carrusel">→</button>
+                <button type="button" class="home-carousel-arrow" @click="desplazarCarrusel('carouselDestinos', 1)" aria-label="Ver destinos siguientes" aria-controls="destinos-carrusel"><span class="material-symbols-outlined" aria-hidden="true">chevron_right</span></button>
             @else
                 <span aria-hidden="true"></span>
             @endif
@@ -55,3 +55,4 @@
     </div>
 
 </section>
+

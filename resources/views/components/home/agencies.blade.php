@@ -20,7 +20,7 @@
         <div class="home-carousel-stage" role="region" aria-roledescription="carrusel" aria-label="Logos de agencias asociadas">
 
             @if ($agencies)
-                <button type="button" class="home-carousel-arrow" @click="desplazarAgencias(-1)" aria-label="Ver agencias anteriores" aria-controls="agencias-carrusel">←</button>
+                <button type="button" class="home-carousel-arrow" @click="desplazarAgencias(-1)" aria-label="Ver agencias anteriores" aria-controls="agencias-carrusel"><span class="material-symbols-outlined" aria-hidden="true">chevron_left</span></button>
             @else
                 <span aria-hidden="true"></span>
             @endif
@@ -44,7 +44,7 @@
             </ul>
 
             @if ($agencies)
-                <button type="button" class="home-carousel-arrow" @click="desplazarAgencias(1)" aria-label="Ver agencias siguientes" aria-controls="agencias-carrusel">→</button>
+                <button type="button" class="home-carousel-arrow" @click="desplazarAgencias(1)" aria-label="Ver agencias siguientes" aria-controls="agencias-carrusel"><span class="material-symbols-outlined" aria-hidden="true">chevron_right</span></button>
             @else
                 <span aria-hidden="true"></span>
             @endif
@@ -58,3 +58,4 @@
     </div>
 
 </section>
+

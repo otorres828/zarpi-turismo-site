@@ -24,7 +24,7 @@
         <div class="home-carousel-stage" role="region" aria-roledescription="carrusel" aria-label="Próximas programaciones">
 
             @if ($programaciones)
-                <button type="button" class="home-carousel-arrow" @click="desplazarCarrusel('carouselProgramaciones', -1)" aria-label="Ver programaciones anteriores" aria-controls="programaciones-carrusel">←</button>
+                <button type="button" class="home-carousel-arrow" @click="desplazarCarrusel('carouselProgramaciones', -1)" aria-label="Ver programaciones anteriores" aria-controls="programaciones-carrusel"><span class="material-symbols-outlined" aria-hidden="true">chevron_left</span></button>
             @else
                 <span aria-hidden="true"></span>
             @endif
@@ -66,7 +66,7 @@
             </ul>
 
             @if ($programaciones)
-                <button type="button" class="home-carousel-arrow" @click="desplazarCarrusel('carouselProgramaciones', 1)" aria-label="Ver programaciones siguientes" aria-controls="programaciones-carrusel">→</button>
+                <button type="button" class="home-carousel-arrow" @click="desplazarCarrusel('carouselProgramaciones', 1)" aria-label="Ver programaciones siguientes" aria-controls="programaciones-carrusel"><span class="material-symbols-outlined" aria-hidden="true">chevron_right</span></button>
             @else
                 <span aria-hidden="true"></span>
             @endif
@@ -75,3 +75,4 @@
     </div>
 
 </section>
+
