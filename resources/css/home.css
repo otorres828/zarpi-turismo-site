@@ -294,7 +294,7 @@
 .home-programaciones { padding:24px 0 48px; }
 .home-programaciones .home-section-heading { align-items:center; }
 .home-programaciones-intro { margin:12px 0 0; color:#74808e; font-size:13px; line-height:1.7; }
-.home-programacion-carousel { display:flex; gap:24px; overflow-x:auto; scroll-snap-type:x mandatory; overscroll-behavior-x:contain; margin:0; padding:2px 1px 12px; list-style:none; scrollbar-width:none; }
+.home-programacion-carousel { display:flex; justify-content:safe center; gap:24px; overflow-x:auto; scroll-snap-type:x mandatory; overscroll-behavior-x:contain; margin:0; padding:2px 1px 12px; list-style:none; scrollbar-width:none; }
 .home-programacion-slide { flex:0 0 calc((100% - 72px) / 4); min-width:0; scroll-snap-align:start; }
 .home-experience { height:100%; border:1px solid #e6ecef; border-radius:16px; overflow:hidden; background:white; }
 .home-experience-cover { display:block; position:relative; aspect-ratio:4/3; overflow:hidden; }
