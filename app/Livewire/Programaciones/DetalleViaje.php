@@ -9,6 +9,7 @@ use App\Support\SeleccionSalida;
 use Illuminate\Validation\ValidationException;
 use Livewire\Attributes\Layout;
 use Livewire\Attributes\Locked;
+use Livewire\Attributes\Url;
 use Livewire\Component;
 
 #[Layout('layouts.home')]
@@ -30,7 +31,12 @@ class DetalleViaje extends Component
     public string $errorCotizacion = '';
 
     #[Locked]
-    public string $paqueteId = '';
+    #[Url(as: 'opcion')]
+    public mixed $paqueteId = null;
+
+    #[Locked]
+    #[Url(as: 'paquete')]
+    public mixed $paqueteAnterior = null;
 
     #[Locked]
     public bool $mostrarViajeros = false;
@@ -43,9 +49,9 @@ class DetalleViaje extends Component
     {
         $this->agencia = $agencia;
         $this->programacionId = $programacion_id;
-        $opcion = request()->query('opcion', request()->query('paquete'));
-        abort_unless($opcion === null || is_string($opcion), 404);
-        $this->paqueteId = $opcion ?? '';
+        $opcion = $this->paqueteId ?? $this->paqueteAnterior ?? '';
+        abort_unless(is_string($opcion) || is_int($opcion), 404);
+        $this->paqueteId = (string) $opcion;
         $this->cargarCotizacion();
     }
 

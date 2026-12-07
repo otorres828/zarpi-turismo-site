@@ -53,6 +53,15 @@ class SeleccionSalidaTest extends TestCase
         Http::assertSent(fn ($request) => $request->method() === 'GET' && $request->url() === $apiSlug);
     }
 
+    public function test_la_url_selecciona_un_paquete_de_la_salida(): void
+    {
+        Http::fake([self::DETALLE => Http::response(['data' => $this->salida])]);
+        $this->get(self::RUTA.'?paquete=24')->assertOk()->assertSee('2 personas incluidas');
+        $this->get(self::RUTA.'?opcion=14&paquete=24')->assertOk()->assertSee('1 persona incluida');
+        $this->get(self::RUTA.'?opcion=999')->assertNotFound();
+        $this->get(self::RUTA.'?opcion[]=14')->assertNotFound();
+    }
+
     public function test_seleccion_y_viajeros_se_comparten_por_id_de_programacion(): void
     {
         Http::fake([self::DETALLE => Http::response(['data' => $this->salida])]);
