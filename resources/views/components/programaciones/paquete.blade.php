@@ -3,8 +3,12 @@
 
 <section class="package-body" aria-labelledby="package-title">
     <h2 id="package-title">Sobre este paquete</h2>
+    <dl class="package-facts">
+        <div><dt>Fecha y hora de inicio</dt><dd>{{ $programacion['salida_at'] }}</dd></div>
+        <div><dt>Fecha y hora de finalización</dt><dd>{{ $programacion['fin_at'] }}</dd></div>
+    </dl>
     <x-programaciones.contenido-paquete :paquete="$paquete" :duracion="$paquete['duracion']" />
-    @foreach (['fin_at' => 'Finalización', 'cupos_disponibles' => 'Cupos disponibles', 'encuentro' => 'Punto de encuentro', 'instrucciones' => 'Indicaciones'] as $campo => $etiqueta)
+    @foreach (['cupos_disponibles' => 'Cupos disponibles', 'encuentro' => 'Punto de encuentro', 'instrucciones' => 'Indicaciones'] as $campo => $etiqueta)
         @if (isset($programacion[$campo]))
             <h3>{{ $etiqueta }}</h3>
             <p>{{ $programacion[$campo] }}</p>

@@ -1,9 +1,11 @@
 {{-- TARJETA DE PAQUETE — Enlace a la oferta concreta dentro de una salida. --}}
 @props(['programacion', 'general' => false])
 @php
-    $url = $general
-        ? route('programaciones.show', ['slug' => $programacion['slug'], 'opcion' => $programacion['paquete_id']])
-        : route('programaciones.paquete', ['slug' => $programacion['slug'], 'paquete' => $programacion['paquete_id']]);
+    $url = route('programaciones.show', [
+        'agencia' => $programacion['agencia_id'],
+        'slug' => $programacion['slug'],
+        'opcion' => $programacion['paquete_id'],
+    ]);
 @endphp
 
 <a href="{{ $url }}" class="offer-card" wire:navigate>

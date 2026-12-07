@@ -17,12 +17,14 @@ class Home extends Component
 
     public array $agencias = [];
 
+    public string $errorCatalogo = '';
+
     public array $sugerencias = [];
 
     public function mount(): void
     {
         $this->categorias = config('home-turismo.categorias', []);
-        $this->programaciones = ProgramacionCatalogo::ofertas(ProgramacionCatalogo::salidas());
+        $this->programaciones = ProgramacionCatalogo::ofertas(ProgramacionCatalogo::salidas($this->errorCatalogo));
         $this->destinos = array_map(fn (array $destino) => [
             ...$destino,
             'imagen_url' => asset($destino['imagen']),
@@ -43,7 +45,7 @@ class Home extends Component
                 'tipo' => 'Próxima salida',
                 'nombre' => $programacion['nombre'].' · '.$programacion['nombre_paquete'],
                 'detalle' => $programacion['destino'].' · '.$programacion['fecha'],
-                'url' => route('programaciones.paquete', ['slug' => $programacion['slug'], 'paquete' => $programacion['paquete_id']]),
+                'url' => route('programaciones.show', ['agencia' => $programacion['agencia_id'], 'slug' => $programacion['slug'], 'opcion' => $programacion['paquete_id']]),
             ], $this->programaciones),
             ...array_map(fn (array $agencia) => [
                 'tipo' => 'Agencia',

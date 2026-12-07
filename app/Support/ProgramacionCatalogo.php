@@ -2,62 +2,37 @@
 
 namespace App\Support;
 
+use App\Services\ProgramacionService;
+
 class ProgramacionCatalogo
 {
-    public static function salidas(): array
+    public static function salidas(?string &$mensaje = null): array
     {
-        $salidas = collect(config('home-turismo.programaciones', []));
-        $repeticiones = $salidas->countBy(fn (array $salida) => (string) str($salida['nombre'])->slug());
+        $servicio = app(ProgramacionService::class);
+        $respuesta = $servicio->obtenerProgramaciones();
+        $mensaje = $respuesta['mensaje'];
 
-        return $salidas->map(function (array $salida) use ($repeticiones) {
-            $nombre = (string) str($salida['nombre'])->slug();
-            $slug = $nombre;
-            if ($repeticiones[$nombre] > 1) {
-                $identificador = $salida['id'] ?? $salida['agencia_id'].'-'.$salida['fecha'];
-                $slug = (string) str($nombre.'-'.$identificador)->slug();
-            }
-            $salida['slug'] ??= $slug;
-
-            return self::preparar($salida);
-        })->values()->all();
+        return array_map($servicio->prepararDetalle(...), $respuesta['datos']);
     }
 
-    public static function preparar(array $salida): array
+    public static function buscar(int $agencia, string $slug): array
     {
-        $duracionSalida = $salida['duracion'];
-        $bannerSalida = asset($salida['imagen_banner_url'] ?? $salida['imagen_banner'] ?? $salida['imagen']);
-        $categorias = array_column(config('home-turismo.categorias', []), 'nombre', 'id');
-
-        foreach ($salida['paquetes'] as $id => $oferta) {
-            $duracion = $oferta['duracion'] ?? $duracionSalida;
-            if (isset($oferta['dias'], $oferta['noches'])) {
-                $duracion = trans_choice('1 día|:count días', $oferta['dias'])
-                    .' · '.trans_choice('{0} 0 noches|{1} 1 noche|[2,*] :count noches', $oferta['noches']);
-            }
-
-            $salida['paquetes'][$id]['imagen_banner_url'] = asset($oferta['imagen_banner_url'] ?? $oferta['imagen_card_url'] ?? $oferta['imagen_url'] ?? $bannerSalida);
-            $salida['paquetes'][$id]['duracion'] = $duracion;
-            $categoria = $oferta['categoria'] ?? $salida['categoria'];
-            $salida['paquetes'][$id]['categoria'] = $categoria;
-            $salida['paquetes'][$id]['categoria_nombre'] = $categorias[$categoria] ?? $salida['categoria_nombre'];
-            $salida['paquetes'][$id]['imagen_card_url'] = asset($oferta['imagen_card_url'] ?? $oferta['imagen_url'] ?? $salida['imagen']);
+        $servicio = app(ProgramacionService::class);
+        $catalogo = $servicio->obtenerProgramaciones(['agencia_id' => $agencia, 'slug' => $slug]);
+        if ($catalogo['estado'] !== 200) {
+            abort($catalogo['estado'] === 429 ? 429 : 503, $catalogo['mensaje']);
         }
+        $entrada = collect($catalogo['datos'])->first(fn ($p) => (int) $p['agencia']['id'] === $agencia && $p['slug'] === $slug);
+        abort_if($entrada === null, 404);
 
-        $destino = collect(config('home-turismo.destinos', []))->firstWhere('id', $salida['destino_id'] ?? 0);
-        $portada = $destino['imagen'] ?? $salida['imagen'];
-        $salida['portada_destino'] = asset($portada);
-        $salida['galeria'] = $destino['galeria'] ?? [['imagen' => $portada, 'alt' => $salida['destino']]];
-        $salida['imagen_url'] = asset($salida['imagen']);
-        $salida['imagen_banner_url'] = $bannerSalida;
-        return $salida;
-    }
+        $respuesta = $servicio->obtenerDetalleViaje((int) $entrada['id']);
+        if ($respuesta['estado'] !== 200) {
+            abort(in_array($respuesta['estado'], [404, 429], true) ? $respuesta['estado'] : 503, $respuesta['mensaje']);
+        }
+        $datos = $respuesta['datos'];
+        abort_unless((int) $datos['agencia']['id'] === $agencia && $datos['slug'] === $slug, 404);
 
-    public static function buscar(string $slug): array
-    {
-        $salida = collect(self::salidas())->firstWhere('slug', $slug);
-        abort_if($salida === null, 404);
-
-        return $salida;
+        return $servicio->prepararDetalle($datos);
     }
 
     public static function ofertas(array $salidas): array

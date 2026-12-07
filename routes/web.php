@@ -50,6 +50,6 @@ Route::livewire('/terminos-condiciones', PaginaLegal::class)->name('terminos-con
 Route::livewire('/politicas-privacidad', PaginaLegal::class)->name('politicas-privacidad');
 Route::livewire('/como-elegir-tu-viaje', ComoElegirViaje::class)->name('guia.viaje');
 
-Route::livewire('/programaciones/{slug}', Detalle::class)->name('programaciones.show');
-Route::livewire('/programaciones/{slug}/viajeros', Viajeros::class)->name('programaciones.viajeros');
-Route::livewire('/programaciones/{slug}/paquetes/{paquete}', Detalle::class)->name('programaciones.paquete');
+Route::livewire('/agencia/{agencia}/programaciones/{slug}', Detalle::class)->whereNumber('agencia')->name('programaciones.show');
+Route::livewire('/agencia/{agencia}/programaciones/{slug}/viajeros', Viajeros::class)->whereNumber('agencia')->name('programaciones.viajeros');
+Route::livewire('/agencia/{agencia}/programaciones/{slug}/paquetes/{paquete}', Detalle::class)->whereNumber('agencia')->name('programaciones.paquete');

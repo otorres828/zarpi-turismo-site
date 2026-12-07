@@ -13,6 +13,9 @@
                 <p>Filtra por destino, agencia, categoría, fecha o precio y encuentra tu próxima salida.</p>
             </header>
 
+            @if ($errorCatalogo)
+                <p role="status">{{ $errorCatalogo }}</p>
+            @else
             <div class="home-results-layout">
                 <x-results.filtros-catalogo
                     :destinos="$destinos"
@@ -106,6 +109,7 @@
                     @endif
                 </section>
             </div>
+            @endif
         </div>
     </main>
     <x-home.footer />

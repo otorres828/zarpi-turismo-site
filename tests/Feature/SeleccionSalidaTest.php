@@ -4,74 +4,75 @@ namespace Tests\Feature;
 
 use App\Livewire\Programaciones\Detalle;
 use App\Livewire\Programaciones\Viajeros;
-use App\Livewire\Viajes\Resultados;
+use App\Services\ProgramacionService;
+use Illuminate\Support\Facades\Http;
 use Livewire\Livewire;
 use Tests\TestCase;
 
 class SeleccionSalidaTest extends TestCase
 {
+    private const URL = 'https://crm.example.test/api/v1/programaciones';
+    private const RUTA = '/agencia/2/programaciones/mochima';
+    private array $salida;
+
     protected function setUp(): void
     {
         parent::setUp();
         $this->withoutVite();
+        config(['services.api.base_url' => 'https://crm.example.test/api']);
+        Http::preventStrayRequests();
+        $this->salida = [
+            'id' => 7, 'slug' => 'mochima', 'nombre' => 'Mochima',
+            'agencia' => ['id' => 2, 'nombre' => 'BeachCamp'],
+            'destino' => ['id' => 9, 'nombre' => 'Mochima', 'portada' => '/card.jpg', 'banners' => ['/banner.jpg']],
+            'salida_at' => '2027-01-03T08:30:00-04:00', 'fin_at' => '2027-01-05T17:45:00-04:00',
+            'paquetes' => [
+                ['id' => 14, 'nombre' => 'Individual', 'precio' => '135.00', 'personas_incluidas' => 1],
+                ['id' => 24, 'nombre' => 'Pareja', 'precio' => '250.00', 'personas_incluidas' => 2],
+            ],
+        ];
     }
 
-    public function test_una_tarjeta_abre_el_paquete_que_cumple_ambos_filtros(): void
+    public function test_catalogo_y_detalle_usan_la_ruta_canonica_y_los_datos_publicos(): void
     {
-        $salida = config('home-turismo.programaciones.0');
-        $salida['paquetes']['pareja']['categoria'] = 'cultural';
-        config(['home-turismo.programaciones' => [$salida]]);
-
-        $home = $this->get('/')->assertOk()->assertSee('/paquetes/individual')->assertSee('/paquetes/pareja');
-        $this->assertSame(2, substr_count($home->getContent(), 'class="offer-card"'));
-        Livewire::test(Resultados::class)
-            ->assertSee('1</strong> de 1 resultados', false)
-            ->set('categoriasSeleccionadas', ['cultural'])
-            ->assertSee('opcion=pareja')->assertSee('USD 250.00')
-            ->set('precioHasta', '200')->assertSee('0</strong> resultados', false);
-        Livewire::withQueryParams(['paquete' => 'pareja'])
-            ->test(Detalle::class, ['slug' => 'mochima-mar-adentro'])
-            ->assertSet('paqueteId', 'pareja')->assertDontSee('role="tablist"', false);
-        $this->get('/programaciones/mochima-mar-adentro?paquete=inexistente')->assertNotFound();
+        Http::fake([
+            self::URL => Http::response(['data' => [$this->salida]]),
+            self::URL.'?*' => Http::response(['data' => [$this->salida]]),
+            self::URL.'/7' => Http::response(['data' => $this->salida]),
+        ]);
+        $this->get('/')->assertOk()->assertSee(self::RUTA.'?opcion=24', false);
+        $this->get('/resultados')->assertOk()->assertSee(self::RUTA.'?opcion=14', false);
+        $this->get(self::RUTA.'?opcion=24')->assertOk()->assertSee('role="tablist"', false)
+            ->assertSee('https://crm.example.test/banner.jpg', false)
+            ->assertSee('03/01/2027 08:30 AM')->assertSee('05/01/2027 05:45 PM')
+            ->assertSee('USD 250.00')->assertSee('2 personas incluidas');
+        Http::assertSent(fn ($request) => $request->method() === 'GET' && $request->url() === self::URL.'/7');
     }
 
-    public function test_combina_dos_paquetes_y_conserva_tres_viajeros_de_la_misma_salida(): void
+    public function test_seleccion_y_viajeros_se_comparten_por_id_de_programacion(): void
     {
-        $slug = 'mochima-mar-adentro';
-        Livewire::test(Detalle::class, ['slug' => $slug])
-            ->call('agregar');
-        Livewire::withQueryParams(['paquete' => 'pareja'])->test(Detalle::class, ['slug' => $slug])
-            ->call('agregar')
-            ->assertSee('USD 385.00')->assertSee('Continuar con los viajeros');
-
-        Livewire::test(Viajeros::class, ['slug' => $slug])
-            ->assertSet('nombres.pareja', ['', ''])
-            ->set('nombres.individual', ['Ana'])->set('nombres.pareja', ['José', 'Luz'])
-            ->call('guardar')->assertHasNoErrors();
-        Livewire::test(Viajeros::class, ['slug' => $slug])->assertSet('nombres.pareja.1', 'Luz');
-
-        Livewire::withQueryParams(['paquete' => 'doble'])->test(Detalle::class, ['slug' => 'un-respiro-en-los-andes'])
-            ->assertDontSee('Continuar con los viajeros')->call('agregar')->assertSee('USD 240.00');
-        Livewire::withQueryParams(['paquete' => 'individual'])->test(Detalle::class, ['slug' => $slug])
-            ->assertSee('USD 385.00')->call('quitar', 'pareja')->assertDontSee('USD 385.00');
-        $this->assertNull(session('turismo.viajeros.'.$slug.'.pareja'));
+        Http::fake([self::URL.'?*' => Http::response(['data' => [$this->salida]]), self::URL.'/7' => Http::response(['data' => $this->salida])]);
+        $parametros = ['agencia' => 2, 'slug' => 'mochima'];
+        Livewire::test(Detalle::class, $parametros)->call('agregar')
+            ->call('seleccionarPaquete', '24')->call('agregar')->assertSee('USD 385.00');
+        Livewire::test(Viajeros::class, $parametros)
+            ->set('nombres.14', ['Ana'])->set('nombres.24', ['Luis', 'María'])->call('guardar')->assertHasNoErrors();
+        $this->assertSame(['Luis', 'María'], session('turismo.viajeros.7.24'));
+        Livewire::test(Detalle::class, $parametros)->call('quitar', '24')->assertDontSee('USD 385.00');
     }
 
-    public function test_dos_vistas_comparten_seleccion_y_solo_la_general_tiene_galeria_y_pestanas(): void
+    public function test_no_resuelve_slug_de_otra_agencia(): void
     {
-        $slug = 'canaima-una-historia-viva';
-        $this->get('/programaciones/'.$slug)->assertOk()->assertSee('Foto siguiente')
-            ->assertSee('role="tablist"', false);
-        Livewire::test(Detalle::class, ['slug' => $slug])->call('seleccionarPaquete', 'doble')
-            ->assertSet('paqueteId', 'doble')->call('agregar');
-        $this->get('/programaciones/'.$slug.'/paquetes/doble')->assertOk()
-            ->assertDontSee('role="tablist"', false)->assertSee('Continuar con los viajeros');
+        Http::fake([self::URL.'?*' => Http::response(['data' => []])]);
+        $this->get('/agencia/3/programaciones/mochima')->assertNotFound();
+        Http::assertNotSent(fn ($r) => $r->url() === self::URL.'/7');
     }
 
-    public function test_viajeros_sin_seleccion_regresa_al_detalle(): void
+    public function test_rechaza_detalle_invalido_y_maneja_ausencia_del_crm(): void
     {
-        $slug = 'mochima-mar-adentro';
-        $this->get(route('programaciones.viajeros', $slug))
-            ->assertRedirect(route('programaciones.show', $slug));
+        Http::fakeSequence()->push(['data' => ['id' => 99]])->push(['data' => [$this->salida]])->push([], 404);
+        $servicio = app(ProgramacionService::class);
+        $this->assertSame(503, $servicio->obtenerDetalleViaje(7)['estado']);
+        $this->get(self::RUTA)->assertNotFound();
     }
 }

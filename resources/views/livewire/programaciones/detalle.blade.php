@@ -25,16 +25,16 @@
                     @endunless
                     @if ($vistaGeneral)
                         <x-programaciones.pestanas-salida :paquetes="$programacion['paquetes']" :activo="$paqueteId" />
-                        <div id="condiciones-paquete" role="tabpanel" aria-labelledby="opcion-{{ $paqueteId }}">
+                        <div id="condiciones-paquete" wire:key="condiciones-{{ $paqueteId }}" role="tabpanel" aria-labelledby="opcion-{{ $paqueteId }}">
                             <x-programaciones.paquete :paquete="$paquete" :programacion="$programacion" />
-                            <a class="package-detail-link" href="{{ route('programaciones.paquete', ['slug' => $slug, 'paquete' => $paqueteId]) }}" wire:navigate>Ver detalle del paquete {{ $paquete['nombre'] }} →</a>
+                            <a class="package-detail-link" href="{{ route('programaciones.paquete', ['agencia' => $agencia, 'slug' => $slug, 'paquete' => $paqueteId]) }}" wire:navigate>Ver detalle del paquete {{ $paquete['nombre'] }} →</a>
                         </div>
                     @else
                         <x-programaciones.paquete :paquete="$paquete" :programacion="$programacion" />
-                        <a class="package-detail-link" href="{{ route('programaciones.show', ['slug' => $slug, 'opcion' => $paqueteId]) }}" wire:navigate>Comparar paquetes de esta salida →</a>
+                        <a class="package-detail-link" href="{{ route('programaciones.show', ['agencia' => $agencia, 'slug' => $slug, 'opcion' => $paqueteId]) }}" wire:navigate>Comparar paquetes de esta salida →</a>
                     @endif
                 </div>
-                <x-programaciones.resumen :slug="$slug" :paquete="$paquete" :carrito="$carrito" :total-centavos="$totalCentavos" />
+                <x-programaciones.resumen :agencia="$agencia" :slug="$slug" :paquete="$paquete" :carrito="$carrito" :total-centavos="$totalCentavos" />
             </div>
 
             @if (! $vistaGeneral && $alternativas)

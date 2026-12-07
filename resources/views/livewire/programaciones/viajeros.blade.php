@@ -9,12 +9,12 @@
     <main class="home-program-detail">
         <div class="home-container">
             <nav class="program-nav" aria-label="Ruta de navegación">
-                <a href="{{ route('programaciones.show', $slug) }}" wire:navigate>← Volver a los paquetes</a>
+                <a href="{{ route('programaciones.show', ['agencia' => $agencia, 'slug' => $slug]) }}" wire:navigate>← Volver a los paquetes</a>
             </nav>
 
             @if ($lineas)
                 <h1>Viajeros de {{ head($lineas)['salida'] }}</h1>
-                <p>Esta es una salida de muestra. Los nombres se guardan en esta sesión, sin apartar cupos.</p>
+                <p>Los nombres se guardan en esta sesión, sin apartar cupos.</p>
 
                 <form class="program-travelers" wire:submit="guardar">
                     @foreach ($lineas as $id => $linea)

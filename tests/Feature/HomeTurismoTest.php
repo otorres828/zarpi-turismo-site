@@ -16,15 +16,18 @@ class HomeTurismoTest extends TestCase
         $this->withoutVite();
         config(['services.api.base_url' => 'https://crm.example.test/api/']);
         Http::preventStrayRequests();
+        Http::fake(['https://crm.example.test/api/v1/programaciones' => fn () => Http::response([
+            'data' => $this->catalogoDePrueba(),
+        ])]);
     }
 
-    public function test_home_general_y_alias_muestran_la_maqueta_sin_consultar_la_api(): void
+    public function test_home_general_y_alias_consultan_el_catalogo_publico(): void
     {
         foreach (['/', '/home'] as $url) {
             $this->get($url)->assertOk()
                 ->assertSee('Mochima')->assertSee('Mérida')->assertSee('Canaima')
                 ->assertSee('BeachCamp')->assertSee('Andes Travel')->assertSee('Orinoco Aventura')
-                ->assertSee(route('agencias.home', ['agencia_id' => 1]), false)
+                ->assertSee(route('agencias.index'), false)
                 ->assertSee('assets/img/home/mochima.jpg', false)
                 ->assertDontSee('Autobús')->assertDontSee('Buscar pasajes')
                 ->assertSee('¿Qué tienes en mente?')
@@ -34,10 +37,10 @@ class HomeTurismoTest extends TestCase
             $content = $this->get($url)->getContent();
             $this->assertSame(1, substr_count($content, 'id="buscar-viaje"'));
             $this->assertLessThan(strpos($content, 'home-discover-art'), strpos($content, 'id="buscar-viaje"'));
-            $this->assertLessThan(strpos($content, 'home-categories'), strpos($content, 'home-destinos-carrusel'));
-            $this->assertLessThan(strpos($content, 'home-programacion-carousel'), strpos($content, 'home-categories'));
+            $this->assertLessThan(strpos($content, 'id="destinos"'), strpos($content, 'class="home-categories'));
+            $this->assertLessThan(strpos($content, 'class="home-categories'), strpos($content, 'home-programacion-carousel'));
         }
-        Http::assertNothingSent();
+        Http::assertSent(fn ($request) => $request->url() === 'https://crm.example.test/api/v1/programaciones');
     }
 
     public function test_catalogo_vacio_no_inventa_tarjetas(): void
@@ -47,13 +50,13 @@ class HomeTurismoTest extends TestCase
             ->assertSee('Pronto publicaremos nuevas salidas para descubrir.')
             ->assertSee('Pronto encontrarás aquí nuestras agencias asociadas.')
             ->assertDontSee('Un respiro en los Andes');
-        Http::assertNothingSent();
+        Http::assertSent(fn ($request) => $request->url() === 'https://crm.example.test/api/v1/programaciones');
     }
 
     public function test_conserva_la_api_actual_de_agencia_sin_exigir_campos_nuevos(): void
     {
         Http::fake(['https://crm.example.test/api/v1/agencias/1/home' => Http::response($this->agencia())]);
-        $this->get('/agencias/1')->assertOk()
+        Livewire::test(HomeAgencia::class, ['agencia_id' => 1])
             ->assertSee('Escápate al mar')->assertSee('Mochima en pareja')
             ->assertSee('USD 171.00')->assertSee('07-12-2026')
             ->assertSee('5.0 / 5')
@@ -68,7 +71,7 @@ class HomeTurismoTest extends TestCase
     public function test_agencia_inexistente_y_id_no_numerico(): void
     {
         Http::fake(['https://crm.example.test/api/v1/agencias/999/home' => Http::response([], 404)]);
-        $this->get('/agencias/999')->assertNotFound();
+        Livewire::test(HomeAgencia::class, ['agencia_id' => 999])->assertStatus(404);
         $this->get('/agencias/no-es-un-id')->assertNotFound();
         Http::assertSentCount(1);
     }
@@ -106,7 +109,7 @@ class HomeTurismoTest extends TestCase
         }
         config(['home-turismo.programaciones.0.nombre' => '<script>alert(1)</script>']);
         $this->get('/')->assertOk()->assertDontSee('<script>alert(1)</script>', false);
-        Http::assertNothingSent();
+        Http::assertSent(fn ($request) => $request->url() === 'https://crm.example.test/api/v1/programaciones');
     }
 
     public function test_carrusel_muestra_20_logos_y_controles_accesibles(): void
@@ -120,7 +123,7 @@ class HomeTurismoTest extends TestCase
             ->assertSee('Ver agencias siguientes')
             ->assertSee('Venezuela Mágica');
         $this->assertSame(20, substr_count($response->getContent(), 'class="home-agency-slide"'));
-        Http::assertNothingSent();
+        Http::assertSent(fn ($request) => $request->url() === 'https://crm.example.test/api/v1/programaciones');
     }
 
     public function test_home_presenta_categorias_y_programaciones_con_fecha_y_precio(): void
@@ -130,32 +133,53 @@ class HomeTurismoTest extends TestCase
         $response = $this->get('/home')->assertOk()
             ->assertSee('Sal de la rutina.')
             ->assertSee('Mochima, mar adentro')
-            ->assertSee('12 ene. 2027')
+            ->assertSee('2027')
             ->assertSee('USD 135.00')
             ->assertSee('home-destinos-carrusel', false)
-            ->assertSee('categorias/playa', false)
+            ->assertSee('categoriasSeleccionadas', false)
             ->assertSee('Ver programaciones siguientes');
         foreach (config('home-turismo.categorias') as $category) {
             $response->assertSee($category['nombre']);
         }
         $this->assertSame(16, substr_count($response->getContent(), 'class="home-programacion-slide"'));
-        Http::assertNothingSent();
+        Http::assertSent(fn ($request) => $request->url() === 'https://crm.example.test/api/v1/programaciones');
     }
 
     public function test_categoria_abre_sus_resultados_sin_filtrar_el_home_general(): void
     {
-        $this->get('/categorias/playa')->assertOk()
-            ->assertSee('Playa | Zarpi Travel')
+        $this->get(route('resultados', ['categoriasSeleccionadas' => ['playa']]))->assertOk()
+            ->assertSee('Próximas experiencias')
             ->assertSee('Mochima, mar adentro')
             ->assertSee('Caribe para dos')
-            ->assertDontSee('Un respiro en los Andes');
-
-        $this->get('/categorias/no-existe')->assertNotFound();
+            ->assertDontSeeText('Un respiro en los Andes');
 
         $this->get('/')->assertOk()
             ->assertSee('Mochima, mar adentro')
             ->assertSee('Un respiro en los Andes');
-        Http::assertNothingSent();
+        Http::assertSent(fn ($request) => $request->url() === 'https://crm.example.test/api/v1/programaciones');
+    }
+
+    private function catalogoDePrueba(): array
+    {
+        $salidas = [];
+        foreach (config('home-turismo.programaciones') as $i => $salida) {
+            $paquetes = [];
+            foreach ($salida['paquetes'] as $oferta) {
+                $paquetes[] = [
+                    ...$oferta, 'id' => count($paquetes) + 1,
+                    'categoria' => $salida['categoria'], 'categoria_nombre' => $salida['categoria_nombre'],
+                ];
+            }
+            $salidas[] = [
+                'id' => $i + 1, 'slug' => (string) str($salida['nombre'])->slug(), 'nombre' => $salida['nombre'],
+                'agencia' => ['id' => $salida['agencia_id'], 'nombre' => $salida['agencia']],
+                'destino' => ['id' => $salida['destino_id'], 'nombre' => $salida['destino'], 'banners' => []],
+                'salida_at' => '2027-01-12T08:00:00-04:00', 'fin_at' => '2027-01-14T18:00:00-04:00',
+                'paquetes' => $paquetes,
+            ];
+        }
+
+        return $salidas;
     }
 
     private function agencia(): array

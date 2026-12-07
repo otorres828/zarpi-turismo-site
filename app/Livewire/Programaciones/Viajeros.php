@@ -12,6 +12,12 @@ use Livewire\Component;
 class Viajeros extends Component
 {
     #[Locked]
+    public int $agencia;
+
+    #[Locked]
+    public int $programacionId;
+
+    #[Locked]
     public string $slug;
 
     #[Locked]
@@ -19,17 +25,18 @@ class Viajeros extends Component
 
     public array $nombres = [];
 
-    public function mount(string $slug): void
+    public function mount(int $agencia, string $slug): void
     {
+        $this->agencia = $agencia;
         $this->slug = $slug;
         $this->lineas = $this->seleccionActual();
         if (! $this->lineas) {
-            $this->redirectRoute('programaciones.show', ['slug' => $slug]);
+            $this->redirectRoute('programaciones.show', ['agencia' => $this->agencia, 'slug' => $slug]);
 
             return;
         }
 
-        $guardados = session('turismo.viajeros.'.$slug, []);
+        $guardados = session('turismo.viajeros.'.$this->programacionId, []);
         foreach ($this->lineas as $id => $linea) {
             for ($i = 0; $i < $linea['personas']; $i++) {
                 $this->nombres[$id][$i] = $guardados[$id][$i] ?? '';
@@ -40,7 +47,7 @@ class Viajeros extends Component
     public function guardar(): void
     {
         if (! $this->lineas || $this->lineas !== $this->seleccionActual()) {
-            $this->redirectRoute('programaciones.show', ['slug' => $this->slug]);
+            $this->redirectRoute('programaciones.show', ['agencia' => $this->agencia, 'slug' => $this->slug]);
 
             return;
         }
@@ -56,15 +63,16 @@ class Viajeros extends Component
             'required' => 'Escribe el nombre del viajero.',
             'max' => 'El nombre puede tener hasta 150 caracteres.',
         ]);
-        session()->put('turismo.viajeros.'.$this->slug, $datos['nombres']);
+        session()->put('turismo.viajeros.'.$this->programacionId, $datos['nombres']);
         session()->flash('viajeros_guardados', 'Guardamos los viajeros de esta salida en tu sesión.');
     }
 
     private function seleccionActual(): array
     {
-        $salida = ProgramacionCatalogo::buscar($this->slug);
+        $salida = ProgramacionCatalogo::buscar($this->agencia, $this->slug);
+        $this->programacionId = $salida['id'];
 
-        return SeleccionSalida::lineas(SeleccionSalida::cantidades($this->slug, $salida['paquetes']), $salida);
+        return SeleccionSalida::lineas(SeleccionSalida::cantidades((string) $salida['id'], $salida['paquetes']), $salida);
     }
 
     public function render()

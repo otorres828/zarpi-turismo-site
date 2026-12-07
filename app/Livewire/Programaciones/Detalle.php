@@ -13,6 +13,9 @@ use Livewire\Component;
 class Detalle extends Component
 {
     #[Locked]
+    public int $agencia;
+
+    #[Locked]
     public string $slug;
 
     #[Locked]
@@ -26,10 +29,11 @@ class Detalle extends Component
 
     public $cantidad = 1;
 
-    public function mount(string $slug, ?string $paquete = null): void
+    public function mount(int $agencia, string $slug, ?string $paquete = null): void
     {
+        $this->agencia = $agencia;
         $this->slug = $slug;
-        $this->programacion = ProgramacionCatalogo::buscar($slug);
+        $this->programacion = ProgramacionCatalogo::buscar($agencia, $slug);
         // Los enlaces anteriores al detalle individual incluían el paquete en la consulta.
         $paqueteConsulta = request()->query('paquete');
         abort_unless($paqueteConsulta === null || is_string($paqueteConsulta), 404);
@@ -60,14 +64,14 @@ class Detalle extends Component
             $campo.'.max' => 'Puedes añadir hasta 99 unidades de este paquete.',
         ]);
 
-        $seleccion = SeleccionSalida::cantidades($this->slug, $this->programacion['paquetes']);
+        $seleccion = SeleccionSalida::cantidades((string) $this->programacion['id'], $this->programacion['paquetes']);
         $cantidad = ($seleccion[$id] ?? 0) + (int) $this->cantidad;
         if ($cantidad > 99) {
             throw ValidationException::withMessages([$campo => 'El máximo es de 99 unidades por paquete.']);
         }
 
         $seleccion[$id] = $cantidad;
-        session()->put('turismo.selecciones.'.$this->slug, $seleccion);
+        session()->put('turismo.selecciones.'.$this->programacion['id'], $seleccion);
         $this->cantidad = 1;
         session()->flash('carrito_mensaje', $paquete['nombre'].' añadido a tu selección.');
     }
@@ -75,15 +79,15 @@ class Detalle extends Component
     public function quitar(string $id): void
     {
         abort_unless(array_key_exists($id, $this->programacion['paquetes']), 404);
-        $seleccion = SeleccionSalida::cantidades($this->slug, $this->programacion['paquetes']);
+        $seleccion = SeleccionSalida::cantidades((string) $this->programacion['id'], $this->programacion['paquetes']);
         unset($seleccion[$id]);
-        session()->put('turismo.selecciones.'.$this->slug, $seleccion);
-        session()->forget('turismo.viajeros.'.$this->slug.'.'.$id);
+        session()->put('turismo.selecciones.'.$this->programacion['id'], $seleccion);
+        session()->forget('turismo.viajeros.'.$this->programacion['id'].'.'.$id);
     }
 
     public function render()
     {
-        $cantidades = SeleccionSalida::cantidades($this->slug, $this->programacion['paquetes']);
+        $cantidades = SeleccionSalida::cantidades((string) $this->programacion['id'], $this->programacion['paquetes']);
         $carrito = SeleccionSalida::lineas($cantidades, $this->programacion);
         $alternativas = collect(ProgramacionCatalogo::ofertas([$this->programacion]))
             ->reject(fn (array $oferta) => $oferta['paquete_id'] === $this->paqueteId)

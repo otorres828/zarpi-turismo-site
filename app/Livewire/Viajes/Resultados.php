@@ -31,6 +31,8 @@ class Resultados extends Component
     #[Url]
     public string $busqueda = '';
 
+    public string $errorCatalogo = '';
+
     public array $programaciones = [];
     public array $destinos = [];
     public array $agencias = [];
@@ -44,9 +46,10 @@ class Resultados extends Component
         $this->agenciasSeleccionadas = (array) ($consulta['agencia'] ?? []);
 
         $this->categorias = config('home-turismo.categorias', []);
-        $this->programaciones = ProgramacionCatalogo::ofertas(ProgramacionCatalogo::salidas());
-        $this->destinos = config('home-turismo.destinos', []);
-        $this->agencias = config('home-turismo.agencias', []);
+        $this->programaciones = ProgramacionCatalogo::ofertas(ProgramacionCatalogo::salidas($this->errorCatalogo));
+        $ofertas = collect($this->programaciones);
+        $this->destinos = $ofertas->unique('destino_id')->map(fn ($p) => ['id' => $p['destino_id'], 'nombre' => $p['destino']])->values()->all();
+        $this->agencias = $ofertas->unique('agencia_id')->map(fn ($p) => ['id' => $p['agencia_id'], 'nombre' => $p['agencia']])->values()->all();
     }
 
     public function updated(string $propiedad): void
@@ -118,35 +121,13 @@ class Resultados extends Component
 
     protected function coincideProgramacion(array $programacion): bool
     {
-        $destino = $this->buscarDestino($programacion['destino']);
         $texto = mb_strtolower(implode(' ', [$programacion['nombre'], $programacion['nombre_paquete'], $programacion['destino'], $programacion['agencia']]));
 
         return ($this->agenciasSeleccionadas === [] || in_array((string) $programacion['agencia_id'], $this->agenciasSeleccionadas, true))
-            && ($this->destinosSeleccionados === [] || ($destino && in_array((string) $destino['id'], $this->destinosSeleccionados, true)))
+            && ($this->destinosSeleccionados === [] || in_array((string) $programacion['destino_id'], $this->destinosSeleccionados, true))
             && ($this->categoriasSeleccionadas === [] || in_array($programacion['categoria'], $this->categoriasSeleccionadas, true))
             && ($this->precioHasta === '' || $programacion['precio'] <= (float) $this->precioHasta)
-            && ($this->mes === '' || $this->mesDeFecha($programacion['fecha']) === (int) $this->mes)
+            && ($this->mes === '' || $programacion['mes_salida'] === (int) $this->mes)
             && ($this->busqueda === '' || str_contains($texto, mb_strtolower(trim($this->busqueda))));
-    }
-
-    protected function buscarDestino(string $texto): ?array
-    {
-        foreach ($this->destinos as $destino) {
-            if (str_contains(mb_strtolower($texto), mb_strtolower($destino['nombre']))) {
-                return $destino;
-            }
-        }
-
-        return null;
-    }
-
-    protected function mesDeFecha(string $fecha): int
-    {
-        $meses = ['ene' => 1, 'feb' => 2, 'mar' => 3, 'abr' => 4, 'may' => 5, 'jun' => 6, 'jul' => 7, 'ago' => 8, 'sep' => 9, 'oct' => 10, 'nov' => 11, 'dic' => 12];
-        if (preg_match('/\b\d{1,2}\s+([[:alpha:]]{3})/u', mb_strtolower($fecha), $coincidencia) !== 1) {
-            return 0;
-        }
-
-        return $meses[$coincidencia[1]] ?? 0;
     }
 }
