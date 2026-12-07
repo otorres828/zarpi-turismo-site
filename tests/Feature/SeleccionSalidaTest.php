@@ -12,7 +12,8 @@ use Tests\TestCase;
 class SeleccionSalidaTest extends TestCase
 {
     private const URL = 'https://crm.example.test/api/v1/programaciones';
-    private const RUTA = '/agencia/2/programaciones/mochima';
+    private const DETALLE = 'https://crm.example.test/api/v1/agencias/2/programaciones/7';
+    private const RUTA = '/agencia/2/programaciones/7';
     private array $salida;
 
     protected function setUp(): void
@@ -22,7 +23,7 @@ class SeleccionSalidaTest extends TestCase
         config(['services.api.base_url' => 'https://crm.example.test/api']);
         Http::preventStrayRequests();
         $this->salida = [
-            'id' => 7, 'slug' => 'mochima', 'nombre' => 'Mochima',
+            'id' => 7, 'nombre' => 'Mochima',
             'agencia' => ['id' => 2, 'nombre' => 'BeachCamp'],
             'destino' => ['id' => 9, 'nombre' => 'Mochima', 'portada' => '/card.jpg', 'banners' => ['/banner.jpg']],
             'salida_at' => '2027-01-03T08:30:00-04:00', 'fin_at' => '2027-01-05T17:45:00-04:00',
@@ -37,8 +38,7 @@ class SeleccionSalidaTest extends TestCase
     {
         Http::fake([
             self::URL => Http::response(['data' => [$this->salida]]),
-            self::URL.'?*' => Http::response(['data' => [$this->salida]]),
-            self::URL.'/7' => Http::response(['data' => $this->salida]),
+            self::DETALLE => Http::response(['data' => $this->salida]),
         ]);
         $this->get('/')->assertOk()->assertSee(self::RUTA.'?opcion=24', false);
         $this->get('/resultados')->assertOk()->assertSee(self::RUTA.'?opcion=14', false);
@@ -46,13 +46,13 @@ class SeleccionSalidaTest extends TestCase
             ->assertSee('https://crm.example.test/banner.jpg', false)
             ->assertSee('03/01/2027 08:30 AM')->assertSee('05/01/2027 05:45 PM')
             ->assertSee('USD 250.00')->assertSee('2 personas incluidas');
-        Http::assertSent(fn ($request) => $request->method() === 'GET' && $request->url() === self::URL.'/7');
+        Http::assertSent(fn ($request) => $request->method() === 'GET' && $request->url() === self::DETALLE);
     }
 
     public function test_seleccion_y_viajeros_se_comparten_por_id_de_programacion(): void
     {
-        Http::fake([self::URL.'?*' => Http::response(['data' => [$this->salida]]), self::URL.'/7' => Http::response(['data' => $this->salida])]);
-        $parametros = ['agencia' => 2, 'slug' => 'mochima'];
+        Http::fake([self::DETALLE => Http::response(['data' => $this->salida])]);
+        $parametros = ['agencia' => 2, 'programacion_id' => 7];
         Livewire::test(Detalle::class, $parametros)->call('agregar')
             ->call('seleccionarPaquete', '24')->call('agregar')->assertSee('USD 385.00');
         Livewire::test(Viajeros::class, $parametros)
@@ -61,18 +61,20 @@ class SeleccionSalidaTest extends TestCase
         Livewire::test(Detalle::class, $parametros)->call('quitar', '24')->assertDontSee('USD 385.00');
     }
 
-    public function test_no_resuelve_slug_de_otra_agencia(): void
+    public function test_rechaza_agencia_incorrecta_y_ruta_no_numerica(): void
     {
-        Http::fake([self::URL.'?*' => Http::response(['data' => []])]);
-        $this->get('/agencia/3/programaciones/mochima')->assertNotFound();
-        Http::assertNotSent(fn ($r) => $r->url() === self::URL.'/7');
+        Http::fake(['https://crm.example.test/api/v1/agencias/3/programaciones/7' => Http::response(['data' => $this->salida])]);
+        $this->get('/agencia/2/programaciones/mochima')->assertNotFound();
+        Http::assertNothingSent();
+        $this->get('/agencia/3/programaciones/7')->assertNotFound();
+        Http::assertSentCount(1);
     }
 
     public function test_rechaza_detalle_invalido_y_maneja_ausencia_del_crm(): void
     {
-        Http::fakeSequence()->push(['data' => ['id' => 99]])->push(['data' => [$this->salida]])->push([], 404);
+        Http::fakeSequence()->push(['data' => ['id' => 99]])->push([], 404);
         $servicio = app(ProgramacionService::class);
-        $this->assertSame(503, $servicio->obtenerDetalleViaje(7)['estado']);
+        $this->assertSame(503, $servicio->obtenerDetalleViaje(2, 7)['estado']);
         $this->get(self::RUTA)->assertNotFound();
     }
 }

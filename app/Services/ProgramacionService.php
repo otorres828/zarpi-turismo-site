@@ -9,9 +9,9 @@ use Illuminate\Support\Facades\Validator;
 
 class ProgramacionService
 {
-    public function obtenerDetalleViaje(int $programacionId): array
+    public function obtenerDetalleViaje(int $agenciaId, int $programacionId): array
     {
-        $respuesta = $this->consultar('/v1/programaciones/'.$programacionId);
+        $respuesta = $this->consultar('/v1/agencias/'.$agenciaId.'/programaciones/'.$programacionId);
         if ($respuesta['estado'] !== 200) {
             return $respuesta;
         }
@@ -64,7 +64,6 @@ class ProgramacionService
     {
         return Validator::make($datos, [
             'id' => 'required|integer|min:1',
-            'slug' => 'required|string',
             'nombre' => 'required|string',
             'agencia.id' => 'required|integer|min:1',
             'agencia.nombre' => 'required|string',
@@ -111,7 +110,7 @@ class ProgramacionService
         }
 
         return [
-            'id' => $datos['id'], 'slug' => $datos['slug'], 'nombre' => $datos['nombre'],
+            'id' => $datos['id'], 'nombre' => $datos['nombre'],
             'agencia_id' => $datos['agencia']['id'], 'agencia' => $datos['agencia']['nombre'],
             'destino_id' => $destino['id'], 'destino' => $destino['nombre'],
             'portada_destino' => $portada, 'galeria' => $galeria,

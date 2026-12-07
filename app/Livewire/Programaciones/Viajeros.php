@@ -18,20 +18,17 @@ class Viajeros extends Component
     public int $programacionId;
 
     #[Locked]
-    public string $slug;
-
-    #[Locked]
     public array $lineas = [];
 
     public array $nombres = [];
 
-    public function mount(int $agencia, string $slug): void
+    public function mount(int $agencia, int $programacion_id): void
     {
         $this->agencia = $agencia;
-        $this->slug = $slug;
+        $this->programacionId = $programacion_id;
         $this->lineas = $this->seleccionActual();
         if (! $this->lineas) {
-            $this->redirectRoute('programaciones.show', ['agencia' => $this->agencia, 'slug' => $slug]);
+            $this->redirectRoute('programaciones.show', ['agencia' => $this->agencia, 'programacion_id' => $this->programacionId]);
 
             return;
         }
@@ -47,7 +44,7 @@ class Viajeros extends Component
     public function guardar(): void
     {
         if (! $this->lineas || $this->lineas !== $this->seleccionActual()) {
-            $this->redirectRoute('programaciones.show', ['agencia' => $this->agencia, 'slug' => $this->slug]);
+            $this->redirectRoute('programaciones.show', ['agencia' => $this->agencia, 'programacion_id' => $this->programacionId]);
 
             return;
         }
@@ -69,10 +66,9 @@ class Viajeros extends Component
 
     private function seleccionActual(): array
     {
-        $salida = ProgramacionCatalogo::buscar($this->agencia, $this->slug);
-        $this->programacionId = $salida['id'];
+        $salida = ProgramacionCatalogo::buscar($this->agencia, $this->programacionId);
 
-        return SeleccionSalida::lineas(SeleccionSalida::cantidades((string) $salida['id'], $salida['paquetes']), $salida);
+        return SeleccionSalida::lineas(SeleccionSalida::cantidades($this->programacionId, $salida['paquetes']), $salida);
     }
 
     public function render()

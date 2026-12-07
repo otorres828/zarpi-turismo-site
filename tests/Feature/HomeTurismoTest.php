@@ -171,7 +171,7 @@ class HomeTurismoTest extends TestCase
                 ];
             }
             $salidas[] = [
-                'id' => $i + 1, 'slug' => (string) str($salida['nombre'])->slug(), 'nombre' => $salida['nombre'],
+                'id' => $i + 1, 'nombre' => $salida['nombre'],
                 'agencia' => ['id' => $salida['agencia_id'], 'nombre' => $salida['agencia']],
                 'destino' => ['id' => $salida['destino_id'], 'nombre' => $salida['destino'], 'banners' => []],
                 'salida_at' => '2027-01-12T08:00:00-04:00', 'fin_at' => '2027-01-14T18:00:00-04:00',

@@ -16,9 +16,6 @@ class Detalle extends Component
     public int $agencia;
 
     #[Locked]
-    public string $slug;
-
-    #[Locked]
     public array $programacion;
 
     #[Locked]
@@ -29,11 +26,10 @@ class Detalle extends Component
 
     public $cantidad = 1;
 
-    public function mount(int $agencia, string $slug, ?string $paquete = null): void
+    public function mount(int $agencia, int $programacion_id, ?string $paquete = null): void
     {
         $this->agencia = $agencia;
-        $this->slug = $slug;
-        $this->programacion = ProgramacionCatalogo::buscar($agencia, $slug);
+        $this->programacion = ProgramacionCatalogo::buscar($agencia, $programacion_id);
         // Los enlaces anteriores al detalle individual incluían el paquete en la consulta.
         $paqueteConsulta = request()->query('paquete');
         abort_unless($paqueteConsulta === null || is_string($paqueteConsulta), 404);
@@ -64,7 +60,7 @@ class Detalle extends Component
             $campo.'.max' => 'Puedes añadir hasta 99 unidades de este paquete.',
         ]);
 
-        $seleccion = SeleccionSalida::cantidades((string) $this->programacion['id'], $this->programacion['paquetes']);
+        $seleccion = SeleccionSalida::cantidades($this->programacion['id'], $this->programacion['paquetes']);
         $cantidad = ($seleccion[$id] ?? 0) + (int) $this->cantidad;
         if ($cantidad > 99) {
             throw ValidationException::withMessages([$campo => 'El máximo es de 99 unidades por paquete.']);
@@ -79,7 +75,7 @@ class Detalle extends Component
     public function quitar(string $id): void
     {
         abort_unless(array_key_exists($id, $this->programacion['paquetes']), 404);
-        $seleccion = SeleccionSalida::cantidades((string) $this->programacion['id'], $this->programacion['paquetes']);
+        $seleccion = SeleccionSalida::cantidades($this->programacion['id'], $this->programacion['paquetes']);
         unset($seleccion[$id]);
         session()->put('turismo.selecciones.'.$this->programacion['id'], $seleccion);
         session()->forget('turismo.viajeros.'.$this->programacion['id'].'.'.$id);
@@ -87,7 +83,7 @@ class Detalle extends Component
 
     public function render()
     {
-        $cantidades = SeleccionSalida::cantidades((string) $this->programacion['id'], $this->programacion['paquetes']);
+        $cantidades = SeleccionSalida::cantidades($this->programacion['id'], $this->programacion['paquetes']);
         $carrito = SeleccionSalida::lineas($cantidades, $this->programacion);
         $alternativas = collect(ProgramacionCatalogo::ofertas([$this->programacion]))
             ->reject(fn (array $oferta) => $oferta['paquete_id'] === $this->paqueteId)

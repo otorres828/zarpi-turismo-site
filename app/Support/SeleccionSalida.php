@@ -4,14 +4,14 @@ namespace App\Support;
 
 class SeleccionSalida
 {
-    public static function cantidades(string $slug, array $paquetes): array
+    public static function cantidades(int $programacionId, array $paquetes): array
     {
-        $cantidades = session('turismo.selecciones.'.$slug);
+        $cantidades = session('turismo.selecciones.'.$programacionId);
         if ($cantidades === null) {
             // Recupera las selecciones de sesiones anteriores, agrupadas por salida.
             $cantidades = [];
             foreach ($paquetes as $id => $paquete) {
-                $cantidades[$id] = session('turismo.carrito.'.$slug.':'.$id.'.cantidad', 0);
+                $cantidades[$id] = session('turismo.carrito.'.$programacionId.':'.$id.'.cantidad', 0);
             }
         }
 

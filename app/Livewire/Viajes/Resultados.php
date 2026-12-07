@@ -114,7 +114,7 @@ class Resultados extends Component
     {
         return collect($this->programaciones)
             ->filter(fn (array $salida) => $this->coincideProgramacion($salida))
-            ->groupBy('slug')
+            ->groupBy('id')
             ->map(fn ($ofertas) => $ofertas->sortBy('precio')->first())
             ->values()->all();
     }

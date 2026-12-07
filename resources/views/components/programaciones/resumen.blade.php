@@ -1,5 +1,5 @@
 {{-- SELECCIÓN DE LA SALIDA — Precio, cantidad y resumen para continuar con los viajeros. --}}
-@props(['agencia', 'slug', 'paquete', 'carrito', 'totalCentavos'])
+@props(['agencia', 'programacionId', 'paquete', 'carrito', 'totalCentavos'])
 
 <aside id="seleccion" class="program-cart" aria-labelledby="titulo-seleccion">
     <h2 id="titulo-seleccion">{{ $paquete['nombre'] }}</h2>
@@ -32,7 +32,7 @@
                 <span>Total de la salida</span>
                 <strong>USD {{ number_format($totalCentavos / 100, 2) }}</strong>
             </div>
-            <a class="home-button" href="{{ route('programaciones.viajeros', ['agencia' => $agencia, 'slug' => $slug]) }}" wire:navigate>Continuar con los viajeros</a>
+            <a class="home-button" href="{{ route('programaciones.viajeros', ['agencia' => $agencia, 'programacion_id' => $programacionId]) }}" wire:navigate>Continuar con los viajeros</a>
         </section>
     @endif
     <small>La selección se guarda en tu sesión.</small>

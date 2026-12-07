@@ -15,22 +15,15 @@ class ProgramacionCatalogo
         return array_map($servicio->prepararDetalle(...), $respuesta['datos']);
     }
 
-    public static function buscar(int $agencia, string $slug): array
+    public static function buscar(int $agencia, int $programacionId): array
     {
         $servicio = app(ProgramacionService::class);
-        $catalogo = $servicio->obtenerProgramaciones(['agencia_id' => $agencia, 'slug' => $slug]);
-        if ($catalogo['estado'] !== 200) {
-            abort($catalogo['estado'] === 429 ? 429 : 503, $catalogo['mensaje']);
-        }
-        $entrada = collect($catalogo['datos'])->first(fn ($p) => (int) $p['agencia']['id'] === $agencia && $p['slug'] === $slug);
-        abort_if($entrada === null, 404);
-
-        $respuesta = $servicio->obtenerDetalleViaje((int) $entrada['id']);
+        $respuesta = $servicio->obtenerDetalleViaje($agencia, $programacionId);
         if ($respuesta['estado'] !== 200) {
             abort(in_array($respuesta['estado'], [404, 429], true) ? $respuesta['estado'] : 503, $respuesta['mensaje']);
         }
         $datos = $respuesta['datos'];
-        abort_unless((int) $datos['agencia']['id'] === $agencia && $datos['slug'] === $slug, 404);
+        abort_unless((int) $datos['agencia']['id'] === $agencia, 404);
 
         return $servicio->prepararDetalle($datos);
     }
