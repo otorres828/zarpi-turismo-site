@@ -2,19 +2,8 @@
 
 namespace App\Support;
 
-use App\Services\CotizacionService;
-
 class ProgramacionCatalogo
 {
-    public static function salidas(?string &$mensaje = null): array
-    {
-        $servicio = app(CotizacionService::class);
-        $respuesta = $servicio->obtenerProgramaciones();
-        $mensaje = $respuesta['mensaje'];
-
-        return array_map($servicio->prepararDetalle(...), $respuesta['datos']);
-    }
-
     public static function ofertas(array $salidas): array
     {
         $ofertas = [];

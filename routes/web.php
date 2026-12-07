@@ -19,7 +19,6 @@ use App\Livewire\Catalogos\Destinos;
 use App\Livewire\ComoElegirViaje;
 use App\Livewire\Legales\PaginaLegal;
 use App\Livewire\Programaciones\DetalleViaje;
-use App\Livewire\Programaciones\Viajeros;
 
 /* ------------------------------Viajes------------------------------------ */
 use App\Livewire\Viajes\Resultados;
@@ -51,4 +50,3 @@ Route::livewire('/politicas-privacidad', PaginaLegal::class)->name('politicas-pr
 Route::livewire('/como-elegir-tu-viaje', ComoElegirViaje::class)->name('guia.viaje');
 
 Route::livewire('/agencia/{agencia}/programaciones/{programacion_id}', DetalleViaje::class)->whereNumber('agencia')->where('programacion_id', '(?:[a-z0-9]+-)*[1-9][0-9]*')->name('programaciones.show');
-Route::livewire('/agencia/{agencia}/programaciones/{programacion_id}/viajeros', Viajeros::class)->whereNumber(['agencia', 'programacion_id'])->name('programaciones.viajeros');

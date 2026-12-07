@@ -2,6 +2,7 @@
 
 namespace App\Livewire\Viajes;
 
+use App\Services\CotizacionService;
 use App\Support\ProgramacionCatalogo;
 use Livewire\Attributes\Layout;
 use Livewire\Attributes\Url;
@@ -38,7 +39,7 @@ class Resultados extends Component
     public array $agencias = [];
     public array $categorias = [];
 
-    public function mount(): void
+    public function mount(CotizacionService $servicio): void
     {
         // Los enlaces del catálogo también pueden enviar un solo ID.
         $consulta = request()->query();
@@ -46,7 +47,10 @@ class Resultados extends Component
         $this->agenciasSeleccionadas = (array) ($consulta['agencia'] ?? []);
 
         $this->categorias = config('home-turismo.categorias', []);
-        $this->programaciones = ProgramacionCatalogo::ofertas(ProgramacionCatalogo::salidas($this->errorCatalogo));
+        $respuesta = $servicio->obtenerProgramaciones();
+        $salidas = array_map($servicio->prepararDetalle(...), $respuesta['datos']);
+        $this->programaciones = ProgramacionCatalogo::ofertas($salidas);
+        $this->errorCatalogo = $respuesta['mensaje'];
         $ofertas = collect($this->programaciones);
         $this->destinos = $ofertas->unique('destino_id')->map(fn ($p) => ['id' => $p['destino_id'], 'nombre' => $p['destino']])->values()->all();
         $this->agencias = $ofertas->unique('agencia_id')->map(fn ($p) => ['id' => $p['agencia_id'], 'nombre' => $p['agencia']])->values()->all();

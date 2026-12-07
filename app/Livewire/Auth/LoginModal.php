@@ -13,13 +13,13 @@ class LoginModal extends Component
     public string $password = '';
 
     #[Locked]
-    public int $tarifaId;
+    public ?int $tarifaId = null;
 
     #[Locked]
     public bool $continuarReserva = false;
 
     // Conserva el viaje al que debe volver después de autenticarse.
-    public function mount(int $tarifaId, bool $continuarReserva = false): void
+    public function mount(?int $tarifaId = null, bool $continuarReserva = false): void
     {
         $this->tarifaId = $tarifaId;
         $this->continuarReserva = $continuarReserva;

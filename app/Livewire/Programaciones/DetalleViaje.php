@@ -3,7 +3,8 @@
 namespace App\Livewire\Programaciones;
 
 use App\Services\CotizacionService;
-use App\Support\ProgramacionCatalogo;
+use Illuminate\Support\Facades\Auth;
+use Livewire\Attributes\On;
 use App\Support\SeleccionSalida;
 use Illuminate\Validation\ValidationException;
 use Livewire\Attributes\Layout;
@@ -17,34 +18,74 @@ class DetalleViaje extends Component
     public int $agencia;
 
     #[Locked]
-    public array $programacion;
+    public string $programacionId;
 
     #[Locked]
-    public string $paqueteId;
+    public array $cotizacion = [];
 
     #[Locked]
-    public bool $vistaGeneral;
+    public array $detalle = [];
+
+    #[Locked]
+    public string $errorCotizacion = '';
+
+    #[Locked]
+    public string $paqueteId = '';
+
+    #[Locked]
+    public bool $mostrarViajeros = false;
+
+    public bool $mostrarLogin = false;
 
     public $cantidad = 1;
 
-    public function mount(CotizacionService $servicio, int $agencia, string $programacion_id, ?string $paquete = null): void
+    public function mount(int $agencia, string $programacion_id): void
     {
         $this->agencia = $agencia;
-        $respuesta = $servicio->obtenerDetalleViaje($agencia, $programacion_id);
-        $this->programacion = $servicio->prepararDetallePublicado($respuesta);
-        // Los enlaces anteriores al detalle individual incluían el paquete en la consulta.
-        $paqueteConsulta = request()->query('paquete');
-        abort_unless($paqueteConsulta === null || is_string($paqueteConsulta), 404);
-        $paquete ??= $paqueteConsulta;
-        $this->vistaGeneral = $paquete === null;
-        $id = $paquete ?? request()->query('opcion') ?? collect($this->programacion['paquetes'])->sortBy('precio')->keys()->first();
-        abort_unless(is_scalar($id) && isset($this->programacion['paquetes'][$id]), 404);
-        $this->paqueteId = (string) $id;
+        $this->programacionId = $programacion_id;
+        $opcion = request()->query('opcion', request()->query('paquete'));
+        abort_unless($opcion === null || is_string($opcion), 404);
+        $this->paqueteId = $opcion ?? '';
+        $this->cargarCotizacion();
+    }
+
+    public function cargarCotizacion(): void
+    {
+        $servicio = app(CotizacionService::class);
+        $respuesta = $servicio->obtenerDetalleViaje($this->agencia, $this->programacionId);
+        abort_if($respuesta['estado'] === 404, 404);
+
+        $this->errorCotizacion = $respuesta['mensaje'];
+        $this->cotizacion = $respuesta['datos'];
+        $this->detalle = [];
+        if ($this->cotizacion === []) {
+            return;
+        }
+
+        $this->detalle = $servicio->prepararDetalle($this->cotizacion);
+        if ($this->paqueteId === '') {
+            $this->paqueteId = (string) collect($this->detalle['paquetes'])->sortBy('precio')->keys()->first();
+        }
+        abort_unless(isset($this->detalle['paquetes'][$this->paqueteId]), 404);
+    }
+
+    #[On('cliente-autenticado-reserva')]
+    public function continuar(): void
+    {
+        if (! Auth::guard('web')->check()) {
+            $this->mostrarLogin = true;
+
+            return;
+        }
+
+        $this->mostrarLogin = false;
+        $this->mostrarViajeros = $this->detalle !== []
+            && SeleccionSalida::cantidades($this->detalle['id'], $this->detalle['paquetes']) !== [];
     }
 
     public function seleccionarPaquete(string $id): void
     {
-        abort_unless($this->vistaGeneral && isset($this->programacion['paquetes'][$id]), 404);
+        abort_unless(isset($this->detalle['paquetes'][$id]), 404);
         $this->paqueteId = $id;
         $this->cantidad = 1;
         $this->resetValidation('cantidad');
@@ -52,8 +93,9 @@ class DetalleViaje extends Component
 
     public function agregar(): void
     {
+        abort_unless(isset($this->detalle['paquetes'][$this->paqueteId]), 404);
         $id = $this->paqueteId;
-        $paquete = $this->programacion['paquetes'][$id];
+        $paquete = $this->detalle['paquetes'][$id];
         $campo = 'cantidad';
         $this->validate([$campo => 'required|integer|min:1|max:99'], [
             $campo.'.required' => 'Indica cuántos paquetes quieres añadir.',
@@ -62,39 +104,36 @@ class DetalleViaje extends Component
             $campo.'.max' => 'Puedes añadir hasta 99 unidades de este paquete.',
         ]);
 
-        $seleccion = SeleccionSalida::cantidades($this->programacion['id'], $this->programacion['paquetes']);
+        $seleccion = SeleccionSalida::cantidades($this->detalle['id'], $this->detalle['paquetes']);
         $cantidad = ($seleccion[$id] ?? 0) + (int) $this->cantidad;
         if ($cantidad > 99) {
             throw ValidationException::withMessages([$campo => 'El máximo es de 99 unidades por paquete.']);
         }
 
         $seleccion[$id] = $cantidad;
-        session()->put('turismo.selecciones.'.$this->programacion['id'], $seleccion);
+        session()->put('turismo.selecciones.'.$this->detalle['id'], $seleccion);
         $this->cantidad = 1;
         session()->flash('carrito_mensaje', $paquete['nombre'].' añadido a tu selección.');
     }
 
     public function quitar(string $id): void
     {
-        abort_unless(array_key_exists($id, $this->programacion['paquetes']), 404);
-        $seleccion = SeleccionSalida::cantidades($this->programacion['id'], $this->programacion['paquetes']);
+        abort_unless(isset($this->detalle['paquetes'][$id]), 404);
+        $seleccion = SeleccionSalida::cantidades($this->detalle['id'], $this->detalle['paquetes']);
         unset($seleccion[$id]);
-        session()->put('turismo.selecciones.'.$this->programacion['id'], $seleccion);
-        session()->forget('turismo.viajeros.'.$this->programacion['id'].'.'.$id);
+        session()->put('turismo.selecciones.'.$this->detalle['id'], $seleccion);
+        session()->forget('turismo.viajeros.'.$this->detalle['id'].'.'.$id);
     }
 
     public function render()
     {
-        $cantidades = SeleccionSalida::cantidades($this->programacion['id'], $this->programacion['paquetes']);
-        $carrito = SeleccionSalida::lineas($cantidades, $this->programacion);
-        $alternativas = collect(ProgramacionCatalogo::ofertas([$this->programacion]))
-            ->reject(fn (array $oferta) => $oferta['paquete_id'] === $this->paqueteId)
-            ->values()->all();
+        $paquetes = $this->detalle['paquetes'] ?? [];
+        $cantidades = SeleccionSalida::cantidades($this->detalle['id'] ?? 0, $paquetes);
+        $carrito = SeleccionSalida::lineas($cantidades, $this->detalle);
 
         return view('livewire.programaciones.detalle', [
+            'paquete' => $paquetes[$this->paqueteId] ?? null,
             'carrito' => $carrito,
-            'alternativas' => $alternativas,
-            'paquete' => $this->programacion['paquetes'][$this->paqueteId],
             'totalCentavos' => collect($carrito)->sum(fn ($linea) => $linea['cantidad'] * $linea['precio_centavos']),
         ]);
     }

@@ -1,4 +1,4 @@
-@props(['tarifaId', 'continuarReserva' => false])
+@props(['tarifaId' => null, 'continuarReserva' => false])
 
 <dialog
     x-data

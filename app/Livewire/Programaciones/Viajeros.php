@@ -4,6 +4,7 @@ namespace App\Livewire\Programaciones;
 
 use App\Services\CotizacionService;
 use App\Support\SeleccionSalida;
+use Illuminate\Support\Facades\Auth;
 use Livewire\Attributes\Layout;
 use Livewire\Attributes\Locked;
 use Livewire\Component;
@@ -24,6 +25,7 @@ class Viajeros extends Component
 
     public function mount(int $agencia, int $programacion_id): void
     {
+        abort_unless(Auth::guard('web')->check(), 403);
         $this->agencia = $agencia;
         $this->programacionId = $programacion_id;
         $this->lineas = $this->seleccionActual();
@@ -43,6 +45,7 @@ class Viajeros extends Component
 
     public function guardar(): void
     {
+        abort_unless(Auth::guard('web')->check(), 403);
         if (! $this->lineas || $this->lineas !== $this->seleccionActual()) {
             $this->redirectRoute('programaciones.show', ['agencia' => $this->agencia, 'programacion_id' => $this->programacionId]);
 

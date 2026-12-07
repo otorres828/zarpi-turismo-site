@@ -2,6 +2,7 @@
 
 namespace App\Livewire;
 
+use App\Services\CotizacionService;
 use App\Support\ProgramacionCatalogo;
 use Livewire\Attributes\Layout;
 use Livewire\Component;
@@ -21,11 +22,13 @@ class Home extends Component
 
     public array $sugerencias = [];
 
-    public function mount(): void
+    public function mount(CotizacionService $servicio): void
     {
         $this->categorias = config('home-turismo.categorias', []);
-        $this->programaciones = ProgramacionCatalogo::ofertas(ProgramacionCatalogo::salidas($mensajeCatalogo));
-        $this->catalogoDisponible = $mensajeCatalogo === '';
+        $respuesta = $servicio->obtenerProgramaciones();
+        $salidas = array_map($servicio->prepararDetalle(...), $respuesta['datos']);
+        $this->programaciones = ProgramacionCatalogo::ofertas($salidas);
+        $this->catalogoDisponible = $respuesta['estado'] === 200;
         $this->destinos = array_map(fn (array $destino) => [
             ...$destino,
             'imagen_url' => asset($destino['imagen']),

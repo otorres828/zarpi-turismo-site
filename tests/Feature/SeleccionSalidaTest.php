@@ -2,7 +2,7 @@
 
 namespace Tests\Feature;
 
-use App\Livewire\Programaciones\Detalle;
+use App\Livewire\Programaciones\DetalleViaje;
 use App\Livewire\Programaciones\Viajeros;
 use App\Services\CotizacionService;
 use Illuminate\Support\Facades\Http;
@@ -49,7 +49,7 @@ class SeleccionSalidaTest extends TestCase
             ->assertSee('https://crm.example.test/banner.jpg', false)
             ->assertSee('03/01/2027 08:30 AM')->assertSee('05/01/2027 05:45 PM')
             ->assertSee('USD 250.00')->assertSee('2 personas incluidas');
-        $this->get($rutaSlug.'/paquetes/24')->assertOk()->assertSee('USD 250.00');
+        $this->get($rutaSlug.'/paquetes/24')->assertNotFound();
         Http::assertSent(fn ($request) => $request->method() === 'GET' && $request->url() === $apiSlug);
     }
 
@@ -57,12 +57,17 @@ class SeleccionSalidaTest extends TestCase
     {
         Http::fake([self::DETALLE => Http::response(['data' => $this->salida])]);
         $parametros = ['agencia' => 2, 'programacion_id' => 7];
-        Livewire::test(Detalle::class, $parametros)->call('agregar')
+        $detalle = Livewire::test(DetalleViaje::class, $parametros)->call('agregar')
             ->call('seleccionarPaquete', '24')->call('agregar')->assertSee('USD 385.00');
+        $detalle->call('continuar')->assertSet('mostrarLogin', true)->assertSet('mostrarViajeros', false);
+        $cliente = new \App\Models\User();
+        $cliente->id = 1;
+        $this->actingAs($cliente, 'web');
+        $detalle->call('continuar')->assertSet('mostrarLogin', false)->assertSet('mostrarViajeros', true);
         Livewire::test(Viajeros::class, $parametros)
             ->set('nombres.14', ['Ana'])->set('nombres.24', ['Luis', 'María'])->call('guardar')->assertHasNoErrors();
         $this->assertSame(['Luis', 'María'], session('turismo.viajeros.7.24'));
-        Livewire::test(Detalle::class, $parametros)->call('quitar', '24')->assertDontSee('USD 385.00');
+        Livewire::test(DetalleViaje::class, $parametros)->call('quitar', '24')->assertDontSee('USD 385.00');
     }
 
     public function test_rechaza_agencia_incorrecta_y_ruta_no_numerica(): void
