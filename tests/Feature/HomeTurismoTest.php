@@ -164,6 +164,16 @@ class HomeTurismoTest extends TestCase
 
     public function test_categoria_abre_sus_resultados_sin_filtrar_el_home_general(): void
     {
+        Http::fake(['https://crm.example.test/api/v1/resultados*' => function ($request) {
+            $this->assertSame(['playa'], $request['categoriasSeleccionadas']);
+            $salidas = array_values(array_filter($this->catalogoDePrueba(), fn ($salida) => $salida['paquetes'][0]['categoria'] === 'playa'));
+
+            return Http::response(['data' => [
+                'salidas' => $salidas, 'destinos' => [], 'agencias' => [],
+                'total' => array_sum(array_map(fn ($salida) => count($salida['paquetes']), $salidas)),
+                'pagina' => 1, 'por_pagina' => 6,
+            ]]);
+        }]);
         $this->get(route('resultados', ['categoriasSeleccionadas' => ['playa']]))->assertOk()
             ->assertSee('Próximas experiencias')
             ->assertSee('Mochima, mar adentro')

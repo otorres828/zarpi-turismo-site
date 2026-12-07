@@ -32,28 +32,12 @@ class Resultados extends Component
     #[Url]
     public string $busqueda = '';
 
-    public string $errorCatalogo = '';
-
-    public array $programaciones = [];
-    public array $destinos = [];
-    public array $agencias = [];
-    public array $categorias = [];
-
-    public function mount(CotizacionService $servicio): void
+    public function mount(): void
     {
         // Los enlaces del catálogo también pueden enviar un solo ID.
         $consulta = request()->query();
         $this->destinosSeleccionados = (array) ($consulta['destino'] ?? []);
         $this->agenciasSeleccionadas = (array) ($consulta['agencia'] ?? []);
-
-        $this->categorias = config('home-turismo.categorias', []);
-        $respuesta = $servicio->obtenerProgramaciones();
-        $salidas = array_map($servicio->prepararDetalle(...), $respuesta['datos']);
-        $this->programaciones = ProgramacionCatalogo::ofertas($salidas);
-        $this->errorCatalogo = $respuesta['mensaje'];
-        $ofertas = collect($this->programaciones);
-        $this->destinos = $ofertas->unique('destino_id')->map(fn ($p) => ['id' => $p['destino_id'], 'nombre' => $p['destino']])->values()->all();
-        $this->agencias = $ofertas->unique('agencia_id')->map(fn ($p) => ['id' => $p['agencia_id'], 'nombre' => $p['agencia']])->values()->all();
     }
 
     public function updated(string $propiedad): void
@@ -66,7 +50,7 @@ class Resultados extends Component
         if ($this->precioHasta !== '' && (! is_numeric($this->precioHasta) || (float) $this->precioHasta < 0)) {
             $this->precioHasta = '';
         }
-        $this->categoriasSeleccionadas = array_values(array_intersect($this->categoriasSeleccionadas, array_column($this->categorias, 'id')));
+        $this->categoriasSeleccionadas = array_values(array_intersect($this->categoriasSeleccionadas, array_column(config('home-turismo.categorias', []), 'id')));
         $this->pagina = 1;
     }
 
@@ -81,55 +65,40 @@ class Resultados extends Component
         $this->pagina = 1;
     }
 
-    public function render()
+    public function render(CotizacionService $servicio)
     {
-        $resultados = $this->resultadosFiltrados();
-        $totalResultados = count($resultados);
-        $porPagina = 6;
+        $filtros = array_filter([
+            'destino' => $this->destinosSeleccionados,
+            'agencia' => $this->agenciasSeleccionadas,
+            'categoriasSeleccionadas' => $this->categoriasSeleccionadas,
+            'precioHasta' => $this->precioHasta,
+            'mes' => $this->mes,
+            'busqueda' => trim($this->busqueda),
+        ], fn ($valor) => $valor !== '' && $valor !== []);
+
+        $respuesta = $servicio->obtenerResultados([...$filtros, 'pagina' => max(1, $this->pagina)]);
+        $datos = $respuesta['datos'];
+        $totalResultados = $datos['total'] ?? 0;
+        $porPagina = $datos['por_pagina'] ?? 6;
+        $paginaActual = $datos['pagina'] ?? 1;
         $totalPaginas = max(1, (int) ceil($totalResultados / $porPagina));
-        $paginaActual = min(max(1, $this->pagina), $totalPaginas);
-        $inicioResultado = $totalResultados > 0 ? (($paginaActual - 1) * $porPagina) + 1 : 0;
-        $finResultado = min($paginaActual * $porPagina, $totalResultados);
-        $paginaInicio = max(1, $paginaActual - 2);
+        $paginaInicio = max(1, min($paginaActual - 2, $totalPaginas - 4));
         $paginaFin = min($totalPaginas, $paginaInicio + 4);
-        $paginaInicio = max(1, $paginaFin - 4);
 
         return view('livewire.viajes.resultados', [
-            'resultados' => array_slice($resultados, ($paginaActual - 1) * $porPagina, $porPagina),
+            'resultados' => ProgramacionCatalogo::ofertas(array_map($servicio->prepararDetalle(...), $datos['salidas'] ?? [])),
+            'destinos' => $datos['destinos'] ?? [],
+            'agencias' => $datos['agencias'] ?? [],
+            'categorias' => config('home-turismo.categorias', []),
+            'errorCatalogo' => $respuesta['mensaje'],
             'totalResultados' => $totalResultados,
-            'inicioResultado' => $inicioResultado,
-            'finResultado' => $finResultado,
+            'inicioResultado' => $totalResultados ? ($paginaActual - 1) * $porPagina + 1 : 0,
+            'finResultado' => min($paginaActual * $porPagina, $totalResultados),
             'paginaActual' => $paginaActual,
             'totalPaginas' => $totalPaginas,
             'paginasVisibles' => range($paginaInicio, $paginaFin),
             'titulo' => 'Próximas experiencias',
-            'filtros' => array_filter([
-                'destino' => $this->destinosSeleccionados,
-                'agencia' => $this->agenciasSeleccionadas,
-                'categoriasSeleccionadas' => $this->categoriasSeleccionadas,
-                'precioHasta' => $this->precioHasta,
-                'mes' => $this->mes,
-                'busqueda' => $this->busqueda,
-            ], fn ($valor) => $valor !== '' && $valor !== []),
+            'filtros' => $filtros,
         ]);
-    }
-
-    protected function resultadosFiltrados(): array
-    {
-        return collect($this->programaciones)
-            ->filter(fn (array $salida) => $this->coincideProgramacion($salida))
-            ->values()->all();
-    }
-
-    protected function coincideProgramacion(array $programacion): bool
-    {
-        $texto = mb_strtolower(implode(' ', [$programacion['nombre'], $programacion['nombre_paquete'], $programacion['destino'], $programacion['agencia']]));
-
-        return ($this->agenciasSeleccionadas === [] || in_array((string) $programacion['agencia_id'], $this->agenciasSeleccionadas, true))
-            && ($this->destinosSeleccionados === [] || in_array((string) $programacion['destino_id'], $this->destinosSeleccionados, true))
-            && ($this->categoriasSeleccionadas === [] || in_array($programacion['categoria'], $this->categoriasSeleccionadas, true))
-            && ($this->precioHasta === '' || $programacion['precio'] <= (float) $this->precioHasta)
-            && ($this->mes === '' || $programacion['mes_salida'] === (int) $this->mes)
-            && ($this->busqueda === '' || str_contains($texto, mb_strtolower(trim($this->busqueda))));
     }
 }

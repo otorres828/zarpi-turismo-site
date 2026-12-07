@@ -43,6 +43,18 @@ class SeleccionSalidaTest extends TestCase
         $apiSlug = 'https://crm.example.test/api/v1/agencias/2/programaciones/mochima-7';
         Http::fake([
             self::URL => Http::response(['data' => [$this->salida]]),
+            'https://crm.example.test/api/v1/resultados*' => function ($request) {
+                $salida = $this->salida;
+                if (isset($request['precioHasta'])) {
+                    $this->assertEquals(150, $request['precioHasta']);
+                    $salida['paquetes'] = [$salida['paquetes'][0]];
+                }
+
+                return Http::response(['data' => [
+                    'salidas' => [$salida], 'destinos' => [], 'agencias' => [],
+                    'total' => count($salida['paquetes']), 'pagina' => 1, 'por_pagina' => 6,
+                ]]);
+            },
             $apiSlug => Http::response(['data' => $this->salida]),
         ]);
         foreach (['/', '/resultados'] as $ruta) {
@@ -61,6 +73,31 @@ class SeleccionSalidaTest extends TestCase
             ->assertSee('USD 250.00')->assertSee('2 personas incluidas');
         $this->get($rutaSlug.'/paquetes/24')->assertNotFound();
         Http::assertSent(fn ($request) => $request->method() === 'GET' && $request->url() === $apiSlug);
+    }
+
+    public function test_cambiar_filtros_consulta_al_crm_y_vuelve_a_la_primera_pagina(): void
+    {
+        $consultas = [];
+        Http::fake(['https://crm.example.test/api/v1/resultados*' => function ($request) use (&$consultas) {
+            $consultas[] = $request->data();
+
+            return Http::response(['data' => [
+                'salidas' => [], 'destinos' => [], 'agencias' => [], 'por_pagina' => 6,
+                'pagina' => (int) $request['pagina'], 'total' => isset($request['precioHasta']) ? 0 : 12,
+            ]]);
+        }]);
+
+        Livewire::withQueryParams(['pagina' => 2])->test(\App\Livewire\Viajes\Resultados::class)
+            ->set('precioHasta', '150')->assertSet('pagina', 1)
+            ->set('categoriasSeleccionadas', ['playa'])
+            ->call('limpiarFiltros');
+
+        $this->assertEquals([
+            ['pagina' => 2],
+            ['precioHasta' => '150', 'pagina' => 1],
+            ['categoriasSeleccionadas' => ['playa'], 'precioHasta' => '150', 'pagina' => 1],
+            ['pagina' => 1],
+        ], $consultas);
     }
 
     public function test_la_url_selecciona_un_paquete_de_la_salida(): void

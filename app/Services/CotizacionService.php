@@ -47,6 +47,33 @@ class CotizacionService
         return $respuesta;
     }
 
+    public function obtenerResultados(array $filtros): array
+    {
+        $respuesta = $this->consultar('/v1/resultados', $filtros);
+        if ($respuesta['estado'] !== 200) {
+            return $respuesta;
+        }
+
+        $datos = $respuesta['datos'];
+        if (Validator::make($datos, [
+            'salidas' => 'present|array|list',
+            'destinos' => 'present|array|list',
+            'agencias' => 'present|array|list',
+            'pagina' => 'required|integer|min:1',
+            'por_pagina' => 'required|integer|min:1',
+            'total' => 'required|integer|min:0',
+        ])->fails()) {
+            return $this->error(503);
+        }
+        foreach ($datos['salidas'] as $salida) {
+            if (! is_array($salida) || ! $this->contratoValido($salida)) {
+                return $this->error(503);
+            }
+        }
+
+        return $respuesta;
+    }
+
     private function consultar(string $ruta, array $parametros = []): array
     {
         $base = rtrim((string) config('services.api.base_url'), '/');
