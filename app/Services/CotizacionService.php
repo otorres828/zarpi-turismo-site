@@ -9,122 +9,157 @@ use Illuminate\Support\Facades\Validator;
 
 class CotizacionService
 {
-    public function obtenerDetalleViaje(int $tarifaId): array
+    public function obtenerDetalleViaje(int $agenciaId, string $programacion): array
+    {
+        $respuesta = $this->consultar('/v1/agencias/'.$agenciaId.'/programaciones/'.rawurlencode($programacion));
+        if ($respuesta['estado'] !== 200) {
+            return $respuesta;
+        }
+
+        $datos = $respuesta['datos'];
+        if (! $this->contratoValido($datos)) {
+            return $this->error(503);
+        }
+        if ((int) $datos['agencia']['id'] !== $agenciaId) {
+            return $this->error(404);
+        }
+        if ($programacion !== (string) $datos['id'] && $programacion !== ($datos['slug'] ?? null)) {
+            return $this->error(503);
+        }
+
+        return $respuesta;
+    }
+
+    public function obtenerProgramaciones(array $filtros = []): array
+    {
+        $respuesta = $this->consultar('/v1/programaciones', $filtros);
+        if ($respuesta['estado'] === 200) {
+            if (! array_is_list($respuesta['datos'])) {
+                return $this->error(503);
+            }
+            foreach ($respuesta['datos'] as $salida) {
+                if (! is_array($salida) || ! $this->contratoValido($salida)) {
+                    return $this->error(503);
+                }
+            }
+        }
+
+        return $respuesta;
+    }
+
+    private function consultar(string $ruta, array $parametros = []): array
     {
         $base = rtrim((string) config('services.api.base_url'), '/');
-   
         try {
-            $respuesta = Http::acceptJson()
-                ->connectTimeout(5)
-                ->timeout(10)
-                ->get($base.'/v1/viaje/'.$tarifaId.'/detalle');
-        } catch (ConnectionException $excepcion) {
+            $respuesta = Http::acceptJson()->connectTimeout(5)->timeout(10)->get($base.$ruta, $parametros);
+        } catch (ConnectionException) {
             return $this->error(503);
         }
 
         if (! $respuesta->successful()) {
-            return $this->error($respuesta->status(), $respuesta->json('errors') ?? []);
+            return $this->error($respuesta->status());
         }
-
         $datos = $respuesta->json('data');
-        if (! is_array($datos) || ! $this->contratoValido($datos, $tarifaId)) {
-            return $this->error(503);
-        }
 
-        return ['datos' => $datos, 'mensaje' => '', 'errores' => [], 'estado' => 200];
+        return is_array($datos)
+            ? ['datos' => $datos, 'mensaje' => '', 'errores' => [], 'estado' => 200]
+            : $this->error(503);
     }
 
-    protected function contratoValido(array $datos, int $tarifaId): bool
+    private function contratoValido(array $datos): bool
     {
-        $decimal = ['required', 'string', 'regex:/^\d+\.\d+$/'];
-
         return Validator::make($datos, [
-            'tarifa_id' => ['required', 'integer', 'in:'.$tarifaId],
-            'programacion_id' => ['required', 'integer', 'min:1'],
-            'empresa.id' => ['required', 'integer'],
-            'empresa.nombre' => ['required', 'string'],
-            'origen.id' => ['required', 'integer'],
-            'origen.nombre' => ['required', 'string'],
-            'destino.id' => ['required', 'integer'],
-            'destino.nombre' => ['required', 'string'],
-            'salida' => ['required', 'date', 'regex:/T.*(?:Z|[+-]\d{2}:\d{2})$/'],
-            'llegada' => ['required', 'date', 'after:salida', 'regex:/T.*(?:Z|[+-]\d{2}:\d{2})$/'],
-            'transporte.tipo' => ['required', 'in:autobus,carro'],
-            'transporte.modelo' => ['present', 'nullable', 'string'],
-            'transporte.tipo_asiento' => ['present', 'nullable', 'string'],
-            'transporte.amenidades' => ['present', 'array'],
-            'transporte.amenidades.*.nombre' => ['required', 'string'],
-            'transporte.amenidades.*.icono' => ['present', 'nullable', 'string'],
-            'cupos_disponibles' => ['required', 'integer', 'min:1'],
-            'cantidad_pasajeros' => ['required', 'integer', 'in:1'],
-            'precios.monto_pasajes.usd' => $decimal,
-            'precios.monto_pasajes.bs' => $decimal,
-            'precios.descuento_aplicado.usd' => $decimal,
-            'precios.descuento_aplicado.bs' => $decimal,
-            'precios.tasa_servicio.usd' => $decimal,
-            'precios.tasa_servicio.bs' => $decimal,
-            'precios.monto_total.usd' => $decimal,
-            'precios.monto_total.bs' => $decimal,
-
-            'tipo_cambio.id' => ['required', 'integer'],
-            'tipo_cambio.valor_usd' => $decimal,
+            'id' => 'required|integer|min:1',
+            'slug' => 'nullable|string',
+            'nombre' => 'required|string',
+            'agencia.id' => 'required|integer|min:1',
+            'agencia.nombre' => 'required|string',
+            'destino.id' => 'required|integer|min:1',
+            'destino.nombre' => 'required|string',
+            'destino.banners' => 'present|array|list',
+            'destino.banners.*' => 'string',
+            'destino.portada' => 'nullable|string',
+            'salida_at' => 'required|date',
+            'fin_at' => 'required|date|after:salida_at',
+            'paquetes' => 'required|array|list|min:1',
+            'paquetes.*.id' => 'required|integer|min:1|distinct',
+            'paquetes.*.nombre' => 'required|string',
+            'paquetes.*.precio' => 'required|numeric|min:0',
+            'paquetes.*.personas_incluidas' => 'required|integer|min:1',
         ])->passes();
+    }
+
+    public function prepararDetallePublicado(array $respuesta): array
+    {
+        if ($respuesta['estado'] !== 200) {
+            abort(in_array($respuesta['estado'], [404, 429], true) ? $respuesta['estado'] : 503, $respuesta['mensaje']);
+        }
+
+        return $this->prepararDetalle($respuesta['datos']);
     }
 
     public function prepararDetalle(array $datos): array
     {
-        $salida = CarbonImmutable::parse($datos['salida']);
-        $llegada = CarbonImmutable::parse($datos['llegada']);
-        $minutos = (int) $salida->diffInMinutes($llegada);
+        $inicio = CarbonImmutable::parse($datos['salida_at'])->setTimezone('America/Caracas');
+        $fin = CarbonImmutable::parse($datos['fin_at'])->setTimezone('America/Caracas');
+        $destino = $datos['destino'];
+        $portada = $this->imagen($destino['portada'] ?? null) ?? asset('assets/img/misc/placeholder-image.png');
+        $banners = array_values(array_filter(array_map($this->imagen(...), $destino['banners'])));
+        $galeria = array_map(fn ($url) => ['imagen' => $url, 'alt' => $destino['nombre']], $banners ?: [$portada]);
+
+        $paquetes = [];
+        foreach ($datos['paquetes'] as $paquete) {
+            $dias = $paquete['dias'] ?? null;
+            $noches = $paquete['noches'] ?? null;
+            $duracion = isset($dias, $noches)
+                ? $dias.($dias == 1 ? ' día' : ' días').' · '.$noches.($noches == 1 ? ' noche' : ' noches')
+                : $inicio->diffForHumans($fin, true);
+            $paquetes[$paquete['id']] = [
+                ...$paquete,
+                'duracion' => $duracion,
+                'categoria' => $paquete['categoria'] ?? '',
+                'categoria_nombre' => $paquete['categoria_nombre'] ?? 'Turismo',
+                'imagen_card_url' => $this->imagen($paquete['imagen_card_url'] ?? null) ?? $portada,
+                'imagen_banner_url' => $this->imagen($paquete['imagen_banner_url'] ?? null) ?? $galeria[0]['imagen'],
+                'extras_json' => $paquete['extras'] ?? [],
+            ];
+        }
 
         return [
-            'tarifa_id' => $datos['tarifa_id'],
-            'empresa' => $datos['empresa']['nombre'],
-            'logo_empresa' => $datos['empresa']['logo'] ?? null,
-            'origen' => $datos['origen']['nombre'],
-            'destino' => $datos['destino']['nombre'],
-            'transporte' => $datos['transporte']['tipo'],
-            'terminal_origen' => $datos['origen']['nombre'],
-            'terminal_destino' => $datos['destino']['nombre'],
-            'fecha_salida' => $salida->toDateString(),
-            'fecha_llegada' => $llegada->toDateString(),
-            'hora_salida' => $salida->format('h:i A'),
-            'hora_llegada' => $llegada->format('h:i A'),
-            'duracion' => intdiv($minutos, 60).'h '.($minutos % 60).'m',
-            'direccion_origen' => $datos['origen']['direccion'] ?? null,
-            'direccion_destino' => $datos['destino']['direccion'] ?? null,
-            'coordenadas_origen' => [$datos['origen']['latitud'] ?? null, $datos['origen']['longitud'] ?? null],
-            'coordenadas_destino' => [$datos['destino']['latitud'] ?? null, $datos['destino']['longitud'] ?? null],
-            'icono_transporte' => $datos['transporte']['tipo'] === 'carro' ? 'directions_car' : 'directions_bus',
-            'servicio' => $datos['transporte']['tipo_asiento'],
-            'modelo' => $datos['transporte']['modelo'],
-            'comodidades' => array_column($datos['transporte']['amenidades'], 'nombre'),
+            'id' => $datos['id'], 'nombre' => $datos['nombre'], 'slug' => $datos['slug'] ?? null,
+            'agencia_id' => $datos['agencia']['id'], 'agencia' => $datos['agencia']['nombre'],
+            'destino_id' => $destino['id'], 'destino' => $destino['nombre'],
+            'portada_destino' => $portada, 'galeria' => $galeria,
+            'fecha' => $inicio->locale('es')->isoFormat('D MMM YYYY'), 'mes_salida' => $inicio->month,
+            'salida_at' => $inicio->format('d/m/Y h:i A'), 'fin_at' => $fin->format('d/m/Y h:i A'),
+            'encuentro' => implode(' · ', array_filter([$datos['encuentro']['nombre'] ?? null, $datos['encuentro']['direccion'] ?? null])) ?: null,
+            'instrucciones' => $datos['instrucciones'] ?? null,
+            'cupos_disponibles' => $datos['cupos_disponibles'] ?? null,
+            'paquetes' => $paquetes,
         ];
     }
 
-    protected function error(int $estado, mixed $errores = []): array
+    private function imagen(?string $ruta): ?string
+    {
+        if (! $ruta || str_starts_with($ruta, '//')) {
+            return null;
+        }
+        if (parse_url($ruta, PHP_URL_SCHEME) !== null) {
+            return in_array(parse_url($ruta, PHP_URL_SCHEME), ['http', 'https'], true) ? $ruta : null;
+        }
+        $origen = preg_replace('~/api/?$~', '', rtrim(config('services.api.base_url'), '/'));
+
+        return $origen.'/'.ltrim($ruta, '/');
+    }
+
+    private function error(int $estado): array
     {
         $mensaje = match ($estado) {
-            404 => 'Esta salida ya no está disponible o no existe.',
-            422 => 'No podemos cotizar esta salida. Revisa su disponibilidad o intenta más tarde.',
-            429 => 'Has realizado demasiadas consultas. Espera un momento antes de reintentar.',
-            default => 'No pudimos consultar la cotización. Intenta nuevamente en unos momentos.',
+            404 => 'Esta programación ya no está disponible.',
+            429 => 'Hay demasiadas consultas. Intenta de nuevo en un momento.',
+            default => 'No pudimos consultar las programaciones. Intenta de nuevo en un momento.',
         };
 
-        // Traducir claves de validación a mensajes públicos; nunca mostrar errores internos.
-        $publicos = [];
-        if ($estado === 422 && is_array($errores)) {
-            foreach (array_keys($errores) as $campo) {
-                $publicos[] = match ($campo) {
-                    'tarifa', 'cupo', 'cupos_disponibles' => 'No hay cupo disponible o la salida ya no está vigente.',
-                    'horario', 'salida', 'fecha_salida', 'hora_salida' => 'El horario de salida ya no está disponible.',
-                    'tipo_cambio' => 'El tipo de cambio no está disponible. Intenta más tarde.',
-                    'tasa', 'tasa_servicio' => 'La tarifa de servicio no está disponible. Intenta más tarde.',
-                    default => 'No fue posible validar esta salida.',
-                };
-            }
-        }
-
-        return ['datos' => [], 'mensaje' => $mensaje, 'errores' => array_values(array_unique($publicos)), 'estado' => $estado];
+        return ['datos' => [], 'mensaje' => $mensaje, 'errores' => [], 'estado' => $estado];
     }
 }

@@ -2,13 +2,13 @@
 
 namespace App\Support;
 
-use App\Services\ProgramacionService;
+use App\Services\CotizacionService;
 
 class ProgramacionCatalogo
 {
     public static function salidas(?string &$mensaje = null): array
     {
-        $servicio = app(ProgramacionService::class);
+        $servicio = app(CotizacionService::class);
         $respuesta = $servicio->obtenerProgramaciones();
         $mensaje = $respuesta['mensaje'];
 

@@ -4,7 +4,7 @@ namespace Tests\Feature;
 
 use App\Livewire\Programaciones\Detalle;
 use App\Livewire\Programaciones\Viajeros;
-use App\Services\ProgramacionService;
+use App\Services\CotizacionService;
 use Illuminate\Support\Facades\Http;
 use Livewire\Livewire;
 use Tests\TestCase;
@@ -77,7 +77,7 @@ class SeleccionSalidaTest extends TestCase
     public function test_rechaza_detalle_invalido_y_maneja_ausencia_del_crm(): void
     {
         Http::fakeSequence()->push(['data' => ['id' => 99]])->push([], 404);
-        $servicio = app(ProgramacionService::class);
+        $servicio = app(CotizacionService::class);
         $this->assertSame(503, $servicio->obtenerDetalleViaje(2, 7)['estado']);
         $this->get(self::RUTA)->assertNotFound();
     }

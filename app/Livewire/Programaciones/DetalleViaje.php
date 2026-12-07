@@ -2,7 +2,7 @@
 
 namespace App\Livewire\Programaciones;
 
-use App\Services\ProgramacionService;
+use App\Services\CotizacionService;
 use App\Support\ProgramacionCatalogo;
 use App\Support\SeleccionSalida;
 use Illuminate\Validation\ValidationException;
@@ -27,7 +27,7 @@ class DetalleViaje extends Component
 
     public $cantidad = 1;
 
-    public function mount(ProgramacionService $servicio, int $agencia, string $programacion_id, ?string $paquete = null): void
+    public function mount(CotizacionService $servicio, int $agencia, string $programacion_id, ?string $paquete = null): void
     {
         $this->agencia = $agencia;
         $respuesta = $servicio->obtenerDetalleViaje($agencia, $programacion_id);
