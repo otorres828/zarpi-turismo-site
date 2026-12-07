@@ -10,7 +10,7 @@
 
 <a href="{{ $url }}" class="offer-card" wire:navigate>
     <div class="offer-card-photo">
-        <img src="{{ $programacion['imagen_url'] }}" alt="" width="800" height="500" loading="lazy">
+        <img src="{{ $programacion['imagen_url'] }}" alt="" width="800" height="800" loading="lazy">
         <span>{{ $programacion['categoria_nombre'] }}</span>
     </div>
     <div class="offer-card-copy">

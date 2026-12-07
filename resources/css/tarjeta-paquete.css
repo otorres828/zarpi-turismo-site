@@ -13,8 +13,22 @@
     transition: border-color .18s, box-shadow .18s;
 }
 .offer-card:is(:hover, :focus-visible) { border-color: #8ab7df; box-shadow: 0 5px 16px #173b5b12; }
-.offer-card-photo { position: relative; aspect-ratio: 16/10; background: #e8eff5; }
-.offer-card-photo img { width: 100%; height: 100%; object-fit: cover; }
+.offer-card-photo {
+    position: relative;
+    width: 100%;
+    aspect-ratio: 1 / 1;
+    flex-shrink: 0;
+    overflow: hidden;
+    background: #e8eff5;
+}
+.offer-card-photo > img {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: center;
+}
 .offer-card-photo > span { position: absolute; left: 12px; bottom: 12px; border-radius: 6px; background: white; padding: 4px 9px; font-weight: 650; font-size: 12px; }
 .offer-card-copy { display: flex; flex-direction: column; flex: 1; padding: 16px 18px; }
 .offer-card-copy small, .offer-date { color: #4f657b; font-size: 13px; line-height: 1.5; }
