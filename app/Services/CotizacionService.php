@@ -2,118 +2,177 @@
 
 namespace App\Services;
 
+use App\Models\OfertaPublica;
+use App\Support\ImagenCatalogo;
 use Carbon\CarbonImmutable;
-use Illuminate\Http\Client\ConnectionException;
-use Illuminate\Support\Facades\Http;
-use Illuminate\Support\Facades\Validator;
+use Illuminate\Database\Query\Builder;
+use Illuminate\Database\QueryException;
+use Illuminate\Support\Arr;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Str;
 
 class CotizacionService
 {
-    public function obtenerDetalleViaje(int $agenciaId, string $programacion): array
+    private function tarjetas(): Builder
     {
-        $respuesta = $this->consultar('/v1/agencias/'.$agenciaId.'/programaciones/'.rawurlencode($programacion));
-        if ($respuesta['estado'] !== 200) {
-            return $respuesta;
-        }
-
-        $datos = $respuesta['datos'];
-        if (! $this->contratoValido($datos)) {
-            return $this->error(503);
-        }
-        if ((int) $datos['agencia']['id'] !== $agenciaId) {
-            return $this->error(404);
-        }
-        if ($programacion !== (string) $datos['id'] && $programacion !== ($datos['slug'] ?? null)) {
-            return $this->error(503);
-        }
-
-        return $respuesta;
+        return OfertaPublica::publicadas()->select([
+            'salida.id', 'salida.nombre', 'salida.salida_at', 'salida.fin_at',
+            'destinos.id as destino_id', 'destinos.nombre as destino', 'destinos.foto_1', 'destinos.foto_2',
+            'agencias.id as agencia_id', 'agencias.nombre as agencia',
+            'oferta.id as opcion', 'oferta.precio', 'oferta.imagen', 'oferta.imagen_banner',
+            'paquetes.id as paquete_id', 'paquetes.nombre as paquete', 'paquetes.personas_incluidas', 'paquetes.dias', 'paquetes.noches',
+            'categoria.slug as categoria', 'categoria.nombre as categoria_nombre',
+        ])->orderBy('salida.salida_at')->orderBy('salida.id')->orderBy('oferta.id');
     }
 
-    public function obtenerProgramaciones(array $filtros = []): array
+    public function obtenerProgramaciones(): array
     {
-        $respuesta = $this->consultar('/v1/programaciones', $filtros);
-        if ($respuesta['estado'] === 200) {
-            if (! array_is_list($respuesta['datos'])) {
-                return $this->error(503);
-            }
-            foreach ($respuesta['datos'] as $salida) {
-                if (! is_array($salida) || ! $this->contratoValido($salida)) {
-                    return $this->error(503);
-                }
-            }
+        try {
+            return $this->exito($this->salidas($this->tarjetas()->limit(12)->get()));
+        } catch (QueryException $e) {
+            report($e);
+            return $this->error(503);
         }
-
-        return $respuesta;
     }
 
     public function obtenerResultados(array $filtros): array
     {
-        $respuesta = $this->consultar('/v1/resultados', $filtros);
-        if ($respuesta['estado'] !== 200) {
-            return $respuesta;
-        }
-
-        $datos = $respuesta['datos'];
-        if (Validator::make($datos, [
-            'salidas' => 'present|array|list',
-            'destinos' => 'present|array|list',
-            'agencias' => 'present|array|list',
-            'pagina' => 'required|integer|min:1',
-            'por_pagina' => 'required|integer|min:1',
-            'total' => 'required|integer|min:0',
-        ])->fails()) {
-            return $this->error(503);
-        }
-        foreach ($datos['salidas'] as $salida) {
-            if (! is_array($salida) || ! $this->contratoValido($salida)) {
-                return $this->error(503);
-            }
-        }
-
-        return $respuesta;
-    }
-
-    private function consultar(string $ruta, array $parametros = []): array
-    {
-        $base = rtrim((string) config('services.api.base_url'), '/');
         try {
-            $respuesta = Http::acceptJson()->connectTimeout(5)->timeout(10)->get($base.$ruta, $parametros);
-        } catch (ConnectionException) {
+            $ofertas = $this->tarjetas();
+            $opciones = (clone $ofertas)->reorder()->distinct();
+            $destinos = (clone $opciones)->select('destinos.id', 'destinos.nombre')->orderBy('destinos.nombre')->get()->map(fn ($fila) => (array) $fila)->all();
+            $agencias = $opciones->select('agencias.id', 'agencias.nombre')->orderBy('agencias.nombre')->get()->map(fn ($fila) => (array) $fila)->all();
+            $this->filtrar($ofertas, $filtros);
+            $porPagina = 6;
+            $total = $ofertas->count();
+            $pagina = min(max(1, (int) ($filtros['pagina'] ?? 1)), max(1, (int) ceil($total / $porPagina)));
+
+            return $this->exito([
+                'salidas' => $this->salidas($ofertas->forPage($pagina, $porPagina)->get()),
+                'destinos' => $destinos, 'agencias' => $agencias,
+                'total' => $total, 'por_pagina' => $porPagina, 'pagina' => $pagina,
+            ]);
+        } catch (QueryException $e) {
+            report($e);
             return $this->error(503);
         }
-
-        if (! $respuesta->successful()) {
-            return $this->error($respuesta->status());
-        }
-        $datos = $respuesta->json('data');
-
-        return is_array($datos)
-            ? ['datos' => $datos, 'mensaje' => '', 'errores' => [], 'estado' => 200]
-            : $this->error(503);
     }
 
-    private function contratoValido(array $datos): bool
+    private function filtrar(Builder $ofertas, array $filtros): void
     {
-        return Validator::make($datos, [
-            'id' => 'required|integer|min:1',
-            'slug' => 'nullable|string',
-            'nombre' => 'required|string',
-            'agencia.id' => 'required|integer|min:1',
-            'agencia.nombre' => 'required|string',
-            'destino.id' => 'required|integer|min:1',
-            'destino.nombre' => 'required|string',
-            'destino.banners' => 'present|array|list',
-            'destino.banners.*' => 'string',
-            'destino.portada' => 'nullable|string',
-            'salida_at' => 'required|date',
-            'fin_at' => 'required|date|after:salida_at',
-            'paquetes' => 'required|array|list|min:1',
-            'paquetes.*.id' => 'required|integer|min:1|distinct',
-            'paquetes.*.nombre' => 'required|string',
-            'paquetes.*.precio' => 'required|numeric|min:0',
-            'paquetes.*.personas_incluidas' => 'required|integer|min:1',
-        ])->passes();
+        if (! empty($filtros['destino'])) {
+            $ofertas->whereIn('destinos.id', $filtros['destino']);
+        }
+        if (! empty($filtros['agencia'])) {
+            $ofertas->whereIn('agencias.id', $filtros['agencia']);
+        }
+        if (! empty($filtros['categoriasSeleccionadas'])) {
+            $ofertas->whereIn('categoria.slug', $filtros['categoriasSeleccionadas']);
+        }
+        if (isset($filtros['precioHasta'])) {
+            $ofertas->where('oferta.precio', '<=', $filtros['precioHasta']);
+        }
+        if (isset($filtros['mes'])) {
+            $ofertas->whereMonth('salida.salida_at', $filtros['mes']);
+        }
+        if (isset($filtros['busqueda'])) {
+            $texto = '%'.strtr($filtros['busqueda'], ['!' => '!!', '%' => '!%', '_' => '!_']).'%';
+            $ofertas->where(function ($query) use ($texto) {
+                foreach (['salida.nombre', 'paquetes.nombre', 'destinos.nombre', 'agencias.nombre'] as $campo) {
+                    $query->orWhereRaw("$campo LIKE ? ESCAPE '!'", [$texto]);
+                }
+            });
+        }
+    }
+
+    public function obtenerDetalleViaje(int $agenciaId, string $programacion): array
+    {
+        $id = Str::afterLast($programacion, '-');
+        if (! ctype_digit($id)) {
+            return $this->error(404);
+        }
+        try {
+            $consulta = $this->tarjetas()->where('salida.id', $id)->where('agencias.id', $agenciaId)
+                ->addSelect(['salida.capacidad_personas', 'salida.encuentro_json', 'salida.instrucciones',
+                    'oferta.minimo_reserva', 'agencias.politicas as politicas_agencia',
+                    'destinos.foto_3', 'destinos.foto_4', 'destinos.foto_5', 'destinos.foto_6', 'destinos.foto_7', 'destinos.foto_8',
+                    'paquetes.descripcion', 'paquetes.requisitos', 'paquetes.recomendaciones', 'paquetes.politicas',
+                    'paquetes.edad_minima_meses', 'paquetes.edad_maxima_meses', 'paquetes.permite_ninos',
+                    'paquetes.permite_infantes', 'paquetes.permite_infante_gratis', 'paquetes.edad_maxima_infante_meses',
+                    'paquetes.edad_maxima_nino_meses', 'paquetes.edad_maxima_gratis_meses', 'paquetes.max_infantes_gratis',
+                    'paquetes.condiciones_infantes', 'paquetes.extras_json', 'paquetes.duracion_minutos',
+                ])->selectSub(OfertaPublica::cuposRetenidos(), 'retenidos');
+            $filas = $consulta->get();
+            if ($filas->isEmpty()) {
+                return $this->error(404);
+            }
+            $salida = $this->salidas($filas)[0];
+            if ($programacion !== (string) $salida['id'] && $programacion !== $salida['slug']) {
+                return $this->error(404);
+            }
+            $servicios = DB::connection(config('catalogo.conexion'))->table('paquete_servicios')
+                ->whereIn('paquete_id', $filas->pluck('paquete_id'))->orderBy('orden')->orderBy('id')
+                ->get(['paquete_id', 'nombre'])->groupBy('paquete_id');
+            foreach ($filas as $i => $fila) {
+                $salida['paquetes'][$i] += Arr::only((array) $fila, [
+                    'descripcion', 'requisitos', 'recomendaciones', 'duracion_minutos', 'edad_minima_meses', 'edad_maxima_meses',
+                    'permite_ninos', 'permite_infantes', 'permite_infante_gratis', 'edad_maxima_infante_meses',
+                    'edad_maxima_nino_meses', 'edad_maxima_gratis_meses', 'max_infantes_gratis', 'condiciones_infantes',
+                ]) + [
+                    'politicas' => $fila->politicas ?: $fila->politicas_agencia,
+                    'extras' => json_decode($fila->extras_json ?? '[]', true),
+                    'servicios_incluidos' => $servicios->get($fila->paquete_id)?->pluck('nombre')->all() ?? [],
+                    'minimo_reserva' => $fila->minimo_reserva ?? '0.00',
+                ];
+            }
+            $fila = $filas->first();
+            $salida['cupos_disponibles'] = max(0, $fila->capacidad_personas - $fila->retenidos);
+            $salida['encuentro'] = json_decode($fila->encuentro_json ?? 'null', true);
+            $salida['instrucciones'] = $fila->instrucciones;
+
+            return $this->exito($salida);
+        } catch (QueryException $e) {
+            report($e);
+            return $this->error(503);
+        }
+    }
+
+    private function salidas(iterable $filas): array
+    {
+        $salidas = [];
+        foreach ($filas as $fila) {
+            if (! isset($salidas[$fila->id])) {
+                $banners = [];
+                for ($i = 2; $i <= 8; $i++) {
+                    if ($url = ImagenCatalogo::url('destinos', $fila->agencia_id, $fila->{'foto_'.$i} ?? null)) {
+                        $banners[] = $url;
+                    }
+                }
+                $salidas[$fila->id] = [
+                    'id' => $fila->id, 'slug' => (Str::slug($fila->nombre) ?: 'salida').'-'.$fila->id, 'nombre' => $fila->nombre,
+                    'salida_at' => $fila->salida_at, 'fin_at' => $fila->fin_at,
+                    'agencia' => ['id' => $fila->agencia_id, 'nombre' => $fila->agencia],
+                    'destino' => ['id' => $fila->destino_id, 'nombre' => $fila->destino, 'banners' => $banners,
+                        'portada' => ImagenCatalogo::url('destinos', $fila->agencia_id, $fila->foto_1)],
+                    'paquetes' => [],
+                ];
+            }
+            $destino = $salidas[$fila->id]['destino'];
+            $card = ImagenCatalogo::url('programaciones', $fila->agencia_id, $fila->imagen) ?? $destino['banners'][0] ?? $destino['portada'];
+            $salidas[$fila->id]['paquetes'][] = [
+                'id' => $fila->opcion, 'paquete_id' => $fila->paquete_id, 'nombre' => $fila->paquete, 'precio' => $fila->precio,
+                'personas_incluidas' => $fila->personas_incluidas, 'dias' => $fila->dias, 'noches' => $fila->noches,
+                'categoria' => $fila->categoria, 'categoria_nombre' => $fila->categoria_nombre,
+                'imagen_card_url' => $card, 'imagen_banner_url' => ImagenCatalogo::url('programaciones', $fila->agencia_id, $fila->imagen_banner) ?? $card,
+            ];
+        }
+
+        return array_values($salidas);
+    }
+
+    private function exito(array $datos): array
+    {
+        return ['datos' => $datos, 'mensaje' => '', 'errores' => [], 'estado' => 200];
     }
 
     public function prepararDetallePublicado(array $respuesta): array

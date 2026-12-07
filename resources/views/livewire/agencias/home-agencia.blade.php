@@ -1,6 +1,6 @@
 {{--
     HOME DE AGENCIA — TURISMO
-    Consulta la API por agencia y presenta su identidad, banner y salidas.
+    Consulta el catálogo por agencia y presenta su identidad, banner y salidas.
 
     Componentes utilizados:
     - <x-home.header />: Identidad de la agencia y navegación.

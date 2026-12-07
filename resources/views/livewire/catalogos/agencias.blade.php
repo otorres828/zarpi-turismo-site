@@ -14,7 +14,7 @@
             </header>
             <div class="home-catalog-agencies-grid">
                 @forelse ($agencias as $agencia)
-                    <a class="home-catalog-agency-card" href="{{ route('resultados', ['agencia' => $agencia['id']]) }}" wire:navigate aria-label="Ver próximas salidas de {{ $agencia['nombre'] }}">
+                    <a class="home-catalog-agency-card" href="{{ route('agencias.show', $agencia['id']) }}" wire:navigate aria-label="Conocer la agencia de {{ $agencia['nombre'] }}">
                         <span class="home-catalog-agency-logo">
                             @if ($agencia['logo_url'] ?? null)
                                 <img src="{{ $agencia['logo_url'] }}" alt="Logo de {{ $agencia['nombre'] }}" width="310" height="100" loading="lazy">
@@ -24,7 +24,7 @@
                         </span>
                         <span class="home-catalog-agency-label">AGENCIA DE TURISMO</span>
                         <span class="home-catalog-agency-name">{{ $agencia['nombre'] }}</span>
-                        <span class="home-catalog-agency-link">Ver próximas salidas <span aria-hidden="true">→</span></span>
+                        <span class="home-catalog-agency-link">Conocer la agencia <span aria-hidden="true">→</span></span>
                     </a>
                 @empty
                     <p class="home-empty">Pronto encontrarás aquí nuestras agencias aliadas.</p>

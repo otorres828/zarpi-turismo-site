@@ -2,6 +2,7 @@
 
 namespace App\Livewire\Catalogos;
 
+use App\Services\HomeService;
 use Livewire\Attributes\Layout;
 use Livewire\Component;
 
@@ -10,12 +11,9 @@ class Agencias extends Component
 {
     public array $agencias = [];
 
-    public function mount(): void
+    public function mount(HomeService $catalogo): void
     {
-        $this->agencias = array_map(fn (array $agencia) => [
-            ...$agencia,
-            'logo_url' => asset($agencia['logo_url']),
-        ], config('home-turismo.agencias', []));
+        $this->agencias = $catalogo->agencias();
     }
 
     public function render()

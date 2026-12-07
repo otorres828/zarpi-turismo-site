@@ -3,12 +3,10 @@
 namespace App\Livewire\Agencias;
 
 use App\Services\HomeService;
-use Illuminate\Http\Client\ConnectionException;
-use Illuminate\Http\Client\RequestException;
+use Illuminate\Database\QueryException;
 use Livewire\Attributes\Layout;
 use Livewire\Attributes\Locked;
 use Livewire\Component;
-use UnexpectedValueException;
 
 #[Layout('layouts.home')]
 class HomeAgencia extends Component
@@ -60,7 +58,8 @@ class HomeAgencia extends Component
             $this->viajes = $data['proximos_viajes'];
             $this->destacado = $data['banner_destacado'];
             $this->destinos = $data['destinos_destacados'];
-        } catch (ConnectionException|RequestException|UnexpectedValueException $exception) {
+        } catch (QueryException $exception) {
+            report($exception);
             $this->errorCarga = 'No pudimos cargar la información de esta agencia. Intenta nuevamente.';
         }
     }

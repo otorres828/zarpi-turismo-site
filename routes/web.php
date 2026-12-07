@@ -42,6 +42,7 @@ Route::livewire('/home', Home::class)->name('home.alias');
 /* ------------------------------Viajes------------------------------------------- */
 Route::livewire('/resultados', Resultados::class)->name('resultados');
 Route::livewire('/agencias', Agencias::class)->name('agencias.index');
+Route::livewire('/agencias/{agencia_id}', \App\Livewire\Agencias\HomeAgencia::class)->whereNumber('agencia_id')->name('agencias.show');
 Route::livewire('/destinos', Destinos::class)->name('destinos.index');
 
 /* ------------------------------Legales------------------------------------------ */

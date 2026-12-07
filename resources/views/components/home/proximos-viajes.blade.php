@@ -1,4 +1,4 @@
-{{-- PRÓXIMAS SALIDAS — Precios y disponibilidad recibidos de la API de turismo. --}}
+{{-- PRÓXIMAS SALIDAS — Precios y disponibilidad del catálogo turístico. --}}
 @props(['viajes' => [], 'agencia' => []])
 
 <section id="proximos-viajes" class="home-destinations">

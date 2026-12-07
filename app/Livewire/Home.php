@@ -3,6 +3,8 @@
 namespace App\Livewire;
 
 use App\Services\CotizacionService;
+use App\Services\HomeService;
+use Illuminate\Database\QueryException;
 use App\Support\ProgramacionCatalogo;
 use Livewire\Attributes\Layout;
 use Livewire\Component;
@@ -22,21 +24,19 @@ class Home extends Component
 
     public array $sugerencias = [];
 
-    public function mount(CotizacionService $servicio): void
+    public function mount(CotizacionService $servicio, HomeService $home): void
     {
         $this->categorias = config('home-turismo.categorias', []);
         $respuesta = $servicio->obtenerProgramaciones();
         $salidas = array_map($servicio->prepararDetalle(...), $respuesta['datos']);
         $this->programaciones = ProgramacionCatalogo::ofertas($salidas);
         $this->catalogoDisponible = $respuesta['estado'] === 200;
-        $this->destinos = array_map(fn (array $destino) => [
-            ...$destino,
-            'imagen_url' => asset($destino['imagen']),
-        ], config('home-turismo.destinos', []));
-        $this->agencias = array_map(fn (array $agencia) => [
-            ...$agencia,
-            'logo_url' => asset($agencia['logo_url']),
-        ], config('home-turismo.agencias', []));
+        try {
+            $this->destinos = $home->destinos(12);
+            $this->agencias = $home->agencias(20);
+        } catch (QueryException $e) {
+            report($e);
+        }
 
         $this->sugerencias = [
             ...array_map(fn (array $destino) => [

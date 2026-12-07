@@ -2,6 +2,7 @@
 
 namespace App\Livewire\Catalogos;
 
+use App\Services\HomeService;
 use Livewire\Attributes\Layout;
 use Livewire\Component;
 
@@ -10,12 +11,9 @@ class Destinos extends Component
 {
     public array $destinos = [];
 
-    public function mount(): void
+    public function mount(HomeService $catalogo): void
     {
-        $this->destinos = array_map(fn (array $destino) => [
-            ...$destino,
-            'imagen_url' => asset($destino['imagen']),
-        ], config('home-turismo.destinos', []));
+        $this->destinos = $catalogo->destinos();
     }
 
     public function render()

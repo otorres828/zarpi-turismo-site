@@ -2,95 +2,102 @@
 
 namespace App\Services;
 
-use Illuminate\Support\Facades\Http;
-use Illuminate\Support\Facades\Validator;
-use UnexpectedValueException;
+use App\Models\OfertaPublica;
+use App\Support\ImagenCatalogo;
+use Illuminate\Database\Query\Builder;
+use Illuminate\Support\Carbon;
+use Illuminate\Support\Facades\DB;
 
 class HomeService
 {
+    private function agenciasPublicas(): Builder
+    {
+        return DB::connection(config('catalogo.conexion'))->table('agencias')
+            ->where('agencias.estatus', 1)->whereNull('agencias.bloqueada_por_cobranza_at');
+    }
+
+    public function agencias(?int $limite = null): array
+    {
+        $consulta = $this->agenciasPublicas()->orderBy('nombre')->orderBy('id');
+        if ($limite !== null) {
+            $consulta->limit($limite);
+        }
+
+        return $consulta->get(['id', 'nombre', 'logo'])->map(fn ($a) => [
+            'id' => $a->id, 'nombre' => $a->nombre, 'logo_url' => ImagenCatalogo::url('logos', $a->id, $a->logo),
+        ])->all();
+    }
+
+    public function destinos(?int $limite = null): array
+    {
+        $consulta = $this->agenciasPublicas()->join('destinos', 'destinos.agencia_id', '=', 'agencias.id')
+            ->where('destinos.estatus', 1)->orderBy('destinos.nombre')->orderBy('destinos.id');
+        if ($limite !== null) {
+            $consulta->limit($limite);
+        }
+
+        return $consulta->get(['destinos.id', 'destinos.nombre', 'destinos.estado', 'destinos.foto_1', 'destinos.agencia_id', 'agencias.nombre as agencia'])
+            ->map(fn ($d) => [
+                'id' => $d->id, 'nombre' => $d->nombre, 'estado' => $d->estado, 'agencia' => $d->agencia,
+                'imagen_url' => ImagenCatalogo::url('destinos', $d->agencia_id, $d->foto_1) ?? asset('assets/img/misc/placeholder-image.png'),
+            ])->all();
+    }
+
     public function agencia(int $agenciaId): array
     {
-        $data = $this->consultar('/v1/agencias/'.$agenciaId.'/home');
-        // El contrato actual solo incluye secciones; no exige ampliar la API con identidad.
-        $data['agencia'] ??= [
-            'id' => $agenciaId,
-            'nombre' => 'Agencia de viajes',
-            'logo_url' => null,
+        $db = DB::connection(config('catalogo.conexion'));
+        $agencia = $this->agenciasPublicas()->where('id', $agenciaId)->first(['id', 'nombre', 'logo', 'telefono_publico']);
+        abort_unless($agencia, 404);
+        $banner = $db->table('banner_tops')->where(['agencia_id' => $agenciaId, 'principal' => 1, 'estatus' => 1])
+            ->first(['titulo', 'subtitulo', 'imagen']);
+        $destacado = (array) $db->table('banners_destacados')->where(['agencia_id' => $agenciaId, 'principal' => 1, 'estatus' => 1])
+            ->first(['titulo_resaltado', 'color_titulo_resaltado', 'titulo', 'subtitulo', 'precio', 'titulo_boton', 'link', 'programacion_paquete_id', 'imagen']);
+        if ($destacado) {
+            $destacado['imagen_url'] = ImagenCatalogo::url('banners_destacados', $agenciaId, $destacado['imagen']);
+            $link = $destacado['link'];
+            $destacado['link'] = $link && filter_var($link, FILTER_VALIDATE_URL) && in_array(parse_url($link, PHP_URL_SCHEME), ['http', 'https'], true) ? $link : null;
+        }
+        $valorados = $db->table('destinos')->join('programaciones', 'programaciones.destino_id', '=', 'destinos.id')
+            ->join('valoraciones', 'valoraciones.programacion_id', '=', 'programaciones.id')
+            ->where(['destinos.agencia_id' => $agenciaId, 'destinos.estatus' => 1])
+            ->groupBy('destinos.id', 'destinos.nombre', 'destinos.foto_1')
+            ->select('destinos.id', 'destinos.nombre', 'destinos.foto_1')->selectRaw('AVG(valoraciones.puntuacion) as puntuacion')
+            ->orderByDesc('puntuacion')->orderByRaw('COUNT(*) DESC')->orderBy('destinos.id')->limit(4)->get();
+
+        return [
+            'agencia' => ['id' => $agenciaId, 'nombre' => $agencia->nombre, 'telefono_publico' => $agencia->telefono_publico,
+                'logo_url' => ImagenCatalogo::url('logos', $agenciaId, $agencia->logo)],
+            'banner_home' => [
+                'titulo' => $banner->titulo ?? 'Descubre la Magia de Venezuela',
+                'subtitulo' => $banner->subtitulo ?? 'Experiencias premium en el Caribe. Tu aventura comienza aquí.',
+                'imagen_url' => ImagenCatalogo::url('banners', $agenciaId, $banner->imagen ?? null)
+                    ?? preg_replace('~/api/?$~', '', rtrim(config('services.api.base_url'), '/')).'/assets/img/banners/default.png',
+            ],
+            'proximos_viajes' => $this->proximosViajes($agenciaId),
+            'banner_destacado' => $destacado,
+            'destinos_destacados' => $valorados->map(fn ($d) => [
+                'id' => $d->id, 'nombre' => $d->nombre, 'puntuacion' => round($d->puntuacion, 1),
+                'imagen_url' => ImagenCatalogo::url('destinos', $agenciaId, $d->foto_1),
+            ])->all(),
         ];
-        $this->validar($data, [
-            'agencia.id' => ['required', 'integer', 'in:'.$agenciaId],
-            'agencia.nombre' => ['required', 'string'],
-            'banner_home' => ['present', 'array'],
-            'proximos_viajes' => ['present', 'array', 'list'],
-            'proximos_viajes.*.id' => ['required', 'integer', 'min:1'],
-            'proximos_viajes.*.paquete' => ['required', 'string'],
-            'proximos_viajes.*.precio' => ['required', 'numeric', 'min:0'],
-            'banner_destacado' => ['present', 'array'],
-            'destinos_destacados' => ['present', 'array', 'list'],
-            'destinos_destacados.*.id' => ['required', 'integer', 'min:1'],
-            'destinos_destacados.*.nombre' => ['required', 'string'],
-        ]);
-        $data['agencia']['logo_url'] = $this->imagen($data['agencia']['logo_url'] ?? null);
-        $data['banner_home']['imagen_url'] = $this->imagen($data['banner_home']['imagen_url'] ?? $data['banner_home']['imagen'] ?? null);
-        $data['banner_destacado']['imagen_url'] = $this->imagen($data['banner_destacado']['imagen_url'] ?? null);
-        $data['banner_destacado']['link'] = $this->enlace($data['banner_destacado']['link'] ?? null);
-        $data['proximos_viajes'] = array_map(function (array $viaje) {
-            $viaje['imagen_url'] = $this->imagen($viaje['imagen_url'] ?? null);
-
-            return $viaje;
-        }, $data['proximos_viajes']);
-        $data['destinos_destacados'] = array_map(function (array $destino) {
-            $destino['imagen_url'] = $this->imagen($destino['imagen_url'] ?? null);
-
-            return $destino;
-        }, $data['destinos_destacados']);
-
-        return $data;
     }
 
-    private function consultar(string $ruta): array
+    private function proximosViajes(int $agenciaId): array
     {
-        $base = rtrim((string) config('services.api.base_url'), '/');
-        $response = Http::acceptJson()->connectTimeout(5)->timeout(15)->get($base.$ruta);
-        abort_if($response->status() === 404 && str_starts_with($ruta, '/v1/agencias/'), 404);
-        $response->throw();
-        $data = $response->json();
-        if (! is_array($data)) {
-            throw new UnexpectedValueException('La API no devolvió un objeto JSON.');
-        }
+        $cupos = OfertaPublica::cuposRetenidos();
+        $consulta = OfertaPublica::publicadas()->where('agencias.id', $agenciaId)
+            ->whereRaw('paquetes.personas_incluidas <= salida.capacidad_personas - ('.$cupos->toSql().')', $cupos->getBindings())
+            ->orderBy('salida.salida_at')->orderBy('salida.id');
+        $salidas = (clone $consulta)->distinct()->limit(3)->get(['salida.salida_at', 'salida.id'])->pluck('id');
 
-        return $data;
-    }
-
-    private function validar(array $data, array $rules): void
-    {
-        if (Validator::make($data, $rules)->fails()) {
-            throw new UnexpectedValueException('La respuesta del Home no tiene la estructura esperada.');
-        }
-    }
-
-    private function enlace(?string $value): ?string
-    {
-        if (! $value || ! filter_var($value, FILTER_VALIDATE_URL) || ! in_array(strtolower((string) parse_url($value, PHP_URL_SCHEME)), ['http', 'https'], true)) {
-            return null;
-        }
-
-        return $value;
-    }
-
-    private function imagen(?string $value): ?string
-    {
-        if (! $value) {
-            return null;
-        }
-        if ($url = $this->enlace($value)) {
-            return $url;
-        }
-        if (str_starts_with($value, '//') || str_contains($value, ':') || str_contains($value, '..')) {
-            return null;
-        }
-        $root = preg_replace('#/api/?$#', '', rtrim((string) config('services.api.base_url'), '/'));
-
-        return $this->enlace($root.'/'.ltrim($value, '/'));
+        return $consulta->whereIn('salida.id', $salidas)->orderBy('oferta.id')->get([
+            'oferta.id', 'oferta.precio', 'oferta.imagen', 'destinos.foto_1', 'destinos.foto_2', 'paquetes.nombre as paquete',
+            'paquetes.descripcion', 'paquetes.personas_incluidas', 'salida.id as programacion_id', 'salida.nombre as programacion', 'salida.salida_at', 'salida.fin_at',
+        ])->map(fn ($v) => [
+            'id' => $v->id, 'programacion_id' => $v->programacion_id, 'programacion' => $v->programacion,
+            'paquete' => $v->paquete, 'descripcion' => $v->descripcion, 'precio' => $v->precio, 'personas_incluidas' => $v->personas_incluidas,
+            'salida_at' => Carbon::parse($v->salida_at)->format('d-m-Y'), 'fin_at' => Carbon::parse($v->fin_at)->format('d-m-Y'),
+            'imagen_url' => ImagenCatalogo::url('programaciones', $agenciaId, $v->imagen) ?? ImagenCatalogo::url('destinos', $agenciaId, $v->foto_2 ?: $v->foto_1),
+        ])->all();
     }
 }
