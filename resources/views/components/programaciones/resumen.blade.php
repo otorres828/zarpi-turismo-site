@@ -32,7 +32,7 @@
                 <span>Total de la salida</span>
                 <strong>USD {{ number_format($totalCentavos / 100, 2) }}</strong>
             </div>
-            <button class="home-button" type="button" wire:click="continuar" wire:loading.attr="disabled">Continuar con los viajeros</button>
+            {{-- <button class="home-button" type="button" wire:click="continuar" wire:loading.attr="disabled">Continuar con los viajeros</button> --}}
         </section>
     @endif
     <small>La selección se guarda en tu sesión.</small>
