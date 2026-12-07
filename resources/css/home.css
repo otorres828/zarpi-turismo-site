@@ -229,7 +229,7 @@
 .home-agency-carousel { display: flex; gap: 24px; overflow-x: auto; scroll-snap-type: x mandatory; overscroll-behavior-x: contain; list-style: none; margin: 0; padding: 8px 2px 12px; scrollbar-width: none; }
 .home-agency-carousel::-webkit-scrollbar, .home-programacion-carousel::-webkit-scrollbar { display: none; }
 .home-agency-slide { flex: 0 0 calc((100% - 72px) / 4); min-width: 0; scroll-snap-align: start; }
-.home-agency-logo-link { display: flex; align-items: center; justify-content: center; height: 112px; padding: 14px; border: 1px solid #e7edf5; border-radius: 14px; background: #fff; transition: border-color .2s, background .2s; }
+.home-agency-logo-link { display: flex; align-items: center; justify-content: center; height: 122px; padding: 8px; border: 1px solid #e7edf5; border-radius: 14px; background: #fff; transition: border-color .2s, background .2s; }
 .home-agency-logo-link:hover { border-color: #0091ff; background: #f8fbff; }
 .home-agency-logo-link img { display: block; width: 100%; height: 80px; object-fit: contain; }
 .home-agency-wordmark { font-weight: 800; text-align: center; color: #285a76; }
