@@ -51,6 +51,8 @@ class HomeService
         $banner = $db->table('banner_tops')->where(['agencia_id' => $agenciaId, 'principal' => 1, 'estatus' => 1])
             ->first(['titulo', 'subtitulo', 'imagen']);
         $destacado = (array) $db->table('banners_destacados')->where(['agencia_id' => $agenciaId, 'principal' => 1, 'estatus' => 1])
+            ->where(fn ($query) => $query->whereNull('programacion_paquete_id')
+                ->orWhereIn('programacion_paquete_id', OfertaPublica::publicadas()->where('agencias.id', $agenciaId)->select('oferta.id')))
             ->first(['titulo_resaltado', 'color_titulo_resaltado', 'titulo', 'subtitulo', 'precio', 'titulo_boton', 'link', 'programacion_paquete_id', 'imagen']);
         if ($destacado) {
             $destacado['imagen_url'] = ImagenCatalogo::url('banners_destacados', $agenciaId, $destacado['imagen']);

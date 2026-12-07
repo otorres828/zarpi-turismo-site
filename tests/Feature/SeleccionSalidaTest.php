@@ -90,6 +90,22 @@ class SeleccionSalidaTest extends TestCase
         Http::assertNothingSent();
     }
 
+    public function test_los_paquetes_de_taquilla_se_excluyen_de_todas_las_entradas_web(): void
+    {
+        DB::table('programacion_paquetes')->where('id', 24)->update(['habilitar_ventas' => false]);
+        DB::table('banners_destacados')->insert([
+            'agencia_id' => 2, 'principal' => 1, 'estatus' => 1, 'titulo' => 'Promoción de taquilla', 'programacion_paquete_id' => 24,
+        ]);
+        foreach (['/', '/resultados', '/agencias/2'] as $ruta) {
+            $this->get($ruta)->assertOk()->assertSee('USD 135.00')->assertDontSee('USD 250.00')->assertDontSee('Promoción de taquilla');
+        }
+        $this->get(self::RUTA.'?opcion=24')->assertNotFound();
+        $this->get(self::RUTA.'?opcion=14')->assertOk()->assertDontSee('USD 250.00');
+        DB::table('programacion_paquetes')->update(['habilitar_ventas' => false]);
+        $this->get(self::RUTA)->assertNotFound();
+        $this->get('/resultados')->assertOk()->assertSee('No encontramos salidas con esos filtros');
+    }
+
     public function test_disponibilidad_se_lee_sin_modificar_reservas(): void
     {
         foreach ([[1, now()->addMinute(), 2], [1, now()->subMinute(), 4], [2, null, 1], [3, null, 2]] as [$estado, $fecha, $cupos]) {

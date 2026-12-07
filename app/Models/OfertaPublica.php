@@ -27,7 +27,8 @@ class OfertaPublica extends Model
             ->whereColumn('principal.agencia_id', 'agencias.id')->whereColumn('paquetes.agencia_id', 'agencias.id')
             ->where('salida.estatus', 1)->where('salida.salida_at', '>', now())
             ->where('agencias.estatus', 1)->whereNull('agencias.bloqueada_por_cobranza_at')
-            ->where('destinos.estatus', 1)->where('paquetes.estatus', 1)->where('oferta.estatus', 1);
+            ->where('destinos.estatus', 1)->where('paquetes.estatus', 1)->where('oferta.estatus', 1)
+            ->where('oferta.habilitar_ventas', true);
     }
 
     public static function cuposRetenidos(): Builder
