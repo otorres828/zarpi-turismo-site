@@ -22,9 +22,7 @@
 
         <x-home.hero />
 
-        @if ($errorCatalogo)
-            <p class="home-container" role="status">{{ $errorCatalogo }}</p>
-        @else
+        @if ($catalogoDisponible)
             <x-home.programaciones :programaciones="$programaciones" />
         @endif
 

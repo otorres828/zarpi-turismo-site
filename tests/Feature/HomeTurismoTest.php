@@ -43,6 +43,23 @@ class HomeTurismoTest extends TestCase
         Http::assertSent(fn ($request) => $request->url() === 'https://crm.example.test/api/v1/programaciones');
     }
 
+    public function test_home_omite_la_seccion_de_salidas_si_falla_el_catalogo(): void
+    {
+        config(['services.api.base_url' => 'https://crm-caido.example.test/api']);
+        Http::fake(['https://crm-caido.example.test/api/v1/programaciones' => Http::sequence()
+            ->push([], 503)->push([], 429)]);
+
+        foreach (['/', '/home'] as $url) {
+            $this->get($url)->assertOk()
+                ->assertDontSee('No pudimos consultar las programaciones')
+                ->assertDontSee('Hay demasiadas consultas')
+                ->assertDontSee('id="proximas-programaciones"', false)
+                ->assertSee('¿Qué tienes en mente?')
+                ->assertSee('¿Qué te mueve?')
+                ->assertSee('BeachCamp');
+        }
+    }
+
     public function test_catalogo_vacio_no_inventa_tarjetas(): void
     {
         config(['home-turismo.programaciones' => [], 'home-turismo.agencias' => []]);

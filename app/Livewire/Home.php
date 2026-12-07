@@ -17,14 +17,15 @@ class Home extends Component
 
     public array $agencias = [];
 
-    public string $errorCatalogo = '';
+    public bool $catalogoDisponible = false;
 
     public array $sugerencias = [];
 
     public function mount(): void
     {
         $this->categorias = config('home-turismo.categorias', []);
-        $this->programaciones = ProgramacionCatalogo::ofertas(ProgramacionCatalogo::salidas($this->errorCatalogo));
+        $this->programaciones = ProgramacionCatalogo::ofertas(ProgramacionCatalogo::salidas($mensajeCatalogo));
+        $this->catalogoDisponible = $mensajeCatalogo === '';
         $this->destinos = array_map(fn (array $destino) => [
             ...$destino,
             'imagen_url' => asset($destino['imagen']),
