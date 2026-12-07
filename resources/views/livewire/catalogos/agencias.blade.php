@@ -22,9 +22,6 @@
                                 <span class="material-symbols-outlined" aria-hidden="true">storefront</span>
                             @endif
                         </span>
-                        <span class="home-catalog-agency-label">AGENCIA DE TURISMO</span>
-                        <span class="home-catalog-agency-name">{{ $agencia['nombre'] }}</span>
-                        <span class="home-catalog-agency-link">Conocer la agencia <span aria-hidden="true">→</span></span>
                     </a>
                 @empty
                     <p class="home-empty">Pronto encontrarás aquí nuestras agencias aliadas.</p>
