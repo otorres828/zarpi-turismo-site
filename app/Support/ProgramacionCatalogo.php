@@ -12,7 +12,6 @@ class ProgramacionCatalogo
             foreach ($salida['paquetes'] as $id => $paquete) {
                 $ofertas[] = [
                     ...$datosSalida,
-                    'total_paquetes' => count($salida['paquetes']),
                     'paquete_id' => (string) $id,
                     'nombre_paquete' => $paquete['nombre'],
                     'categoria' => $paquete['categoria'],

@@ -37,14 +37,24 @@ class SeleccionSalidaTest extends TestCase
     public function test_catalogo_y_detalle_usan_la_ruta_canonica_y_los_datos_publicos(): void
     {
         $this->salida['slug'] = 'mochima-7';
+        $this->salida['paquetes'][0]['imagen_card_url'] = '/individual.jpg';
+        $this->salida['paquetes'][1]['imagen_card_url'] = '/pareja.jpg';
         $rutaSlug = '/agencia/2/programaciones/mochima-7';
         $apiSlug = 'https://crm.example.test/api/v1/agencias/2/programaciones/mochima-7';
         Http::fake([
             self::URL => Http::response(['data' => [$this->salida]]),
             $apiSlug => Http::response(['data' => $this->salida]),
         ]);
-        $this->get('/')->assertOk()->assertSee($rutaSlug.'?opcion=24', false);
-        $this->get('/resultados')->assertOk()->assertSee($rutaSlug.'?opcion=14', false);
+        foreach (['/', '/resultados'] as $ruta) {
+            $pagina = $this->get($ruta)->assertOk();
+            $pagina->assertSee($rutaSlug.'?opcion=14', false)->assertSee($rutaSlug.'?opcion=24', false)
+                ->assertSee('src="https://crm.example.test/individual.jpg"', false)
+                ->assertSee('src="https://crm.example.test/pareja.jpg"', false);
+            $this->assertSame(2, substr_count($pagina->getContent(), 'class="offer-card"'));
+        }
+        $this->get('/resultados?precioHasta=150')->assertOk()
+            ->assertSee('src="https://crm.example.test/individual.jpg"', false)
+            ->assertDontSee('src="https://crm.example.test/pareja.jpg"', false);
         $this->get($rutaSlug.'?opcion=24')->assertOk()->assertSee('role="tablist"', false)
             ->assertSee('https://crm.example.test/banner.jpg', false)
             ->assertSee('03/01/2027 08:30 AM')->assertSee('05/01/2027 05:45 PM')
