@@ -2,6 +2,7 @@
 
 namespace App\Livewire\Programaciones;
 
+use App\Services\ProgramacionService;
 use App\Support\ProgramacionCatalogo;
 use App\Support\SeleccionSalida;
 use Illuminate\Validation\ValidationException;
@@ -26,10 +27,11 @@ class Detalle extends Component
 
     public $cantidad = 1;
 
-    public function mount(int $agencia, int $programacion_id, ?string $paquete = null): void
+    public function mount(ProgramacionService $servicio, int $agencia, string $programacion_id, ?string $paquete = null): void
     {
         $this->agencia = $agencia;
-        $this->programacion = ProgramacionCatalogo::buscar($agencia, $programacion_id);
+        $respuesta = $servicio->obtenerDetalleViaje($agencia, $programacion_id);
+        $this->programacion = $servicio->prepararDetallePublicado($respuesta);
         // Los enlaces anteriores al detalle individual incluían el paquete en la consulta.
         $paqueteConsulta = request()->query('paquete');
         abort_unless($paqueteConsulta === null || is_string($paqueteConsulta), 404);

@@ -36,17 +36,21 @@ class SeleccionSalidaTest extends TestCase
 
     public function test_catalogo_y_detalle_usan_la_ruta_canonica_y_los_datos_publicos(): void
     {
+        $this->salida['slug'] = 'mochima-7';
+        $rutaSlug = '/agencia/2/programaciones/mochima-7';
+        $apiSlug = 'https://crm.example.test/api/v1/agencias/2/programaciones/mochima-7';
         Http::fake([
             self::URL => Http::response(['data' => [$this->salida]]),
-            self::DETALLE => Http::response(['data' => $this->salida]),
+            $apiSlug => Http::response(['data' => $this->salida]),
         ]);
-        $this->get('/')->assertOk()->assertSee(self::RUTA.'?opcion=24', false);
-        $this->get('/resultados')->assertOk()->assertSee(self::RUTA.'?opcion=14', false);
-        $this->get(self::RUTA.'?opcion=24')->assertOk()->assertSee('role="tablist"', false)
+        $this->get('/')->assertOk()->assertSee($rutaSlug.'?opcion=24', false);
+        $this->get('/resultados')->assertOk()->assertSee($rutaSlug.'?opcion=14', false);
+        $this->get($rutaSlug.'?opcion=24')->assertOk()->assertSee('role="tablist"', false)
             ->assertSee('https://crm.example.test/banner.jpg', false)
             ->assertSee('03/01/2027 08:30 AM')->assertSee('05/01/2027 05:45 PM')
             ->assertSee('USD 250.00')->assertSee('2 personas incluidas');
-        Http::assertSent(fn ($request) => $request->method() === 'GET' && $request->url() === self::DETALLE);
+        $this->get($rutaSlug.'/paquetes/24')->assertOk()->assertSee('USD 250.00');
+        Http::assertSent(fn ($request) => $request->method() === 'GET' && $request->url() === $apiSlug);
     }
 
     public function test_seleccion_y_viajeros_se_comparten_por_id_de_programacion(): void

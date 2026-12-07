@@ -9,15 +9,21 @@ use Illuminate\Support\Facades\Validator;
 
 class ProgramacionService
 {
-    public function obtenerDetalleViaje(int $agenciaId, int $programacionId): array
+    public function obtenerDetalleViaje(int $agenciaId, string $programacion): array
     {
-        $respuesta = $this->consultar('/v1/agencias/'.$agenciaId.'/programaciones/'.$programacionId);
+        $respuesta = $this->consultar('/v1/agencias/'.$agenciaId.'/programaciones/'.rawurlencode($programacion));
         if ($respuesta['estado'] !== 200) {
             return $respuesta;
         }
 
         $datos = $respuesta['datos'];
-        if (! $this->contratoValido($datos) || (int) $datos['id'] !== $programacionId) {
+        if (! $this->contratoValido($datos)) {
+            return $this->error(503);
+        }
+        if ((int) $datos['agencia']['id'] !== $agenciaId) {
+            return $this->error(404);
+        }
+        if ($programacion !== (string) $datos['id'] && $programacion !== ($datos['slug'] ?? null)) {
             return $this->error(503);
         }
 
@@ -64,6 +70,7 @@ class ProgramacionService
     {
         return Validator::make($datos, [
             'id' => 'required|integer|min:1',
+            'slug' => 'nullable|string',
             'nombre' => 'required|string',
             'agencia.id' => 'required|integer|min:1',
             'agencia.nombre' => 'required|string',
@@ -80,6 +87,15 @@ class ProgramacionService
             'paquetes.*.precio' => 'required|numeric|min:0',
             'paquetes.*.personas_incluidas' => 'required|integer|min:1',
         ])->passes();
+    }
+
+    public function prepararDetallePublicado(array $respuesta): array
+    {
+        if ($respuesta['estado'] !== 200) {
+            abort(in_array($respuesta['estado'], [404, 429], true) ? $respuesta['estado'] : 503, $respuesta['mensaje']);
+        }
+
+        return $this->prepararDetalle($respuesta['datos']);
     }
 
     public function prepararDetalle(array $datos): array
@@ -110,7 +126,7 @@ class ProgramacionService
         }
 
         return [
-            'id' => $datos['id'], 'nombre' => $datos['nombre'],
+            'id' => $datos['id'], 'nombre' => $datos['nombre'], 'slug' => $datos['slug'] ?? null,
             'agencia_id' => $datos['agencia']['id'], 'agencia' => $datos['agencia']['nombre'],
             'destino_id' => $destino['id'], 'destino' => $destino['nombre'],
             'portada_destino' => $portada, 'galeria' => $galeria,

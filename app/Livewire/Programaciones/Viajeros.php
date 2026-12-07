@@ -2,7 +2,7 @@
 
 namespace App\Livewire\Programaciones;
 
-use App\Support\ProgramacionCatalogo;
+use App\Services\ProgramacionService;
 use App\Support\SeleccionSalida;
 use Livewire\Attributes\Layout;
 use Livewire\Attributes\Locked;
@@ -66,7 +66,9 @@ class Viajeros extends Component
 
     private function seleccionActual(): array
     {
-        $salida = ProgramacionCatalogo::buscar($this->agencia, $this->programacionId);
+        $servicio = app(ProgramacionService::class);
+        $respuesta = $servicio->obtenerDetalleViaje($this->agencia, (string) $this->programacionId);
+        $salida = $servicio->prepararDetallePublicado($respuesta);
 
         return SeleccionSalida::lineas(SeleccionSalida::cantidades($this->programacionId, $salida['paquetes']), $salida);
     }

@@ -3,7 +3,7 @@
 @php
     $url = route('programaciones.show', [
         'agencia' => $programacion['agencia_id'],
-        'programacion_id' => $programacion['id'],
+        'programacion_id' => $programacion['slug'] ?? $programacion['id'],
         'opcion' => $programacion['paquete_id'],
     ]);
 @endphp
