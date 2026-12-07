@@ -2,6 +2,7 @@
 
 namespace App\Providers;
 
+use App\Http\Middleware\VerifyLivewireOrigin;
 use App\Listeners\UpdateSessionOnAuth;
 use App\Support\ActionRateLimiter;
 use Illuminate\Auth\Events\Login;
@@ -49,6 +50,8 @@ class AppServiceProvider extends ServiceProvider
                 'web',
                 'throttle:livewire',
                 'cache.headers:no_store;private',
+                VerifyLivewireOrigin::class,
+
             ]);
         });
 
