@@ -11,7 +11,7 @@ use Livewire\Attributes\Locked;
 use Livewire\Component;
 
 #[Layout('layouts.home')]
-class Detalle extends Component
+class DetalleViaje extends Component
 {
     #[Locked]
     public int $agencia;
