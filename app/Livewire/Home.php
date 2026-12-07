@@ -43,7 +43,7 @@ class Home extends Component
                 'tipo' => 'Próxima salida',
                 'nombre' => $programacion['nombre'].' · '.$programacion['nombre_paquete'],
                 'detalle' => $programacion['destino'].' · '.$programacion['fecha'],
-                'url' => route('programaciones.show', ['slug' => $programacion['slug'], 'paquete' => $programacion['paquete_id']]),
+                'url' => route('programaciones.paquete', ['slug' => $programacion['slug'], 'paquete' => $programacion['paquete_id']]),
             ], $this->programaciones),
             ...array_map(fn (array $agencia) => [
                 'tipo' => 'Agencia',

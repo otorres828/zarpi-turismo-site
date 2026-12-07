@@ -43,6 +43,10 @@ class ProgramacionCatalogo
             $salida['paquetes'][$id]['imagen_card_url'] = asset($oferta['imagen_card_url'] ?? $oferta['imagen_url'] ?? $salida['imagen']);
         }
 
+        $destino = collect(config('home-turismo.destinos', []))->firstWhere('id', $salida['destino_id'] ?? 0);
+        $portada = $destino['imagen'] ?? $salida['imagen'];
+        $salida['portada_destino'] = asset($portada);
+        $salida['galeria'] = $destino['galeria'] ?? [['imagen' => $portada, 'alt' => $salida['destino']]];
         $salida['imagen_url'] = asset($salida['imagen']);
         $salida['imagen_banner_url'] = $bannerSalida;
         return $salida;
@@ -60,10 +64,11 @@ class ProgramacionCatalogo
     {
         $ofertas = [];
         foreach ($salidas as $salida) {
-            $datosSalida = array_diff_key($salida, ['paquetes' => true]);
+            $datosSalida = array_diff_key($salida, ['paquetes' => true, 'galeria' => true]);
             foreach ($salida['paquetes'] as $id => $paquete) {
                 $ofertas[] = [
                     ...$datosSalida,
+                    'total_paquetes' => count($salida['paquetes']),
                     'paquete_id' => (string) $id,
                     'nombre_paquete' => $paquete['nombre'],
                     'categoria' => $paquete['categoria'],

@@ -22,11 +22,12 @@ class SeleccionSalidaTest extends TestCase
         $salida['paquetes']['pareja']['categoria'] = 'cultural';
         config(['home-turismo.programaciones' => [$salida]]);
 
-        $home = $this->get('/')->assertOk()->assertSee('paquete=individual')->assertSee('paquete=pareja');
+        $home = $this->get('/')->assertOk()->assertSee('/paquetes/individual')->assertSee('/paquetes/pareja');
         $this->assertSame(2, substr_count($home->getContent(), 'class="offer-card"'));
         Livewire::test(Resultados::class)
+            ->assertSee('1</strong> de 1 resultados', false)
             ->set('categoriasSeleccionadas', ['cultural'])
-            ->assertSee('paquete=pareja')->assertSee('USD 250.00')
+            ->assertSee('opcion=pareja')->assertSee('USD 250.00')
             ->set('precioHasta', '200')->assertSee('0</strong> resultados', false);
         Livewire::withQueryParams(['paquete' => 'pareja'])
             ->test(Detalle::class, ['slug' => 'mochima-mar-adentro'])
@@ -49,11 +50,22 @@ class SeleccionSalidaTest extends TestCase
             ->call('guardar')->assertHasNoErrors();
         Livewire::test(Viajeros::class, ['slug' => $slug])->assertSet('nombres.pareja.1', 'Luz');
 
-        Livewire::test(Detalle::class, ['slug' => 'un-respiro-en-los-andes'])
+        Livewire::withQueryParams(['paquete' => 'doble'])->test(Detalle::class, ['slug' => 'un-respiro-en-los-andes'])
             ->assertDontSee('Continuar con los viajeros')->call('agregar')->assertSee('USD 240.00');
-        Livewire::test(Detalle::class, ['slug' => $slug])
+        Livewire::withQueryParams(['paquete' => 'individual'])->test(Detalle::class, ['slug' => $slug])
             ->assertSee('USD 385.00')->call('quitar', 'pareja')->assertDontSee('USD 385.00');
         $this->assertNull(session('turismo.viajeros.'.$slug.'.pareja'));
+    }
+
+    public function test_dos_vistas_comparten_seleccion_y_solo_la_general_tiene_galeria_y_pestanas(): void
+    {
+        $slug = 'canaima-una-historia-viva';
+        $this->get('/programaciones/'.$slug)->assertOk()->assertSee('Foto siguiente')
+            ->assertSee('role="tablist"', false);
+        Livewire::test(Detalle::class, ['slug' => $slug])->call('seleccionarPaquete', 'doble')
+            ->assertSet('paqueteId', 'doble')->call('agregar');
+        $this->get('/programaciones/'.$slug.'/paquetes/doble')->assertOk()
+            ->assertDontSee('role="tablist"', false)->assertSee('Continuar con los viajeros');
     }
 
     public function test_viajeros_sin_seleccion_regresa_al_detalle(): void

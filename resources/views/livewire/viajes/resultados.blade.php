@@ -37,7 +37,7 @@
                     <div wire:loading.remove>
                         <div class="home-results-grid home-results-grid-trips">
                             @forelse ($resultados as $programacion)
-                                <x-programaciones.tarjeta :programacion="$programacion" />
+                                <x-programaciones.tarjeta :programacion="$programacion" :general="true" />
                             @empty
                                 <div class="home-results-empty">
                                     <span class="material-symbols-outlined" aria-hidden="true">travel_explore</span>

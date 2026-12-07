@@ -64,3 +64,15 @@
 .program-travelers legend { padding-inline: 6px; font-weight: 700; }
 .program-travelers label { display: grid; gap: 4px; margin-block: 8px; }
 .program-travelers input { width: 100%; padding: 10px; border: 1px solid #b5c8d9; border-radius: 8px; font: inherit; }
+
+.gallery-toolbar, .departure-tabs { display: flex; align-items: center; gap: 8px; }
+.gallery-toolbar { justify-content: flex-end; padding-top: 6px; color: #284767; }
+.gallery-toolbar button { width: 44px; height: 44px; font-size: 24px; border-radius: 50%; }
+.gallery-toolbar button:hover { background: #e9f2fc; }
+.gallery-credits { margin-right: auto; }
+.gallery-credits a, .package-detail-link { color: #0c609c; text-decoration: underline; text-underline-offset: 3px; }
+.departure-tabs { overflow: auto; padding: 4px 2px 10px; border-bottom: 1px solid #dbe3ed; }
+.departure-tabs button { display: grid; flex: 0 0 auto; padding: 9px 16px; border-radius: 10px; text-align: start; border: 1px solid #cbd9e7; background: white; }
+.departure-tabs button[aria-selected=true] { background: #eaf4ff; color: #084e8d; border-color: #78a9dc; }
+.departure-tabs button span { font-size: 13px; }
+.package-detail-link { display: inline-block; margin-top: 16px; font-weight: 650; }

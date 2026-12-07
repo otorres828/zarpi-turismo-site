@@ -14,6 +14,7 @@ return [
     'programaciones' => [
         [
             'nombre' => 'Mochima, mar adentro',
+            'destino_id' => 1,
             'destino' => 'Mochima, Sucre',
             'categoria' => 'playa',
             'categoria_nombre' => 'Playa',
@@ -43,6 +44,7 @@ return [
         ],
         [
             'nombre' => 'Un respiro en los Andes',
+            'destino_id' => 2,
             'destino' => 'Mérida',
             'categoria' => 'montana',
             'categoria_nombre' => 'Montaña',
@@ -60,6 +62,7 @@ return [
         ],
         [
             'nombre' => 'Canaima, una historia viva',
+            'destino_id' => 3,
             'destino' => 'Canaima, Bolívar',
             'categoria' => 'cultural',
             'categoria_nombre' => 'Cultural',
@@ -85,6 +88,7 @@ return [
         ],
         [
             'nombre' => 'Sabores de la costa',
+            'destino_id' => 1,
             'destino' => 'Mochima, Sucre',
             'categoria' => 'gastronomico',
             'categoria_nombre' => 'Gastronómico',
@@ -102,6 +106,7 @@ return [
         ],
         [
             'nombre' => 'Encuentro entre montañas',
+            'destino_id' => 2,
             'destino' => 'Mérida',
             'categoria' => 'negocios',
             'categoria_nombre' => 'De negocios',
@@ -119,6 +124,7 @@ return [
         ],
         [
             'nombre' => 'Senderos que te retan',
+            'destino_id' => 2,
             'destino' => 'Sierra Nevada, Mérida',
             'categoria' => 'deportivo',
             'categoria_nombre' => 'Deportivo',
@@ -136,6 +142,7 @@ return [
         ],
         [
             'nombre' => 'Mérida a tu ritmo',
+            'destino_id' => 2,
             'destino' => 'Mérida',
             'categoria' => 'urbano',
             'categoria_nombre' => 'Urbano',
@@ -153,6 +160,7 @@ return [
         ],
         [
             'nombre' => 'Caribe para dos',
+            'destino_id' => 1,
             'destino' => 'Mochima, Sucre',
             'categoria' => 'playa',
             'categoria_nombre' => 'Playa',
@@ -191,6 +199,10 @@ return [
             'agencia_id' => 3,
             'agencia' => 'Orinoco Aventura',
             'nombre' => 'Canaima',
+            'galeria' => [
+                ['imagen' => 'assets/img/home/hero-turismo.png', 'alt' => 'Paisaje del Parque Nacional Canaima'],
+                ['imagen' => 'assets/img/home/salto-angel.webp', 'alt' => 'Vista del Salto Ángel', 'autor' => 'Benedict Adam', 'fuente' => 'https://commons.wikimedia.org/wiki/File:SaltoAngel3.jpg', 'licencia' => 'CC BY 2.0', 'licencia_url' => 'https://creativecommons.org/licenses/by/2.0/'],
+            ],
             'estado' => 'Bolívar',
             'imagen' => 'assets/img/home/hero-turismo.png',
         ],

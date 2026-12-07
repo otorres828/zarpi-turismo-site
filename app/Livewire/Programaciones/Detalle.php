@@ -21,15 +21,31 @@ class Detalle extends Component
     #[Locked]
     public string $paqueteId;
 
+    #[Locked]
+    public bool $vistaGeneral;
+
     public $cantidad = 1;
 
-    public function mount(string $slug): void
+    public function mount(string $slug, ?string $paquete = null): void
     {
         $this->slug = $slug;
         $this->programacion = ProgramacionCatalogo::buscar($slug);
-        $id = request()->query('paquete') ?? collect($this->programacion['paquetes'])->sortBy('precio')->keys()->first();
+        // Los enlaces anteriores al detalle individual incluían el paquete en la consulta.
+        $paqueteConsulta = request()->query('paquete');
+        abort_unless($paqueteConsulta === null || is_string($paqueteConsulta), 404);
+        $paquete ??= $paqueteConsulta;
+        $this->vistaGeneral = $paquete === null;
+        $id = $paquete ?? request()->query('opcion') ?? collect($this->programacion['paquetes'])->sortBy('precio')->keys()->first();
         abort_unless(is_scalar($id) && isset($this->programacion['paquetes'][$id]), 404);
         $this->paqueteId = (string) $id;
+    }
+
+    public function seleccionarPaquete(string $id): void
+    {
+        abort_unless($this->vistaGeneral && isset($this->programacion['paquetes'][$id]), 404);
+        $this->paqueteId = $id;
+        $this->cantidad = 1;
+        $this->resetValidation('cantidad');
     }
 
     public function agregar(): void

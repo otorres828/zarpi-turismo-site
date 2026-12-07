@@ -49,3 +49,4 @@ Route::livewire('/politicas-privacidad', PaginaLegal::class)->name('politicas-pr
 Route::livewire('/como-elegir-tu-viaje', ComoElegirViaje::class)->name('guia.viaje');
 Route::livewire('/programaciones/{slug}', Detalle::class)->name('programaciones.show');
 Route::livewire('/programaciones/{slug}/viajeros', Viajeros::class)->name('programaciones.viajeros');
+Route::livewire('/programaciones/{slug}/paquetes/{paquete}', Detalle::class)->name('programaciones.paquete');
