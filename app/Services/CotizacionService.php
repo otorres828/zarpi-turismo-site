@@ -18,6 +18,7 @@ class CotizacionService
         return OfertaPublica::publicadas()->select([
             'salida.id', 'salida.nombre', 'salida.salida_at', 'salida.fin_at',
             'destinos.id as destino_id', 'destinos.nombre as destino', 'destinos.foto_1', 'destinos.foto_2',
+            'destinos.foto_3', 'destinos.foto_4', 'destinos.foto_5', 'destinos.foto_6', 'destinos.foto_7', 'destinos.foto_8',
             'agencias.id as agencia_id', 'agencias.nombre as agencia',
             'oferta.id as opcion', 'oferta.precio', 'oferta.imagen', 'oferta.imagen_banner',
             'paquetes.id as paquete_id', 'paquetes.nombre as paquete', 'paquetes.personas_incluidas', 'paquetes.dias', 'paquetes.noches',
@@ -88,32 +89,40 @@ class CotizacionService
     public function obtenerDetalleViaje(int $agenciaId, string $programacion): array
     {
         $id = Str::afterLast($programacion, '-');
+
         if (! ctype_digit($id)) {
             return $this->error(404);
         }
+
         try {
             $consulta = $this->tarjetas()->where('salida.id', $id)->where('agencias.id', $agenciaId)
                 ->addSelect(['salida.capacidad_personas', 'salida.encuentro_json', 'salida.instrucciones',
                     'oferta.minimo_reserva', 'agencias.politicas as politicas_agencia',
-                    'destinos.foto_3', 'destinos.foto_4', 'destinos.foto_5', 'destinos.foto_6', 'destinos.foto_7', 'destinos.foto_8',
                     'paquetes.descripcion', 'paquetes.requisitos', 'paquetes.recomendaciones', 'paquetes.politicas',
                     'paquetes.edad_minima_meses', 'paquetes.edad_maxima_meses', 'paquetes.permite_ninos',
                     'paquetes.permite_infantes', 'paquetes.permite_infante_gratis', 'paquetes.edad_maxima_infante_meses',
                     'paquetes.edad_maxima_nino_meses', 'paquetes.edad_maxima_gratis_meses', 'paquetes.max_infantes_gratis',
                     'paquetes.condiciones_infantes', 'paquetes.extras_json', 'paquetes.duracion_minutos',
                 ])->selectSub(OfertaPublica::cuposRetenidos(), 'retenidos');
+
             $filas = $consulta->get();
+
             if ($filas->isEmpty()) {
                 return $this->error(404);
             }
+
             $salida = $this->salidas($filas)[0];
+
             if ($programacion !== (string) $salida['id'] && $programacion !== $salida['slug']) {
                 return $this->error(404);
             }
+
             $servicios = DB::connection(config('catalogo.conexion'))->table('paquete_servicios')
                 ->whereIn('paquete_id', $filas->pluck('paquete_id'))->orderBy('orden')->orderBy('id')
                 ->get(['paquete_id', 'nombre'])->groupBy('paquete_id');
+
             foreach ($filas as $i => $fila) {
+
                 $salida['paquetes'][$i] += Arr::only((array) $fila, [
                     'descripcion', 'requisitos', 'recomendaciones', 'duracion_minutos', 'edad_minima_meses', 'edad_maxima_meses',
                     'permite_ninos', 'permite_infantes', 'permite_infante_gratis', 'edad_maxima_infante_meses',
@@ -124,13 +133,16 @@ class CotizacionService
                     'servicios_incluidos' => $servicios->get($fila->paquete_id)?->pluck('nombre')->all() ?? [],
                     'minimo_reserva' => $fila->minimo_reserva ?? '0.00',
                 ];
+
             }
+
             $fila = $filas->first();
             $salida['cupos_disponibles'] = max(0, $fila->capacidad_personas - $fila->retenidos);
             $salida['encuentro'] = json_decode($fila->encuentro_json ?? 'null', true);
             $salida['instrucciones'] = $fila->instrucciones;
 
             return $this->exito($salida);
+            
         } catch (QueryException $e) {
             report($e);
             return $this->error(503);
@@ -158,7 +170,8 @@ class CotizacionService
                 ];
             }
             $destino = $salidas[$fila->id]['destino'];
-            $card = ImagenCatalogo::url('programaciones', $fila->agencia_id, $fila->imagen) ?? $destino['banners'][0] ?? $destino['portada'];
+            $card = ImagenCatalogo::url('programaciones', $fila->agencia_id, $fila->imagen)
+                ?? $destino['banners'][$destino['portada'] ? 0 : 1] ?? $destino['portada'];
             $salidas[$fila->id]['paquetes'][] = [
                 'id' => $fila->opcion, 'paquete_id' => $fila->paquete_id, 'nombre' => $fila->paquete, 'precio' => $fila->precio,
                 'personas_incluidas' => $fila->personas_incluidas, 'dias' => $fila->dias, 'noches' => $fila->noches,

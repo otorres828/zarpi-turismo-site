@@ -48,10 +48,15 @@ class DetalleViaje extends Component
     public function mount(int $agencia, string $programacion_id): void
     {
         $this->agencia = $agencia;
+
         $this->programacionId = $programacion_id;
+
         $opcion = $this->paqueteId ?? $this->paqueteAnterior ?? '';
+
         abort_unless(is_string($opcion) || is_int($opcion), 404);
+
         $this->paqueteId = (string) $opcion;
+
         $this->cargarCotizacion();
     }
 
@@ -59,6 +64,7 @@ class DetalleViaje extends Component
     {
         $servicio = app(CotizacionService::class);
         $respuesta = $servicio->obtenerDetalleViaje($this->agencia, $this->programacionId);
+        
         abort_if($respuesta['estado'] === 404, 404);
 
         $this->errorCotizacion = $respuesta['mensaje'];

@@ -21,7 +21,7 @@
         <div class="home-destination-grid">
 
             @forelse ($destinos as $destino)
-                <a class="home-destination" href="{{ route('home') }}#proximos-viajes" wire:navigate x-show="coincide(@js($destino['nombre'].' '.($destino['agencia'] ?? '').' '.($destino['estado'] ?? '')))" aria-label="Descubrir {{ $destino['nombre'] }} con {{ $destino['agencia'] ?? 'esta agencia' }}">
+                <a class="home-destination" href="{{ route('resultados', ['destino' => [$destino['id']]]) }}" wire:navigate x-show="coincide(@js($destino['nombre'].' '.($destino['agencia'] ?? '').' '.($destino['estado'] ?? '')))" aria-label="Descubrir {{ $destino['nombre'] }} con {{ $destino['agencia'] ?? 'esta agencia' }}">
                     @if ($destino['imagen_url'] ?? null)
                         <img src="{{ $destino['imagen_url'] }}" alt="Paisaje de {{ $destino['nombre'] }}" width="800" height="800" loading="lazy">
                     @else

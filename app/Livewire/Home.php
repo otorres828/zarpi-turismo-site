@@ -43,7 +43,7 @@ class Home extends Component
                 'tipo' => 'Destino',
                 'nombre' => $destino['nombre'],
                 'detalle' => $destino['estado'].' · '.$destino['agencia'],
-                'url' => route('home').'#destino-'.str($destino['nombre'])->slug(),
+                'url' => route('resultados', ['destino' => [$destino['id']]]),
             ], $this->destinos),
             ...array_map(fn (array $programacion) => [
                 'tipo' => 'Próxima salida',
@@ -55,7 +55,7 @@ class Home extends Component
                 'tipo' => 'Agencia',
                 'nombre' => $agencia['nombre'],
                 'detalle' => 'Agencia de turismo',
-                'url' => '/agencias/'.$agencia['id'],
+                'url' => route('agencias.show', $agencia['id']),
             ], $this->agencias),
         ];
     }

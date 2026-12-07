@@ -22,7 +22,7 @@
                         <input id="home-busqueda" name="busqueda" x-ref="busquedaHome" type="search" x-model="busqueda" @focus="mostrarSugerencias = true" @input="mostrarSugerencias = true" @keydown.escape="cerrarSugerencias()" placeholder="Un destino, una experiencia o una agencia…" maxlength="100" autocomplete="off" aria-autocomplete="list" aria-controls="home-sugerencias" :aria-expanded="mostrarSugerencias && busqueda.trim().length > 0">
 
                         <div id="home-sugerencias" class="home-autocomplete-results" x-show="mostrarSugerencias && busqueda.trim().length > 0" x-cloak role="listbox" aria-label="Sugerencias">
-                            <template x-for="sugerencia in sugerenciasDisponibles()" :key="sugerencia.tipo + sugerencia.nombre">
+                            <template x-for="sugerencia in sugerenciasDisponibles()" :key="sugerencia.url">
                                 <a class="home-autocomplete-option" role="option" :href="sugerencia.url" :aria-selected="false" wire:navigate @click="cerrarSugerencias()">
                                     <span class="material-symbols-outlined" aria-hidden="true" x-text="iconoSugerencia(sugerencia.tipo)"></span>
                                     <span><strong x-text="sugerencia.nombre"></strong><small x-text="sugerencia.detalle"></small></span>
