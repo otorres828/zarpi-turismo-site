@@ -54,6 +54,23 @@ class SeleccionSalidaTest extends TestCase
         Http::assertNothingSent();
     }
 
+    public function test_compartir_abre_la_programacion_con_el_paquete_elegido(): void
+    {
+        $parametros = ['agencia_id' => 2, 'programacion_id' => 'mochima-7'];
+        $individual = route('agencias.programaciones.show', $parametros + ['opcion' => 14]);
+        $pareja = route('agencias.programaciones.show', $parametros + ['opcion' => 24]);
+
+        Livewire::test(DetalleViaje::class, $parametros)
+            ->assertSee(rawurlencode($individual), false)
+            ->call('seleccionarPaquete', '24')
+            ->assertSee(rawurlencode($pareja), false)
+            ->assertDontSee(rawurlencode($individual), false);
+
+        $this->get($pareja)->assertOk()->assertSee('2 personas incluidas')
+            ->assertSee('https://www.facebook.com/sharer/sharer.php?u='.rawurlencode($pareja), false)
+            ->assertSee('value="'.$pareja.'"', false);
+    }
+
     public function test_la_url_selecciona_un_paquete_de_la_salida(): void
     {
         $this->get(self::RUTA.'?paquete=24')->assertOk()->assertSee('2 personas incluidas');

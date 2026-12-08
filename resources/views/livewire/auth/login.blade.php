@@ -28,6 +28,9 @@
             <h1 class="text-2xl font-extrabold">¡Bienvenido de nuevo!</h1>
             <p class="mb-7 mt-2 text-sm text-slate-500">Ingresa tus credenciales para gestionar tus pasajes.</p>
 
+            @if (session('clave-actualizada'))
+                <p role="status" class="mb-5 rounded-lg bg-blue-50 p-3 text-sm text-blue-900">{{ session('clave-actualizada') }}</p>
+            @endif
             <x-login.form />
 
         </div>

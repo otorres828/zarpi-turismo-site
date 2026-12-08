@@ -1,5 +1,5 @@
 {{-- Contenedor de la cuenta del viajero, compartido por perfil, reservas y detalle. --}}
-@props(['titulo', 'seccion' => 'reservas', 'volver' => false])
+@props(['titulo', 'seccion' => 'reservas', 'padre' => null])
 @section('title', $titulo)
 @push('styles')
     @vite('resources/css/perfil.css')
@@ -8,11 +8,13 @@
 <div class="zarpi-home">
     <x-home.header />
     <main class="viajero-page">
-        <div class="viajero-container">
-            <x-perfil.navegacion :seccion="$seccion" />
+        <div @class(['viajero-container', 'cuenta-portada' => $seccion === 'inicio'])>
+            @if ($seccion !== 'inicio')
+                <x-perfil.navegacion :seccion="$seccion" />
+            @endif
             <section class="viajero-content" aria-labelledby="cuenta-titulo">
-                @if ($volver)
-                    <a class="viajero-back" href="{{ route('mis-reservas.index') }}" wire:navigate>← Mis reservas</a>
+                @if ($seccion !== 'inicio')
+                    <x-perfil.migas :$titulo :$padre />
                 @endif
                 <h1 id="cuenta-titulo">{{ $titulo }}</h1>
                 {{ $slot }}

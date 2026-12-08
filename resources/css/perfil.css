@@ -80,6 +80,29 @@
     border-radius: 14px;
     padding: clamp(18px, 3vw, 32px);
 }
+.cuenta-portada { display: block; max-width: 680px; }
+.cuenta-portada .cuenta-sidebar { position: static; max-height: none; overflow: visible; }
+.cuenta-portada .cuenta-menu { gap: 10px; }
+.cuenta-portada .cuenta-menu a {
+    min-height: 74px;
+    padding: 12px 16px;
+    border: 1px solid #dce6ef;
+    border-radius: 12px;
+    color: #102746;
+}
+.cuenta-portada .cuenta-icono {
+    display: grid; place-items: center; flex: none;
+    width: 38px; height: 38px; border-radius: 10px;
+    background: #edf5ff; color: #0b64aa;
+}
+.cuenta-portada .cuenta-menu small { display: block; margin-top: 3px; color: #53687e; font-size: 14px; font-weight: 400; }
+.cuenta-flecha { margin-inline-start: auto; color: #497390; }
+.cuenta-migas { margin-bottom: 12px; font-size: 14px; }
+.cuenta-migas ol { display: flex; flex-wrap: wrap; align-items: center; gap: 2px 6px; }
+.cuenta-migas li { display: inline-flex; align-items: center; gap: 6px; min-width: 0; color: #53687e; }
+.cuenta-migas a { padding-block: 6px; color: #075da3; font-weight: 650; }
+.cuenta-migas a:hover { text-decoration: underline; }
+.cuenta-migas .material-symbols-outlined { font-size: 15px; }
 .cuenta-ficha-head, .viajero-row, .viajero-total, .viajero-linea, .cuenta-botones {
     display: flex;
     flex-wrap: wrap;
@@ -122,6 +145,18 @@
 .viajero-fields input { width: 100%; display: block; margin-top: 6px; }
 .viajero-fields small { color: #ffdecb; }
 .cuenta-botones { margin-top: 22px; justify-content: start; }
+.cuenta-dato { position: relative; }
+.cuenta-enlace-dato { display: flex; align-items: center; justify-content: space-between; gap: 12px; color: inherit; }
+.cuenta-enlace-dato::after { content: ""; position: absolute; inset: 0; }
+.cuenta-enlace-dato:focus-visible::after { outline: 2px solid white; outline-offset: 2px; border-radius: 6px; }
+.cuenta-enlace-dato:hover { text-decoration: underline; }
+.cuenta-instruccion { margin: 0 0 22px; color: #e0effd; }
+.cuenta-credenciales { grid-template-columns: minmax(0, 1fr); }
+.cuenta-clave { position: relative; }
+.cuenta-clave input { padding-inline-end: 50px; }
+.cuenta-clave button { position: absolute; inset: 0 0 0 auto; width: 44px; display: grid; place-items: center; color: #244563; }
+.cuenta-ayuda, .cuenta-credenciales small { display: block; margin-top: 5px; font-size: 14px; }
+.cuenta-ayuda { color: #d0e7fb; }
 .cuenta-confirmacion { color: #166248; padding-top: 12px; }
 .viajero-panel, .reservas-lista { border: 1px solid #dce6ef; background: white; margin-bottom: 16px; }
 .viajero-panel p, .viajero-meta, .viajero-datos dt, .reserva-fila p { color: #53687e; }
@@ -179,6 +214,16 @@
 .reservas-vacio { padding-block: 36px; background: #f5f8fc; }
 .reservas-vacio > .material-symbols-outlined { color: #0b69b0; margin-bottom: 12px; }
 
+.reserva-banners {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 250px), 1fr));
+    gap: 12px;
+    margin: 0 0 18px;
+}
+.reserva-banners figure { margin: 0; min-width: 0; }
+.reserva-banners img { display: block; width: 100%; aspect-ratio: 3 / 1; object-fit: cover; border-radius: 10px; }
+.reserva-banners figcaption { margin-top: 5px; color: #395069; font-size: 14px; font-weight: 600; }
+
 .comprobante-pasajero, .comprobante-unidad, .comprobante-condiciones {
     padding: 18px 0;
     border-top: 1px solid #dce6ef;
@@ -199,17 +244,7 @@
 
 @media (max-width: 760px) {
     .viajero-container { grid-template-columns: minmax(0, 1fr); gap: 24px; }
-    .cuenta-saludo { padding: 12px 16px; }
-    .cuenta-menu { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 8px; }
-    .cuenta-menu a, .cuenta-menu button {
-        gap: 6px;
-        padding-inline: 8px;
-        border-inline-start: 0;
-        border-bottom: 3px solid transparent;
-        font-size: 14px;
-    }
-    .cuenta-menu [aria-current] { border-bottom-color: #ff7417; }
-    .cuenta-menu form { margin: 0; padding: 0; border: 0; }
+    .viajero-container > .cuenta-sidebar { display: none; }
 }
 @media (max-width: 480px) {
     .viajero-page { padding: 20px 16px 32px; }

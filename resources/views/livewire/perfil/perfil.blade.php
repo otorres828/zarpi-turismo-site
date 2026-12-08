@@ -28,7 +28,8 @@
             <dl class="cuenta-filas">
                 <x-perfil.dato etiqueta="Nombres" icono="person" :valor="$nombre" />
                 <x-perfil.dato etiqueta="Apellidos" icono="badge" :valor="$apellido" />
-                <x-perfil.dato etiqueta="Correo electrónico" icono="mail" :valor="auth('web')->user()->email" />
+                <x-perfil.dato etiqueta="Correo electrónico" icono="mail" :valor="auth('web')->user()->email" :url="route('perfil.correo')" />
+                <x-perfil.dato etiqueta="Contraseña" icono="lock" valor="••••••••" :url="route('perfil.clave')" />
             </dl>
         @endif
     </div>

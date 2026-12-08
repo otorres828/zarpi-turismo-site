@@ -15,6 +15,30 @@
 .package-departure span { font-size: 20px; color: #0869b8; }
 .package-body { padding-top: 14px; }
 .package-body h2, .program-related h2 { margin: 0 0 14px; font-size: clamp(23px, 2.3vw, 30px); font-weight: 750; letter-spacing: -.025em; line-height: 1.2; }
+
+.package-heading { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.package-heading h2 { margin: 0; }
+.package-share { position: relative; flex: none; }
+.package-share-trigger {
+    display: grid; place-items: center; width: 44px; height: 44px;
+    border: 1px solid #ccdcec; border-radius: 50%; background: white; color: #0869b8;
+}
+.package-share-trigger:is(:hover, [aria-expanded="true"]) { background: #edf5ff; }
+.package-share-panel {
+    position: absolute; z-index: 5; inset-inline-end: 0; top: calc(100% + 6px);
+    width: 188px; max-width: calc(100vw - 32px); padding: 5px;
+    background: white; border: 1px solid #dbe3ed; border-radius: 12px; box-shadow: 0 8px 24px #10274622;
+}
+.package-share-panel :is(a, button) {
+    display: flex; align-items: center; gap: 10px; width: 100%; min-height: 44px;
+    padding: 6px 10px; border-radius: 8px; color: #102746; font-size: 15px;
+}
+.package-share-panel :is(a, button):is(:hover, :focus-visible) { background: #edf5ff; }
+.package-share-panel .material-symbols-outlined, .package-share-brand { width: 20px; text-align: center; font-size: 20px; }
+.package-share-brand { font-family: system-ui, sans-serif; font-weight: 700; }
+.package-share-manual { display: block; padding: 6px 10px; font-size: 13px; }
+.package-share-manual input { width: 100%; border: 1px solid #ccdcec; border-radius: 4px; padding: 4px; }
+
 .package-body h3 { margin: 20px 0 6px; font-size: 17px; font-weight: 700; }
 .package-body p, .package-body li { color: #395069; line-height: 1.6; font-size: 16px; white-space: pre-line; }
 .package-body ul { padding-left: 22px; list-style: disc; }

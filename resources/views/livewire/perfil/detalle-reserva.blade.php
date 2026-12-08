@@ -1,11 +1,12 @@
 {{-- Comprobante privado de la compra con sus pasajeros, boletos y paquetes. --}}
-<x-perfil.pagina :titulo="'Reserva '.$reserva->codigo_referencia" volver>
+<x-perfil.pagina :titulo="'Reserva '.$reserva->codigo_referencia" :padre="['mis-reservas.index', 'Mis reservas']">
     <section class="viajero-panel">
         <div class="viajero-row">
             <h2>{{ $viaje['nombre'] ?? 'Viaje reservado' }}</h2>
             <x-perfil.estado-reserva :reserva="$reserva" />
         </div>
         <p>{{ collect([data_get($reserva->snapshot_json, 'destino.nombre'), data_get($reserva->snapshot_json, 'agencia.nombre')])->filter()->implode(' · ') }}</p>
+        <x-perfil.banners-reserva :$banners />
         <dl class="viajero-datos">
             @if (!empty($reserva->comprador_json['nombre']))
                 <div><dt>Comprador</dt><dd>{{ $reserva->comprador_json['nombre'] }}</dd></div>

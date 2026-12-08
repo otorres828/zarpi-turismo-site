@@ -3,6 +3,8 @@
 namespace App\Livewire\Perfil;
 
 use App\Models\Reserva;
+use App\Support\ImagenCatalogo;
+use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\Auth;
 use Livewire\Attributes\Layout;
 use Livewire\Attributes\Locked;
@@ -37,6 +39,7 @@ class DetalleReserva extends Component
         return view('livewire.perfil.detalle-reserva', [
             'reserva' => $reserva,
             'viaje' => $reserva->snapshot_json['programacion'] ?? [],
+            'banners' => $this->bannersComprados($reserva, $paquetes),
             'paquetes' => $paquetes,
             'contenidos' => $paquetes->keyBy('programacion_paquete_id'),
             'unidades' => $reserva->unidadesCompradas->keyBy('id'),
@@ -44,5 +47,32 @@ class DetalleReserva extends Component
             'fuente' => $fuente,
             'pagos' => $pagos,
         ]);
+    }
+
+    private function bannersComprados(Reserva $reserva, Collection $paquetes): Collection
+    {
+        $nombres = $paquetes->pluck('nombre', 'programacion_paquete_id');
+        $ofertas = $reserva->unidadesCompradas->pluck('programacion_paquete_id')
+            ->concat($nombres->keys())->filter()->unique();
+
+        if ($ofertas->isEmpty() || ! $reserva->programacion_id || ! $reserva->agencia_id) {
+            return collect();
+        }
+
+        $archivos = $reserva->getConnection()->table('programacion_paquetes')
+            ->where('programacion_id', $reserva->programacion_id)
+            ->whereIn('id', $ofertas)
+            ->whereNotNull('imagen_banner')
+            ->pluck('imagen_banner', 'id');
+
+        $banners = collect();
+        foreach ($ofertas as $id) {
+            $url = ImagenCatalogo::url('programaciones', $reserva->agencia_id, $archivos->get($id));
+            if ($url !== null) {
+                $banners->push(['url' => $url, 'nombre' => $nombres->get($id)]);
+            }
+        }
+
+        return $banners;
     }
 }

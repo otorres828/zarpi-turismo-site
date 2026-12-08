@@ -29,6 +29,8 @@ class CuentaViajeroTest extends TestCase
         Schema::create('reservas', function (Blueprint $table) {
             $table->id();
             $table->unsignedInteger('usuario_id')->nullable();
+            $table->unsignedInteger('programacion_id')->nullable();
+            $table->unsignedInteger('agencia_id')->nullable();
             $table->string('codigo_referencia');
             $table->json('snapshot_json');
             $table->integer('estado_pago');
@@ -41,6 +43,11 @@ class CuentaViajeroTest extends TestCase
             $table->decimal('monto_paquete')->nullable();
             $table->decimal('tasa_servicio')->default(0);
             $table->decimal('descuento_aplicado')->default(0);
+        });
+        Schema::create('programacion_paquetes', function (Blueprint $table) {
+            $table->id();
+            $table->unsignedInteger('programacion_id');
+            $table->string('imagen_banner')->nullable();
         });
         Schema::create('reserva_paquetes', function (Blueprint $table) {
             $table->id();
@@ -80,6 +87,64 @@ class CuentaViajeroTest extends TestCase
         });
     }
 
+    public function test_el_viajero_puede_cambiar_su_correo_y_su_clave_desde_el_perfil(): void
+    {
+        $usuario = User::create([
+            'name' => 'Ana', 'lastname' => 'Gil', 'email' => 'ana@example.test', 'password' => 'Inicial123',
+        ]);
+        $this->actingAs($usuario);
+        $this->get(route('perfil'))->assertSee(route('perfil.correo'))->assertSee(route('perfil.clave'));
+        $this->get(route('perfil.correo'))->assertOk()->assertSee('Nuevo correo electrónico');
+        $this->get(route('perfil.clave'))->assertOk()->assertSee('Confirmar nueva contraseña');
+        $this->patch(route('perfil.correo.actualizar'), [
+            'email' => 'VIAJES@example.test', 'current_password' => 'Inicial123',
+        ])->assertRedirect(route('perfil'));
+        $this->assertAuthenticatedAs($usuario);
+        $this->get(route('perfil'))->assertSee('viajes@example.test');
+        $this->patch(route('perfil.clave.actualizar'), [
+            'current_password' => 'Inicial123', 'password' => 'Segunda456', 'password_confirmation' => 'Segunda456',
+        ])->assertRedirect(route('login'));
+        $this->assertGuest('web');
+        $this->get(route('login'))->assertOk()->assertSee('Inicia sesión con tu nueva contraseña');
+        $login = app(\App\Services\AutenticacionService::class);
+        $this->assertArrayHasKey('password', $login->ingresar('ana@example.test', 'Segunda456'));
+        $this->assertArrayHasKey('password', $login->ingresar('viajes@example.test', 'Inicial123'));
+        $this->assertSame([], $login->ingresar('viajes@example.test', 'Segunda456'));
+        $this->assertAuthenticatedAs($usuario);
+    }
+
+    public function test_los_cambios_de_credenciales_validan_al_titular_y_los_nuevos_datos(): void
+    {
+        $usuario = User::create([
+            'name' => 'Ana', 'lastname' => 'Gil', 'email' => 'ana@example.test', 'password' => 'Inicial123',
+        ]);
+        User::create(['name' => 'Luis', 'lastname' => 'Sol', 'email' => 'luis@example.test']);
+        foreach (['perfil.correo', 'perfil.clave'] as $ruta) {
+            $this->get(route($ruta))->assertRedirect(route('login'));
+            $this->patch(route($ruta.'.actualizar'))->assertRedirect(route('login'));
+        }
+
+        $this->actingAs($usuario);
+        $this->patch(route('perfil.correo.actualizar'), [
+            'email' => 'otra@example.test', 'current_password' => 'Incorrecta',
+        ])->assertSessionHasErrors('current_password')->assertSessionMissing('_old_input.current_password');
+        $this->patch(route('perfil.correo.actualizar'), [
+            'email' => 'LUIS@example.test', 'current_password' => 'Inicial123',
+        ])->assertSessionHasErrors('email');
+        foreach ([
+            ['Incorrecta', 'Segunda456', 'Segunda456', 'current_password'],
+            ['Inicial123', 'abc', 'abc', 'password'],
+            ['Inicial123', 'Segunda456', 'Distinta789', 'password'],
+        ] as [$actual, $nueva, $confirmacion, $error]) {
+            $this->patch(route('perfil.clave.actualizar'), [
+                'current_password' => $actual, 'password' => $nueva, 'password_confirmation' => $confirmacion,
+            ])->assertSessionHasErrors($error)->assertSessionMissing('_old_input.password');
+        }
+        $this->assertSame('ana@example.test', $usuario->fresh()->email);
+        $this->assertTrue(\Illuminate\Support\Facades\Hash::check('Inicial123', $usuario->fresh()->password));
+        $this->assertAuthenticatedAs($usuario);
+    }
+
     public function test_paginacion_de_reservas_conserva_el_estado_en_los_enlaces(): void
     {
         $usuario = User::create(['name' => 'Ana', 'lastname' => 'Gil', 'email' => 'ana@example.test']);
@@ -103,9 +168,25 @@ class CuentaViajeroTest extends TestCase
             ->assertSee('VIAJE-12-REF')->assertDontSee('Paginación de mis reservas');
     }
 
+    public function test_la_portada_de_cuenta_y_las_migas_conectan_los_apartados(): void
+    {
+        $usuario = User::create(['name' => 'Ana', 'lastname' => 'Gil', 'email' => 'ana@example.test']);
+        $this->actingAs($usuario);
+        $this->get(route('cuenta.index'))->assertOk()->assertSee('¡Hola, Ana Gil!')
+            ->assertSeeInOrder(['Secciones de mi cuenta', route('perfil'), route('mis-reservas.index'), route('cuenta.salir')])
+            ->assertDontSee('Información personal')->assertDontSee('Ruta de la cuenta');
+        foreach (['perfil', 'mis-reservas.index'] as $apartado) {
+            $this->get(route($apartado))->assertOk()->assertSeeInOrder(['Ruta de la cuenta', route('cuenta.index')]);
+        }
+        foreach (['perfil.correo', 'perfil.clave'] as $apartado) {
+            $this->get(route($apartado))->assertOk()
+                ->assertSeeInOrder(['Ruta de la cuenta', route('cuenta.index'), route('perfil')]);
+        }
+    }
+
     public function test_se_requiere_ingresar_para_ver_la_cuenta(): void
     {
-        foreach ([route('perfil'), route('mis-reservas.index'), route('mis-reservas.show', 1)] as $url) {
+        foreach ([route('cuenta.index'), route('perfil'), route('mis-reservas.index'), route('mis-reservas.show', 1)] as $url) {
             $this->get($url)->assertRedirect(route('login'));
         }
     }
@@ -124,6 +205,42 @@ class CuentaViajeroTest extends TestCase
         $this->get(route('mis-reservas.index'))->assertOk()->assertSee('Aún no tienes reservas');
         $this->post(route('cuenta.salir'))->assertRedirect(route('home'));
         $this->assertGuest('web');
+    }
+
+    public function test_el_detalle_muestra_un_banner_por_oferta_comprada_que_tenga_imagen(): void
+    {
+        $usuario = User::create(['name' => 'Ana', 'lastname' => 'Gil', 'email' => 'ana@example.test']);
+        $this->actingAs($usuario);
+        config(['catalogo.media_url' => 'https://fotos.example.test']);
+
+        foreach ([41 => 'costa.jpg', 42 => 'islas.jpg', 43 => null, 44 => 'otra.jpg'] as $id => $archivo) {
+            DB::table('programacion_paquetes')->insert(['id' => $id, 'programacion_id' => 7, 'imagen_banner' => $archivo]);
+        }
+        $id = DB::table('reservas')->insertGetId([
+            'usuario_id' => $usuario->id, 'agencia_id' => 2, 'programacion_id' => 7, 'codigo_referencia' => 'WEB-BANNERS',
+            'estado_pago' => 2, 'fecha_compra' => now(), 'monto_total' => 320,
+            'snapshot_json' => json_encode(['paquetes_comprados' => [
+                ['programacion_paquete_id' => 41, 'nombre' => 'Costa', 'cantidad' => 2],
+                ['programacion_paquete_id' => 42, 'nombre' => 'Islas', 'cantidad' => 1],
+                ['programacion_paquete_id' => 43, 'nombre' => 'Sendero', 'cantidad' => 1],
+            ]]),
+        ]);
+        $url = route('mis-reservas.show', $id);
+        $base = 'https://fotos.example.test/programaciones/2/';
+        $this->get($url)->assertOk()->assertSee($base.'costa.jpg')->assertSee($base.'islas.jpg')
+            ->assertSee('Sendero')->assertDontSee('otra.jpg');
+
+        foreach ([41, 41, 42, 43] as $indice => $oferta) {
+            DB::table('reserva_paquetes')->insert([
+                'reserva_id' => $id, 'programacion_paquete_id' => $oferta, 'numero' => $indice + 1,
+                'personas_incluidas' => 1, 'precio' => 80,
+            ]);
+        }
+        $pagina = $this->get($url)->assertOk()->assertSee($base.'islas.jpg')->assertSee('Paquete #4 · Sendero');
+        $this->assertSame(1, substr_count($pagina->getContent(), $base.'costa.jpg'));
+
+        DB::table('programacion_paquetes')->whereIn('id', [41, 42])->update(['imagen_banner' => null]);
+        $this->get($url)->assertOk()->assertDontSee('class="reserva-banners"', false)->assertSee('Paquete #4 · Sendero');
     }
 
     public function test_comprobante_asocia_pasajeros_y_paquetes_y_solo_emite_qr_para_la_compra_pagada(): void
@@ -161,7 +278,9 @@ class CuentaViajeroTest extends TestCase
         ]);
 
         $url = route('mis-reservas.show', $reservaId);
-        $respuesta = $this->get($url)->assertOk()->assertSeeInOrder([
+        $respuesta = $this->get($url)->assertOk()
+            ->assertSeeInOrder(['Ruta de la cuenta', route('cuenta.index'), route('mis-reservas.index'), 'Reserva WEBPROPIA'])
+            ->assertSeeInOrder([
             'Sol Gil', 'Paquete #1 · Costa', 'V-1001', 'SolAB123',
             'Luna Gil', 'Paquete #2 · Islas', 'V-1002', 'LunaX456',
         ])->assertSee('Ana María Gil')->assertSee('Llegar a las ocho')->assertSee('Muelle 1')

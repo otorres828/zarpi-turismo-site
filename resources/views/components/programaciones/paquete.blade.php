@@ -2,7 +2,10 @@
 @props(['paquete', 'programacion'])
 
 <section class="package-body" aria-labelledby="package-title">
-    <h2 id="package-title">Sobre este paquete</h2>
+    <div class="package-heading">
+        <h2 id="package-title">Sobre este paquete</h2>
+        <x-programaciones.compartir-paquete :programacion="$programacion" :paquete="$paquete" />
+    </div>
     <dl class="package-facts">
         <div><dt>Fecha y hora de inicio</dt><dd>{{ $programacion['salida_at'] }}</dd></div>
         <div><dt>Fecha y hora de finalización</dt><dd>{{ $programacion['fin_at'] }}</dd></div>
