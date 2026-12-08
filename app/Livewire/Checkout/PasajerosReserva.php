@@ -50,6 +50,7 @@ class PasajerosReserva extends Component
     {
         return view('livewire.checkout.pasajeros-reserva', [
             'correoUsuario' => Auth::guard('web')->user()->email,
+            'viajeros' => $this->reserva ? $this->cargarViajeros() : [],
         ]);
     }
 

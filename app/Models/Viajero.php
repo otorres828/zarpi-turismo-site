@@ -42,6 +42,19 @@ class Viajero extends ModelHelper
         ];
     }
 
+    public function datosDeLista(): array
+    {
+        return [
+            'id' => $this->id,
+            'nombre' => $this->nombre,
+            'apellido' => $this->apellido,
+            'tipoDocumento' => $this->tipo_documento,
+            'documento' => $this->documento_identidad,
+            'fechaNacimiento' => $this->fecha_nacimiento?->format('Y-m-d'),
+            'tipo' => $this->tipo_pasajero,
+        ];
+    }
+
     public function usuario(): BelongsTo
     {
         return $this->belongsTo(User::class, 'usuario_id');

@@ -2,6 +2,7 @@
 
 namespace Tests\Feature;
 
+use App\Livewire\Perfil\Credenciales;
 use App\Livewire\Perfil\MisReservas;
 use App\Livewire\Perfil\Perfil;
 use App\Models\User;
@@ -95,18 +96,23 @@ class CuentaViajeroTest extends TestCase
         ]);
         $this->actingAs($usuario);
         $this->get(route('perfil'))->assertSee(route('perfil.correo'))->assertSee(route('perfil.clave'));
-        $this->get(route('perfil.correo'))->assertOk()->assertSee('Nuevo correo electrónico');
-        $this->get(route('perfil.clave'))->assertOk()->assertSee('Confirmar nueva contraseña');
-        $this->patch(route('perfil.correo.actualizar'), [
-            'email' => 'VIAJES@example.test', 'current_password' => 'Inicial123',
-        ])->assertRedirect(route('perfil'));
+        $this->get(route('perfil.correo'))->assertOk()->assertSeeLivewire('perfil.credenciales')
+            ->assertSee('Nuevo correo electrónico')->assertDontSee('Confirmar nueva contraseña');
+        $this->get(route('perfil.clave'))->assertOk()->assertSeeLivewire('perfil.credenciales')
+            ->assertSee('Confirmar nueva contraseña')->assertDontSee('Nuevo correo electrónico');
+
+        Livewire::test(Credenciales::class)
+            ->set('email', 'VIAJES@example.test')
+            ->call('actualizarCorreo', 'Inicial123')->assertHasNoErrors()->assertRedirect(route('perfil'));
         $this->assertAuthenticatedAs($usuario);
         $this->get(route('perfil'))->assertSee('viajes@example.test');
-        $this->patch(route('perfil.clave.actualizar'), [
-            'current_password' => 'Inicial123', 'password' => 'Segunda456', 'password_confirmation' => 'Segunda456',
-        ])->assertRedirect(route('login'));
+
+        Livewire::test(Credenciales::class)
+            ->call('actualizarClave', 'Inicial123', 'Segunda456', 'Segunda456')
+            ->assertHasNoErrors()->assertRedirect(route('login'));
         $this->assertGuest('web');
         $this->get(route('login'))->assertOk()->assertSee('Inicia sesión con tu nueva contraseña');
+
         $login = app(\App\Services\AutenticacionService::class);
         $this->assertArrayHasKey('password', $login->ingresar('ana@example.test', 'Segunda456'));
         $this->assertArrayHasKey('password', $login->ingresar('viajes@example.test', 'Inicial123'));
@@ -122,28 +128,41 @@ class CuentaViajeroTest extends TestCase
         User::create(['name' => 'Luis', 'lastname' => 'Sol', 'email' => 'luis@example.test']);
         foreach (['perfil.correo', 'perfil.clave'] as $ruta) {
             $this->get(route($ruta))->assertRedirect(route('login'));
-            $this->patch(route($ruta.'.actualizar'))->assertRedirect(route('login'));
         }
 
         $this->actingAs($usuario);
-        $this->patch(route('perfil.correo.actualizar'), [
-            'email' => 'otra@example.test', 'current_password' => 'Incorrecta',
-        ])->assertSessionHasErrors('current_password')->assertSessionMissing('_old_input.current_password');
-        $this->patch(route('perfil.correo.actualizar'), [
-            'email' => 'LUIS@example.test', 'current_password' => 'Inicial123',
-        ])->assertSessionHasErrors('email');
+        Livewire::test(Credenciales::class)
+            ->set('email', 'otra@example.test')
+            ->call('actualizarCorreo', 'Incorrecta123')->assertHasErrors('current_password')->assertDontSee('Incorrecta123')
+            ->set('email', 'LUIS@example.test')
+            ->call('actualizarCorreo', 'Inicial123')->assertHasErrors('email')->assertHasNoErrors('current_password');
+        $clave = Livewire::test(Credenciales::class);
         foreach ([
-            ['Incorrecta', 'Segunda456', 'Segunda456', 'current_password'],
-            ['Inicial123', 'abc', 'abc', 'password'],
+            ['Incorrecta123', 'Segunda456', 'Segunda456', 'current_password'],
+            ['Inicial123', 'abcdefgh', 'abcdefgh', 'password'],
             ['Inicial123', 'Segunda456', 'Distinta789', 'password'],
         ] as [$actual, $nueva, $confirmacion, $error]) {
-            $this->patch(route('perfil.clave.actualizar'), [
-                'current_password' => $actual, 'password' => $nueva, 'password_confirmation' => $confirmacion,
-            ])->assertSessionHasErrors($error)->assertSessionMissing('_old_input.password');
+            $clave->call('actualizarClave', $actual, $nueva, $confirmacion)
+                ->assertHasErrors($error)->assertDontSee($actual)->assertDontSee($nueva);
         }
         $this->assertSame('ana@example.test', $usuario->fresh()->email);
         $this->assertTrue(\Illuminate\Support\Facades\Hash::check('Inicial123', $usuario->fresh()->password));
         $this->assertAuthenticatedAs($usuario);
+    }
+
+    public function test_las_acciones_livewire_de_credenciales_comparten_el_limite_de_intentos(): void
+    {
+        $usuario = User::create([
+            'name' => 'Ana', 'lastname' => 'Gil', 'email' => 'ana@example.test', 'password' => 'Inicial123',
+        ]);
+        $this->actingAs($usuario);
+        $pantalla = Livewire::test(Credenciales::class)->set('email', 'nuevo@example.test');
+        for ($intento = 0; $intento < 6; $intento++) {
+            $pantalla->call('actualizarCorreo', 'Incorrecta123')->assertHasErrors('current_password');
+        }
+
+        $pantalla->call('actualizarClave', 'Inicial123', 'Segunda456', 'Segunda456')->assertStatus(429);
+        $this->assertTrue(\Illuminate\Support\Facades\Hash::check('Inicial123', $usuario->fresh()->password));
     }
 
     public function test_paginacion_de_reservas_conserva_el_estado_en_los_enlaces(): void

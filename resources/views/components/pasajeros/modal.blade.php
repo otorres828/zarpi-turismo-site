@@ -1,9 +1,7 @@
-{{-- Modal compartido para registrar, editar o quitar a un viajero. --}}
-@props(['persona' => 'pasajero'])
+{{-- Modal para registrar o editar un viajero guardado en la cuenta. --}}
 
 <dialog
     x-ref="modalPasajero"
-    data-persona="{{ $persona }}"
     wire:ignore.self
     x-bind:class="{ 'cerrando': cerrandoModal }"
     x-on:cancel.prevent="cerrarFormulario()"
@@ -19,7 +17,7 @@
             <div>
 
                 <h2 id="passenger-modal-title" tabindex="-1" autofocus class="text-xl font-bold sm:text-2xl">
-                    <span x-text="indiceEdicion === null ? 'Agregar {{ $persona }}' : 'Editar {{ $persona }}'"></span>
+                    <span x-text="indiceEdicion === null ? 'Agregar viajero' : 'Editar viajero'"></span>
                 </h2>
 
                 <p id="passenger-modal-description" class="mt-2 text-sm text-slate-500 dark:text-slate-400">
@@ -237,37 +235,15 @@
                     wire:loading.attr="disabled"
                     class="min-h-11 rounded-lg boton-naranja px-5 py-3 text-sm font-bold text-white disabled:opacity-50"
                 >
-                    <span x-text="indiceEdicion === null ? 'Agregar {{ $persona }}' : 'Guardar cambios'"></span>
+                    <span x-text="indiceEdicion === null ? 'Agregar viajero' : 'Guardar cambios'"></span>
                 </button>
 
                 
 
-                    <button
-                        type="button"
-                        x-show="indiceEdicion !== null" x-on:click="confirmarEliminar(indiceEdicion)"
-                        x-bind:disabled="procesando || cerrandoModal"
-                        wire:loading.attr="disabled"
-                        class="flex min-h-11 items-center gap-1.5 rounded-lg px-2 text-sm font-medium text-red-600 hover:bg-red-50 dark:text-red-400 dark:hover:bg-red-950"
-                    >
-                        <span class="material-symbols-outlined text-lg" aria-hidden="true">
-                            delete
-                        </span>
-
-                        Eliminar {{ $persona }}
-                    </button>
-
-
-
-                    <button
-                        type="button"
-                        x-show="indiceEdicion === null" x-on:click="cerrarFormulario()"
-                        class="min-h-11 rounded-lg px-3 text-sm font-semibold text-slate-500 hover:bg-slate-100 dark:hover:bg-white/5"
-                    >
-                        Cancelar
-                    </button>
-
-
-
+                <button type="button" x-on:click="cerrarFormulario()"
+                    class="min-h-11 rounded-lg px-3 text-sm font-semibold text-slate-500 hover:bg-slate-100 dark:hover:bg-white/5">
+                    Cancelar
+                </button>
             </div>
 
         </form>

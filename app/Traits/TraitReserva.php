@@ -40,17 +40,6 @@ trait TraitReserva
         return app(JwtClienteService::class)->generar($usuario);
     }
 
-    public function formularioVacio(): array
-    {
-        return [
-            'nombre' => '',
-            'tipo' => 'adulto',
-            'tipoDocumento' => 'V-',
-            'documento' => '',
-            'fechaNacimiento' => '',
-        ];
-    }
-
     // Obtiene los viajeros activos pertenecientes al usuario autenticado.
     public function cargarViajeros()
     {
@@ -63,17 +52,7 @@ trait TraitReserva
             ->orderBy('nombre')
             ->orderBy('apellido')
             ->get()
-            ->map(function (Viajero $viajero): array {
-                return [
-                    'id' => $viajero->id,
-                    'nombre' => $viajero->nombre,
-                    'apellido' => $viajero->apellido,
-                    'tipoDocumento' => $viajero->tipo_documento,
-                    'documento' => $viajero->documento_identidad,
-                    'fechaNacimiento' => $viajero->fecha_nacimiento?->format('Y-m-d'),
-                    'tipo' => $viajero->tipo_pasajero,
-                ];
-            })
+            ->map(fn (Viajero $viajero) => $viajero->datosDeLista())
             ->values()
             ->toArray();
     }

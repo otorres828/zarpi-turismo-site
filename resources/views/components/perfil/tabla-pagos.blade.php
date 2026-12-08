@@ -1,6 +1,9 @@
 {{-- Pagos de la reserva y tipo de cambio registrado para cada uno. --}}
 @props(['pagos', 'fuente'])
 
+@use('App\Models\PagoReserva')
+@use('App\Models\TipoCambio')
+
 <div class="comprobante-oferta">
     <h3>Pagos reportados</h3>
     <x-perfil.tabla-comprobante etiqueta="Pagos reportados"
@@ -11,7 +14,7 @@
                 @php($tasaPago = $pago->tipoCambio?->valorPara($fuente))
                 <tr>
                     <th scope="row">
-                        {{ \App\Models\PagoReserva::NAME_TIPO_PAGO[$pago->tipo_pago] ?? 'Pago reportado' }}
+                        {{ PagoReserva::NAME_TIPO_PAGO[$pago->tipo_pago] ?? 'Pago reportado' }}
                         @if ($pago->banco)
                             <small>{{ $pago->banco }}</small>
                         @endif
@@ -19,7 +22,7 @@
                     <td><span class="importe-moneda">USD {{ number_format($pago->monto_usd, 2) }}</span></td>
                     <td>
                         @if ($tasaPago !== null)
-                            {{ number_format($tasaPago, 2, ',', '.') }} Bs/USD · {{ \App\Models\TipoCambio::FUENTES[$fuente] }}
+                            {{ number_format($tasaPago, 2, ',', '.') }} Bs/USD · {{ TipoCambio::FUENTES[$fuente] }}
                         @else
                             Sin tasa registrada
                         @endif

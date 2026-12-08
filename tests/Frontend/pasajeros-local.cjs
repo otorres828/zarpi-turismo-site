@@ -9,11 +9,10 @@ class Validador {
     destroy() {}
     async revalidate() { return true; }
 }
-new Function('Alpine', 'window', 'JustValidate', 'Swal', source)(
+new Function('Alpine', 'window', 'JustValidate', source)(
     {data: (_, definition) => factory = definition},
     {matchMedia: () => ({matches: false})},
     Validador,
-    {fire: async () => ({isConfirmed: true})},
 );
 const original = {id: 12, nombre: 'Ana', apellido: 'Perez', tipo: 'adulto', tipoDocumento: 1, documento: '123', fechaNacimiento: '1990-01-01'};
 const estado = factory([original]);
@@ -26,17 +25,17 @@ const dialogo = {
     querySelector: () => ({focus() {}}),
 };
 let guardados = 0;
-let eliminados = 0;
+let validacionesLimpiadas = 0;
+let rechazarGuardado = false;
 estado.$refs = {modalPasajero: dialogo, form: {}};
 estado.$nextTick = () => Promise.resolve();
 estado.$wire = {
-    viajeroProcesando: null,
-    pasajerosReserva: [],
     async guardarPasajero(formulario, id) {
         guardados++;
+        if (rechazarGuardado) return;
         return {viajero: {...original, ...formulario, id: id ?? 13}};
     },
-    async eliminarPasajero(id) {eliminados++; return {eliminado: id}},
+    async limpiarValidacion() { validacionesLimpiadas++; },
 };
 (async () => {
     await estado.abrirModal(12);
@@ -44,7 +43,8 @@ estado.$wire = {
     estado.formularioLocal.nombre = 'Ana Maria';
     assert.strictEqual(original.nombre, 'Ana');
     await estado.cerrarFormulario();
-    assert.strictEqual(guardados + eliminados, 0);
+    assert.strictEqual(guardados, 0);
+    assert.strictEqual(validacionesLimpiadas, 0);
     await estado.abrirModal();
     assert.strictEqual(estado.formularioLocal.tipoDocumento, '1');
     await estado.preGuardar();
@@ -56,9 +56,12 @@ estado.$wire = {
     assert.strictEqual(estado.viajerosLocales[0].nombre, 'Ana Maria');
     assert.strictEqual(estado.viajerosLocales.length, 2);
     await estado.abrirModal(12);
-    await estado.confirmarEliminar(12);
-    assert.strictEqual(eliminados, 1);
-    assert.deepStrictEqual(estado.viajerosLocales.map(item => item.id), [13]);
+    rechazarGuardado = true;
+    await estado.preGuardar();
+    assert.strictEqual(dialogo.open, true);
+    await estado.cerrarFormulario();
+    assert.strictEqual(validacionesLimpiadas, 1);
     assert.strictEqual(dialogo.open, false);
-    console.log('Abrir, editar y cerrar sin peticiones; guardar y eliminar actualizan el array local.');
+    assert.deepStrictEqual(estado.viajerosLocales.map(item => item.id), [12, 13]);
+    console.log('Alta, edición y cancelación del formulario verificadas.');
 })().catch(error => {console.error(error); process.exitCode = 1});

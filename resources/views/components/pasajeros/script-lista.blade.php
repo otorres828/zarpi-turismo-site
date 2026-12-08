@@ -4,7 +4,7 @@
         viajerosLocales: viajerosIniciales,
         formularioLocal: {},
         indiceEdicion: null,
-        cargandoModal: false,
+        validacionPendiente: false,
         cerrandoModal: false,
         procesando: false,
         validator: null,
@@ -53,7 +53,7 @@
         },
 
         async preGuardar() {
-            if (this.procesando || this.cargandoModal) return;
+            if (this.procesando || this.cerrandoModal) return;
             this.procesando = true;
 
             try {
@@ -64,11 +64,13 @@
                     {rule: 'maxLength', value: 50, errorMessage: 'El documento no puede superar 50 caracteres.'},
                 ], {errorsContainer: '#validacion-documento'});
                 if (await this.validator.revalidate()) {
+                    this.validacionPendiente = true;
                     const respuesta = await this.$wire.guardarPasajero({...this.formularioLocal}, this.indiceEdicion);
                     if (respuesta?.viajero) {
                         const indice = this.viajerosLocales.findIndex(viajero => viajero.id === respuesta.viajero.id);
                         if (indice < 0) this.viajerosLocales.push(respuesta.viajero);
                         else this.viajerosLocales.splice(indice, 1, respuesta.viajero);
+                        this.validacionPendiente = false;
                         this.mensaje = 'Viajero guardado.';
                         await this.cerrarFormulario(true);
                     }
@@ -82,41 +84,8 @@
             this.validator?.destroy();
         },
 
-        async confirmarEliminar(viajeroId) {
-            if (this.procesando || this.cargandoModal || this.cerrandoModal) return;
-            this.procesando = true;
-
-            try {
-                const dialogo = this.$refs.modalPasajero;
-                const persona = dialogo.dataset?.persona ?? 'pasajero';
-                const resultado = await Swal.fire({
-                    target: dialogo,
-                    icon: 'warning',
-                    title: '¿Eliminar ' + persona + '?',
-                    text: 'Se quitará de tu lista.',
-                    showCancelButton: true,
-                    confirmButtonText: 'Sí, eliminar',
-                    cancelButtonText: 'Cancelar',
-                    confirmButtonColor: '#FF6F00',
-                    cancelButtonColor: '#64748b',
-                    focusCancel: true,
-                });
-
-                if (resultado.isConfirmed) {
-                    const respuesta = await this.$wire.eliminarPasajero(viajeroId);
-                    if (respuesta?.eliminado) {
-                        this.viajerosLocales = this.viajerosLocales.filter(viajero => viajero.id !== respuesta.eliminado);
-                        this.mensaje = 'Viajero eliminado.';
-                        await this.cerrarFormulario(true);
-                    }
-                }
-            } finally {
-                this.procesando = false;
-            }
-        },
-
         async cerrarFormulario(forzar = false) {
-            if (this.cargandoModal || this.cerrandoModal || (this.procesando && !forzar)) return;
+            if (this.cerrandoModal || (this.procesando && !forzar)) return;
             const dialogo = this.$refs.modalPasajero;
             dialogo.getAnimations().forEach(animacion => animacion.cancel());
             this.cerrandoModal = true;
@@ -137,7 +106,10 @@
 
                 this.validator?.destroy();
                 this.validator = null;
-                if (this.$wire.modalAbierto) await this.$wire.cerrarModal();
+                if (this.validacionPendiente) {
+                    await this.$wire.limpiarValidacion();
+                    this.validacionPendiente = false;
+                }
             } finally {
                 this.cerrandoModal = false;
             }
@@ -151,14 +123,9 @@
         },
 
         async abrirModal(viajeroId = null) {
-            if (this.cerrandoModal || this.procesando || this.$wire.viajeroProcesando !== null) return;
+            if (this.cerrandoModal || this.procesando) return;
             const viajero = viajeroId === null ? null : this.viajerosLocales.find(item => item.id === viajeroId);
             if (viajeroId !== null && !viajero) return;
-            if (viajero && this.$wire.pasajerosReserva.some(item => Number(item.viajero_id) === viajeroId)) {
-                await Swal.fire({icon: 'info', title: 'Pasajero seleccionado', text: 'Desmárcalo antes de editarlo y vuelve a seleccionarlo después de guardar.', confirmButtonColor: '#FF6F00'});
-                return;
-            }
-
             this.mensaje = '';
             this.indiceEdicion = viajeroId;
             this.formularioLocal = viajero ? {

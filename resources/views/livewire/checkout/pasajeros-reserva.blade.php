@@ -1,7 +1,7 @@
 {{--
     Pasajeros de la reserva confirmada: lista editable, contacto y precios recibidos del CRM.
     Componentes utilizados:
-    - <livewire:components.pasajeros-lista />: Listado de viajeros y modal con lógica independiente.
+    - <x-checkout.seleccion-pasajeros />: Selección de viajeros para la reserva.
     - <x-checkout.resumen-terminales />: Resumen de Terminales.
     - <x-checkout.resumen-pago />: Resumen de pago.
     - <x-checkout.skeleton />: Carga inicial de pasajeros y resumen.
@@ -52,12 +52,10 @@
             <div class="space-y-6 lg:col-span-2">
 
                 @if ($reserva)
-                <livewire:components.pasajeros-lista
-                    :tarifa-id="$tarifaId"
-                    :reserva-id="$reservaId"
-                    :pasajeros-reserva="$reserva['pasajeros'] ?? []"
-                    :cupos-disponibles="isset($reserva['cupos_disponibles']) ? (int) $reserva['cupos_disponibles'] : null"
-                />
+                    <x-checkout.seleccion-pasajeros :$viajeros
+                        :seleccionados="collect($reserva['pasajeros'] ?? [])->keyBy('viajero_id')"
+                        :sin-cupos="isset($reserva['cupos_disponibles']) && (int) $reserva['cupos_disponibles'] <= 0"
+                    />
 
                 @endif
 
