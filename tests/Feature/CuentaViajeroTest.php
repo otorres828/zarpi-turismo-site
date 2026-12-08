@@ -75,6 +75,7 @@ class CuentaViajeroTest extends TestCase
             $table->id();
             $table->integer('reserva_id');
             $table->integer('dato_bancario_id')->nullable();
+            $table->integer('tipos_cambios_id')->nullable();
             $table->integer('tipo_pago');
             $table->string('referencia_pago');
             $table->dateTime('fecha_pago');
@@ -241,6 +242,30 @@ class CuentaViajeroTest extends TestCase
 
         DB::table('programacion_paquetes')->whereIn('id', [41, 42])->update(['imagen_banner' => null]);
         $this->get($url)->assertOk()->assertDontSee('class="reserva-banners"', false)->assertSee('Paquete #4 · Sendero');
+    }
+
+    public function test_cada_pago_muestra_su_tasa_historica_en_el_detalle_de_la_reserva(): void
+    {
+        $usuario = User::create(['name' => 'Ana', 'lastname' => 'Gil', 'email' => 'ana@example.test']);
+        $this->actingAs($usuario);
+        $tasaCompra = DB::table('tipos_cambios')->insertGetId(['valor_usd' => 500]);
+        $reserva = DB::table('reservas')->insertGetId([
+            'usuario_id' => $usuario->id, 'codigo_referencia' => 'WEB-ABONOS', 'estado_pago' => 2,
+            'snapshot_json' => '{}', 'fecha_compra' => '2026-12-01', 'monto_total' => 30,
+            'tipos_cambios_id' => $tasaCompra, 'tipo_cambio' => 'bcv_usd',
+        ]);
+        foreach ([1 => 515.25, 2 => 520.50, 3 => null] as $dia => $valor) {
+            $tasa = $valor === null ? null : DB::table('tipos_cambios')->insertGetId(['valor_usd' => $valor]);
+            DB::table('pagos_reservas')->insert([
+                'reserva_id' => $reserva, 'tipo_pago' => 1, 'tipos_cambios_id' => $tasa, 'monto_usd' => 10,
+                'fecha_pago' => '2026-12-0'.$dia, 'referencia_pago' => 'ABONO-'.$dia, 'estatus' => 2,
+            ]);
+        }
+
+        $this->get(route('mis-reservas.show', $reserva))->assertOk()
+            ->assertDontSeeText('Tipo de cambio de la compra')->assertDontSeeText('500,00 Bs/USD')
+            ->assertSeeTextInOrder(['Sin tasa registrada', 'ABONO-3', '520,50 Bs/USD · BCV USD', 'ABONO-2',
+                '515,25 Bs/USD · BCV USD', 'ABONO-1']);
     }
 
     public function test_comprobante_asocia_pasajeros_y_paquetes_y_solo_emite_qr_para_la_compra_pagada(): void

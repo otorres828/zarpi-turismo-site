@@ -31,8 +31,9 @@ class DetalleReserva extends Component
         $paquetes = collect($reserva->snapshot_json['paquetes_comprados'] ?? []);
         $fuente = $reserva->tipo_cambio ?? 'bcv_usd';
         $pagos = $reserva->pagos()
+            ->with('tipoCambio')
             ->leftJoin('datos_bancarios', 'datos_bancarios.id', '=', 'pagos_reservas.dato_bancario_id')
-            ->select('pagos_reservas.tipo_pago', 'pagos_reservas.referencia_pago', 'pagos_reservas.fecha_pago',
+            ->select('pagos_reservas.tipos_cambios_id', 'pagos_reservas.tipo_pago', 'pagos_reservas.referencia_pago', 'pagos_reservas.fecha_pago',
                 'pagos_reservas.monto_usd', 'pagos_reservas.estatus', 'datos_bancarios.banco')
             ->orderByDesc('pagos_reservas.id')->get();
 

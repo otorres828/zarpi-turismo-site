@@ -8,14 +8,22 @@
         @endisset
     @endforeach
     <div class="viajero-total"><strong>Total de la reserva</strong><strong><x-perfil.importe :valor="$reserva->monto_total" :cambio="$cambio" /></strong></div>
-    @if ($cambio !== null)
-        <p>Tipo de cambio de la compra: {{ number_format($cambio, 2, ',', '.') }} Bs/USD · {{ \App\Models\TipoCambio::FUENTES[$fuente] }}</p>
-    @endif
     @foreach ($pagos as $pago)
+        @php($tasaPago = $pago->tipoCambio?->valorPara($fuente))
         <article class="comprobante-unidad">
             <h3>{{ \App\Models\PagoReserva::NAME_TIPO_PAGO[$pago->tipo_pago] ?? 'Pago reportado' }}{{ $pago->banco ? ' · '.$pago->banco : '' }}</h3>
             <dl class="comprobante-campos">
                 <div><dt>Importe reportado</dt><dd>USD {{ number_format($pago->monto_usd, 2) }}</dd></div>
+                <div>
+                    <dt>Tipo de cambio</dt>
+                    <dd>
+                        @if ($tasaPago !== null)
+                            {{ number_format($tasaPago, 2, ',', '.') }} Bs/USD · {{ \App\Models\TipoCambio::FUENTES[$fuente] }}
+                        @else
+                            Sin tasa registrada
+                        @endif
+                    </dd>
+                </div>
                 <div><dt>Estado del pago</dt><dd>{{ [1 => 'Pendiente', 2 => 'Completado', 3 => 'Rechazado', 4 => 'Cancelado'][$pago->estatus] ?? 'Por confirmar' }}</dd></div>
                 @if ($pago->referencia_pago)
                     <div><dt>Referencia</dt><dd>{{ $pago->referencia_pago }}</dd></div>

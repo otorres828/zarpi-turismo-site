@@ -59,6 +59,11 @@ class PagoReserva extends ModelHelper
         ];
     }
 
+    public function tipoCambio(): BelongsTo
+    {
+        return $this->belongsTo(TipoCambio::class, 'tipos_cambios_id');
+    }
+
     public function reserva(): BelongsTo
     {
         return $this->belongsTo(Reserva::class, 'reserva_id');
