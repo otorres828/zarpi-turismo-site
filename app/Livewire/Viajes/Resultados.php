@@ -82,8 +82,6 @@ class Resultados extends Component
         $porPagina = $datos['por_pagina'] ?? 6;
         $paginaActual = $datos['pagina'] ?? 1;
         $totalPaginas = max(1, (int) ceil($totalResultados / $porPagina));
-        $paginaInicio = max(1, min($paginaActual - 2, $totalPaginas - 4));
-        $paginaFin = min($totalPaginas, $paginaInicio + 4);
 
         return view('livewire.viajes.resultados', [
             'resultados' => ProgramacionCatalogo::ofertas(array_map($servicio->prepararDetalle(...), $datos['salidas'] ?? [])),
@@ -96,7 +94,6 @@ class Resultados extends Component
             'finResultado' => min($paginaActual * $porPagina, $totalResultados),
             'paginaActual' => $paginaActual,
             'totalPaginas' => $totalPaginas,
-            'paginasVisibles' => range($paginaInicio, $paginaFin),
             'titulo' => 'Próximas experiencias',
             'filtros' => $filtros,
         ]);

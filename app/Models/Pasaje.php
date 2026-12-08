@@ -4,7 +4,10 @@ namespace App\Models;
 
 use App\Support\PersonalData;
 use App\Traits\TraitGeneral;
+use BaconQrCode\Renderer\Image\SvgImageBackEnd;
+use BaconQrCode\Renderer\ImageRenderer;
 use BaconQrCode\Renderer\RendererStyle\RendererStyle;
+use BaconQrCode\Writer;
 use Carbon\Carbon;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Support\Str;
@@ -53,6 +56,17 @@ class Pasaje extends ModelHelper
     public function reserva(): BelongsTo
     {
         return $this->belongsTo(Reserva::class, 'reserva_id');
+    }
+
+    public function qrComprobante(): ?string
+    {
+        if ($this->reserva?->estado_pago !== Reserva::ESTADO_PAGO_PAGADO || blank($this->localizador)) {
+            return null;
+        }
+
+        $writer = new Writer(new ImageRenderer(new RendererStyle(256, 4), new SvgImageBackEnd()));
+
+        return 'data:image/svg+xml;base64,'.base64_encode($writer->writeString($this->localizador));
     }
 
     public function viajeroOrigen(): BelongsTo

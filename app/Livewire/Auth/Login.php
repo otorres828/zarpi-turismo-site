@@ -40,7 +40,7 @@ class Login extends Component
         }
 
         if ($errores === []) {
-            $this->redirectRoute('home', navigate: true);
+            $this->redirectIntended(route('home'), navigate: true);
         }
     }
 }

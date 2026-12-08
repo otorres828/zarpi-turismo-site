@@ -1,7 +1,7 @@
 {{-- VIAJEROS — Registro de los participantes de la selección actual. --}}
 <section>
     <nav class="program-nav" aria-label="Ruta de navegación">
-        <a href="{{ route('programaciones.show', ['agencia' => $agencia, 'programacion_id' => $programacionId]) }}" wire:navigate>← Volver a los paquetes</a>
+        <a href="{{ route('agencias.programaciones.show', ['agencia_id' => $agencia, 'programacion_id' => $programacionId]) }}" wire:navigate>← Volver a los paquetes</a>
     </nav>
 
     @if ($lineas)

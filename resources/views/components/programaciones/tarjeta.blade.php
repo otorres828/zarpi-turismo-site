@@ -1,8 +1,8 @@
 {{-- TARJETA DE PAQUETE — Enlace a la oferta concreta dentro de una salida. --}}
 @props(['programacion'])
 @php
-    $url = route('programaciones.show', [
-        'agencia' => $programacion['agencia_id'],
+    $url = route('agencias.programaciones.show', [
+        'agencia_id' => $programacion['agencia_id'],
         'programacion_id' => $programacion['slug'] ?? $programacion['id'],
         'opcion' => $programacion['paquete_id'],
     ]);

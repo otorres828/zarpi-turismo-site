@@ -1,0 +1,219 @@
+@import './paginacion.css';
+
+/* Cuenta del viajero: navegación compartida y panel de la sección activa. */
+.viajero-page {
+    min-height: 66vh;
+    padding: clamp(28px, 4vw, 60px) 20px;
+    background: #fff;
+    color: #102746;
+}
+.viajero-container {
+    display: grid;
+    grid-template-columns: minmax(220px, 290px) minmax(0, 1fr);
+    align-items: start;
+    gap: clamp(28px, 5vw, 76px);
+    max-width: 1180px;
+    margin: 0 auto;
+    overflow-wrap: anywhere;
+}
+.cuenta-sidebar, .viajero-content { min-width: 0; }
+@media (min-width: 761px) {
+    .cuenta-sidebar {
+        position: sticky;
+        top: 24px;
+        max-height: calc(100dvh - 48px);
+        overflow-y: auto;
+    }
+}
+.cuenta-saludo, .cuenta-ficha {
+    color: #fff;
+    background: linear-gradient(112deg, #09234b, #084e80);
+}
+.cuenta-saludo {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    border-radius: 12px;
+    padding: 18px;
+    font-size: 17px;
+}
+.cuenta-avatar {
+    display: grid;
+    place-items: center;
+    width: 40px;
+    height: 40px;
+    flex: none;
+    border-radius: 50%;
+    background: #e6f3ff;
+    color: #114d7e;
+}
+.cuenta-menu { display: grid; gap: 5px; margin-top: 18px; }
+.cuenta-menu a, .cuenta-menu button {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    min-height: 46px;
+    padding: 8px 14px;
+    border-inline-start: 3px solid transparent;
+    text-align: start;
+    color: #4e6279;
+    font-weight: 600;
+}
+.cuenta-menu [aria-current] {
+    border-color: #ff7417;
+    background: #f0f5fa;
+    color: #102746;
+}
+.cuenta-menu button { width: 100%; }
+.cuenta-menu a:hover, .cuenta-menu button:hover { background: #f4f7fa; }
+.cuenta-menu form { margin: 6px 0 0; padding-top: 6px; border-top: 1px solid #dce6ef; }
+.cuenta-menu .material-symbols-outlined { font-size: 20px; }
+.viajero-content h1 {
+    margin: 0 0 20px;
+    font-size: clamp(26px, 3vw, 36px);
+    font-weight: 750;
+    line-height: 1.2;
+    letter-spacing: -.035em;
+}
+.viajero-content h2 { margin: 0; font-size: 19px; font-weight: 700; line-height: 1.4; }
+.cuenta-ficha, .viajero-panel, .reservas-lista {
+    border-radius: 14px;
+    padding: clamp(18px, 3vw, 32px);
+}
+.cuenta-ficha-head, .viajero-row, .viajero-total, .viajero-linea, .cuenta-botones {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+}
+.cuenta-editar, .cuenta-secundario {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 8px 12px;
+    border: 1px solid #8ba9c2;
+    border-radius: 8px;
+    color: #fff;
+    font-size: 14px;
+}
+.cuenta-editar .material-symbols-outlined { font-size: 17px; }
+.cuenta-editar:hover, .cuenta-secundario:hover { background: #ffffff20; }
+.cuenta-filas { margin: 16px 0 0; }
+.cuenta-dato { padding: 15px 0; border-top: 1px solid #ffffff47; }
+.cuenta-dato:last-child { padding-bottom: 0; }
+.cuenta-dato dt { display: flex; align-items: center; gap: 8px; color: #d0e7fb; font-size: 14px; }
+.cuenta-dato dt span { font-size: 17px; }
+.cuenta-dato dd { margin: 5px 0 0 25px; font-size: 17px; font-weight: 600; }
+.viajero-fields, .viajero-datos {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 210px), 1fr));
+    gap: 18px;
+}
+.viajero-fields label, .viajero-datos dd { font-weight: 650; }
+.viajero-fields input {
+    border: 1px solid #adbecf;
+    background: white;
+    color: #102746;
+    border-radius: 8px;
+    font: inherit;
+    padding: 10px 12px;
+}
+.viajero-fields input { width: 100%; display: block; margin-top: 6px; }
+.viajero-fields small { color: #ffdecb; }
+.cuenta-botones { margin-top: 22px; justify-content: start; }
+.cuenta-confirmacion { color: #166248; padding-top: 12px; }
+.viajero-panel, .reservas-lista { border: 1px solid #dce6ef; background: white; margin-bottom: 16px; }
+.viajero-panel p, .viajero-meta, .viajero-datos dt, .reserva-fila p { color: #53687e; }
+.viajero-panel p { margin: 6px 0 16px; }
+.viajero-meta, .viajero-datos dt { font-size: 14px; }
+.viajero-datos { border-top: 1px solid #dce6ef; padding-top: 18px; }
+.viajero-estado {
+    display: inline-block;
+    border-radius: 999px;
+    background: #eaf2fc;
+    color: #16477e;
+    padding: 4px 12px;
+    font-weight: 700;
+    font-size: 13px;
+}
+.viajero-estado[data-estado="2"] { background: #e3f4ed; color: #196346; }
+.viajero-estado[data-estado="3"] { background: #fff0d7; color: #784500; }
+.viajero-estado[data-estado="4"], .viajero-estado[data-estado="6"] { background: #eef0f5; color: #4d5769; }
+.viajero-estado[data-estado="7"] { background: #fde8e6; color: #9c3931; }
+.viajero-back { display: inline-block; padding-block: 8px; color: #005cb8; font-weight: 650; }
+.viajero-linea { padding: 14px 0; }
+.viajero-total { border-top: 1px solid #dce6ef; margin-top: 12px; padding-top: 18px; }
+.reservas-filtro {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin: 0 0 18px;
+}
+.reservas-filtro button {
+    min-height: 44px;
+    padding: 8px 14px;
+    border: 1px solid #dce6ef;
+    border-radius: 999px;
+    background: #fff;
+    color: #445c75;
+    font-size: 14px;
+    font-weight: 600;
+    line-height: 1.4;
+}
+.reservas-filtro button:hover { background: #f1f6fb; border-color: #a9bfd5; }
+.reservas-filtro button[aria-pressed="true"] { color: #fff; background: #102e51; border-color: #102e51; }
+.reservas-lista { list-style: none; padding-block: 0; }
+.reservas-lista li + li { border-top: 1px solid #dce6ef; }
+.reserva-fila {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: start;
+    gap: 20px;
+    padding-block: 22px;
+}
+.reserva-fila h2 { margin: 4px 0; }
+.reserva-fila p { margin-bottom: 8px; }
+.reserva-importe { display: grid; justify-items: end; gap: 8px; }
+.reserva-importe .viajero-back { font-size: 14px; }
+.reservas-vacio { padding-block: 36px; background: #f5f8fc; }
+.reservas-vacio > .material-symbols-outlined { color: #0b69b0; margin-bottom: 12px; }
+
+.comprobante-pasajero, .comprobante-unidad, .comprobante-condiciones {
+    padding: 18px 0;
+    border-top: 1px solid #dce6ef;
+}
+.viajero-panel h2 + .comprobante-pasajero, .viajero-panel h2 + .comprobante-unidad { margin-top: 12px; }
+.comprobante-pasajero { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 16px; }
+.comprobante-pasajero > div { flex: 1 1 240px; min-width: 0; }
+.comprobante-pasajero h3, .comprobante-unidad h3, .comprobante-condiciones h4 { font-weight: 700; }
+.comprobante-qr { width: 144px; height: 144px; background: white; }
+.comprobante-localizador { font-family: monospace; letter-spacing: .08em; }
+.comprobante-campos { display: flex; flex-wrap: wrap; gap: 12px 26px; margin-top: 10px; }
+.comprobante-campos dt, .comprobante-importe small { color: #53687e; font-size: 14px; }
+.comprobante-importe small { display: block; font-weight: 400; }
+.comprobante-condiciones summary { cursor: pointer; color: #005cb8; font-weight: 650; }
+.comprobante-condiciones h4 { margin-top: 14px; }
+.comprobante-condiciones ul { padding-left: 20px; list-style: disc; }
+.comprobante-condiciones p { white-space: pre-line; }
+
+@media (max-width: 760px) {
+    .viajero-container { grid-template-columns: minmax(0, 1fr); gap: 24px; }
+    .cuenta-saludo { padding: 12px 16px; }
+    .cuenta-menu { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 8px; }
+    .cuenta-menu a, .cuenta-menu button {
+        gap: 6px;
+        padding-inline: 8px;
+        border-inline-start: 0;
+        border-bottom: 3px solid transparent;
+        font-size: 14px;
+    }
+    .cuenta-menu [aria-current] { border-bottom-color: #ff7417; }
+    .cuenta-menu form { margin: 0; padding: 0; border: 0; }
+}
+@media (max-width: 480px) {
+    .viajero-page { padding: 20px 16px 32px; }
+    .reserva-fila { grid-template-columns: minmax(0, 1fr); gap: 12px; }
+    .reserva-importe { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; }
+    .reserva-importe .viajero-back { margin-inline-start: auto; }
+}

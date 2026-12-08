@@ -1,0 +1,48 @@
+<?php
+
+namespace App\Livewire\Perfil;
+
+use App\Models\Reserva;
+use Illuminate\Support\Facades\Auth;
+use Livewire\Attributes\Layout;
+use Livewire\Attributes\Locked;
+use Livewire\Component;
+
+#[Layout('layouts.home')]
+class DetalleReserva extends Component
+{
+    #[Locked]
+    public int $reservaId;
+
+    public function mount(int $reserva): void
+    {
+        $this->reservaId = $reserva;
+    }
+
+    public function render()
+    {
+        $reserva = Auth::guard('web')->user()->reservas()
+            ->where('estado_pago', '!=', Reserva::ESTADO_PAGO_CANCELADO)
+            ->with(['unidadesCompradas', 'pasajes' => fn ($query) => $query->orderBy('id'), 'tipoCambio'])
+            ->findOrFail($this->reservaId);
+
+        $paquetes = collect($reserva->snapshot_json['paquetes_comprados'] ?? []);
+        $fuente = $reserva->tipo_cambio ?? 'bcv_usd';
+        $pagos = $reserva->pagos()
+            ->leftJoin('datos_bancarios', 'datos_bancarios.id', '=', 'pagos_reservas.dato_bancario_id')
+            ->select('pagos_reservas.tipo_pago', 'pagos_reservas.referencia_pago', 'pagos_reservas.fecha_pago',
+                'pagos_reservas.monto_usd', 'pagos_reservas.estatus', 'datos_bancarios.banco')
+            ->orderByDesc('pagos_reservas.id')->get();
+
+        return view('livewire.perfil.detalle-reserva', [
+            'reserva' => $reserva,
+            'viaje' => $reserva->snapshot_json['programacion'] ?? [],
+            'paquetes' => $paquetes,
+            'contenidos' => $paquetes->keyBy('programacion_paquete_id'),
+            'unidades' => $reserva->unidadesCompradas->keyBy('id'),
+            'cambio' => $reserva->tipoCambio?->valorPara($fuente),
+            'fuente' => $fuente,
+            'pagos' => $pagos,
+        ]);
+    }
+}

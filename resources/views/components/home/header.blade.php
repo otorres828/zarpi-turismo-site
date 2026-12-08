@@ -9,13 +9,12 @@
             <a href="{{ route('destinos.index') }}" wire:navigate @if (request()->routeIs('destinos.index')) aria-current="page" @endif>Destinos</a>
             <a href="{{ route('agencias.index') }}" wire:navigate @if (request()->routeIs('agencias.index')) aria-current="page" @endif>Agencias</a>
             <a href="{{ route('guia.viaje') }}" wire:navigate @if (request()->routeIs('guia.viaje')) aria-current="page" @endif>Cómo elegir tu viaje</a>
-            <a href="{{ route('home') }}#proximas-programaciones" wire:navigate>@auth Mis reservas @else Mi reserva @endauth</a>
+            <a href="{{ route('mis-reservas.index') }}" wire:navigate @if (request()->routeIs('mis-reservas.*')) aria-current="page" @endif>@auth Mis reservas @else Mi reserva @endauth</a>
         </nav>
 
         <div class="home-account home-desktop-cta">
             @auth
-                <span class="home-profile-label">Mi perfil</span>
-                <a class="home-login" href="{{ route('home') }}" wire:navigate>Mi perfil</a>
+                <a class="home-login" href="{{ route('perfil') }}" wire:navigate @if (request()->routeIs('perfil')) aria-current="page" @endif>Mi perfil</a>
             @else
                 <a class="home-login" href="{{ route('login') }}" wire:navigate>Iniciar sesión</a>
                 <a class="home-button home-button-small" href="{{ route('register') }}" wire:navigate>

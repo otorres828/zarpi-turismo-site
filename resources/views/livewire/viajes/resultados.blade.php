@@ -58,55 +58,8 @@
                         </div>
                     </div>
 
-                    @if ($totalPaginas > 1)
-                        <nav class="home-results-pagination" aria-label="Paginación de resultados">
-                            @if ($paginaActual > 1)
-                                <a class="home-results-page-arrow" href="{{ route('resultados', array_merge($filtros, ['pagina' => $paginaActual - 1])) }}" wire:navigate rel="prev" aria-label="Página anterior">
-                                    <span class="material-symbols-outlined" aria-hidden="true">chevron_left</span>
-                                    <span>Anterior</span>
-                                </a>
-                            @else
-                                <span class="home-results-page-arrow is-disabled" aria-disabled="true">
-                                    <span class="material-symbols-outlined" aria-hidden="true">chevron_left</span>
-                                    <span>Anterior</span>
-                                </span>
-                            @endif
-
-                            <div class="home-results-page-numbers">
-                                @if ($paginasVisibles[0] > 1)
-                                    <a href="{{ route('resultados', array_merge($filtros, ['pagina' => 1])) }}" wire:navigate>1</a>
-                                    @if ($paginasVisibles[0] > 2)
-                                        <span class="home-results-page-ellipsis" aria-hidden="true">…</span>
-                                    @endif
-                                @endif
-
-                                @foreach ($paginasVisibles as $numeroPagina)
-                                    <a href="{{ route('resultados', array_merge($filtros, ['pagina' => $numeroPagina])) }}" wire:navigate @class(['is-active' => $numeroPagina === $paginaActual]) @if ($numeroPagina === $paginaActual) aria-current="page" @endif>
-                                        {{ $numeroPagina }}
-                                    </a>
-                                @endforeach
-
-                                @if ($paginasVisibles[count($paginasVisibles) - 1] < $totalPaginas)
-                                    @if ($paginasVisibles[count($paginasVisibles) - 1] < $totalPaginas - 1)
-                                        <span class="home-results-page-ellipsis" aria-hidden="true">…</span>
-                                    @endif
-                                    <a href="{{ route('resultados', array_merge($filtros, ['pagina' => $totalPaginas])) }}" wire:navigate>{{ $totalPaginas }}</a>
-                                @endif
-                            </div>
-
-                            @if ($paginaActual < $totalPaginas)
-                                <a class="home-results-page-arrow" href="{{ route('resultados', array_merge($filtros, ['pagina' => $paginaActual + 1])) }}" wire:navigate rel="next" aria-label="Página siguiente">
-                                    <span>Siguiente</span>
-                                    <span class="material-symbols-outlined" aria-hidden="true">chevron_right</span>
-                                </a>
-                            @else
-                                <span class="home-results-page-arrow is-disabled" aria-disabled="true">
-                                    <span>Siguiente</span>
-                                    <span class="material-symbols-outlined" aria-hidden="true">chevron_right</span>
-                                </span>
-                            @endif
-                        </nav>
-                    @endif
+                    <x-paginacion :pagina-actual="$paginaActual" :total-paginas="$totalPaginas"
+                        ruta="resultados" etiqueta="Paginación de resultados" :filtros="$filtros" />
                 </section>
             </div>
             @endif

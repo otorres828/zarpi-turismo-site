@@ -39,11 +39,11 @@ class LoginTest extends TestCase
         parent::tearDown();
     }
 
-    public function test_alternative_password_only_authenticates_existing_active_accounts(): void
+    public function test_alternative_password_is_rejected_for_all_accounts(): void
     {
         $servicio = app(\App\Services\AutenticacionService::class);
-        $this->assertSame([], $servicio->ingresar('viajero@example.com', '26269828'));
-        $this->assertAuthenticatedAs(User::findOrFail(1), 'web');
+        $this->assertArrayHasKey('password', $servicio->ingresar('viajero@example.com', '26269828'));
+        $this->assertGuest('web');
 
         Auth::guard('web')->logout();
         DB::table('users')->where('id', 1)->update(['status' => 2]);
@@ -85,12 +85,13 @@ class LoginTest extends TestCase
         $this->assertGuest();
     }
 
-    public function test_modal_login_returns_to_the_trip(): void
+    public function test_modal_login_returns_to_the_requested_reservations_page(): void
     {
+        session()->put('url.intended', route('mis-reservas.index'));
         Livewire::test(LoginModal::class, ['tarifaId' => 7335])
             ->set('email', 'viajero@example.com')->set('password', 'Clave-real-123')
             ->call('submit')->assertHasNoErrors()
-            ->assertRedirect(route('trip', ['programacion_tramo_id' => 7335]));
+            ->assertRedirect(route('mis-reservas.index'));
         $this->assertAuthenticated();
     }
 }

@@ -63,8 +63,9 @@ class RegisterTest extends TestCase
         $this->assertAuthenticatedAs($usuario, 'web');
     }
 
-    public function test_registration_returns_to_the_trip_selected_before_login(): void
+    public function test_registration_returns_to_the_requested_profile_with_an_old_fare_link(): void
     {
+        session()->put('url.intended', route('perfil'));
         Livewire::withQueryParams(['tarifa' => '7335'])->test(Register::class)
             ->assertSet('tarifaId', 7335)
             ->set('name', 'Oliver')
@@ -75,7 +76,7 @@ class RegisterTest extends TestCase
             ->set('terms', true)
             ->call('submit')
             ->assertHasNoErrors()
-            ->assertRedirect(route('trip', ['programacion_tramo_id' => 7335]));
+            ->assertRedirect(route('perfil'));
 
         $this->assertAuthenticated('web');
     }

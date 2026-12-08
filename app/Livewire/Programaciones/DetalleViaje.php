@@ -16,7 +16,7 @@ use Livewire\Component;
 class DetalleViaje extends Component
 {
     #[Locked]
-    public int $agencia;
+    public int $agencia_id;
 
     #[Locked]
     public string $programacionId;
@@ -45,9 +45,9 @@ class DetalleViaje extends Component
 
     public $cantidad = 1;
 
-    public function mount(int $agencia, string $programacion_id): void
+    public function mount(int $agencia_id, string $programacion_id): void
     {
-        $this->agencia = $agencia;
+        $this->agencia_id = $agencia_id;
 
         $this->programacionId = $programacion_id;
 
@@ -63,7 +63,7 @@ class DetalleViaje extends Component
     public function cargarCotizacion(): void
     {
         $servicio = app(CotizacionService::class);
-        $respuesta = $servicio->obtenerDetalleViaje($this->agencia, $this->programacionId);
+        $respuesta = $servicio->obtenerDetalleViaje($this->agencia_id, $this->programacionId);
         
         abort_if($respuesta['estado'] === 404, 404);
 

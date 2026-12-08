@@ -2,6 +2,7 @@
 
 namespace App\Livewire\Perfil;
 
+use App\Services\AutenticacionService;
 use Illuminate\Support\Facades\Auth;
 use Livewire\Component;
 
@@ -15,9 +16,7 @@ class CuentaMenu extends Component
     // Finaliza la sesión y renueva el token CSRF antes de volver al inicio.
     public function logout()
     {
-        Auth::guard('web')->logout();
-        session()->invalidate();
-        session()->regenerateToken();
+        app(AutenticacionService::class)->salir();
         return redirect()->route('home');
     }
 }

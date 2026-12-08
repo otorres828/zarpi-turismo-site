@@ -16,8 +16,9 @@
             </div>
 
             <nav class="space-y-1 p-2 text-sm font-medium" aria-label="Opciones de mi cuenta">
-                <a href="{{ route('lookup') }}" wire:navigate class="flex items-center gap-3 rounded-xl px-3 py-3 hover:bg-slate-50"><span class="material-symbols-outlined text-xl text-[#0091FF]" aria-hidden="true">confirmation_number</span>Mi reserva</a>
-                <a href="{{ route('help') }}" wire:navigate class="flex items-center gap-3 rounded-xl px-3 py-3 hover:bg-slate-50"><span class="material-symbols-outlined text-xl text-[#0091FF]" aria-hidden="true">help</span>Centro de ayuda</a>
+                <a href="{{ route('perfil') }}" wire:navigate class="block rounded-xl px-3 py-3 hover:bg-slate-50">Mi perfil</a>
+                <a href="{{ route('mis-reservas.index') }}" wire:navigate class="flex items-center gap-3 rounded-xl px-3 py-3 hover:bg-slate-50"><span class="material-symbols-outlined text-xl text-[#0091FF]" aria-hidden="true">confirmation_number</span>Mis reservas</a>
+                <a href="{{ route('guia.viaje') }}" wire:navigate class="flex items-center gap-3 rounded-xl px-3 py-3 hover:bg-slate-50"><span class="material-symbols-outlined text-xl text-[#0091FF]" aria-hidden="true">help</span>Centro de ayuda</a>
                 <button type="button" wire:click="logout" wire:loading.attr="disabled" class="flex w-full items-center gap-3 rounded-xl px-3 py-3 text-left hover:bg-slate-50 disabled:opacity-50"><span class="material-symbols-outlined text-xl text-[#0091FF]" aria-hidden="true">logout</span>Cerrar sesión</button>
             </nav>
 

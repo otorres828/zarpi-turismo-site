@@ -1,3 +1,5 @@
+@import './paginacion.css';
+
 /* Resultados del catálogo turístico general. */
 .zarpi-home .home-results { min-height: 60vh; padding: 48px 0 72px; background: #f5f8fc; }
 .zarpi-home .home-results-heading { margin-bottom: 24px; }
@@ -77,51 +79,6 @@
     .zarpi-home .home-results-layout { grid-template-columns: minmax(0, 1fr); gap: 16px; }
     .zarpi-home .home-results-grid { grid-template-columns: minmax(0, 1fr); gap: 14px; }
     .zarpi-home .home-results-toolbar { margin-bottom: 10px; }
-}
-
-.zarpi-home .home-results-pagination {
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    gap: 6px;
-    width: fit-content;
-    margin: 24px auto 0;
-    padding: 5px;
-    border: 1px solid #e0e8f1;
-    border-radius: 14px;
-    background: #fff;
-    box-shadow: 0 5px 18px #091c3b08;
-}
-.zarpi-home .home-results-page-numbers { display: flex; align-items: center; justify-content: center; gap: 3px; }
-.zarpi-home .home-results-page-numbers a,
-.zarpi-home .home-results-page-arrow {
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    gap: 6px;
-    min-width: 40px;
-    min-height: 38px;
-    padding: 0 11px;
-    border: 1px solid transparent;
-    border-radius: 9px;
-    background: transparent;
-    color: #31445b;
-    font-size: 12px;
-    font-weight: 700;
-    transition: background .18s ease, color .18s ease;
-}
-.zarpi-home .home-results-page-numbers a:hover,
-.zarpi-home .home-results-page-arrow:not(.is-disabled):hover { background: #f2f8fe; color: #0877d1; }
-.zarpi-home .home-results-page-numbers a.is-active { background: #ff6f00; color: #fff; }
-.zarpi-home .home-results-page-ellipsis { padding-inline: 3px; color: #748398; }
-.zarpi-home .home-results-page-arrow .material-symbols-outlined { font-size: 18px; }
-.zarpi-home .home-results-page-arrow.is-disabled { color: #a4afbd; }
-@media (max-width: 640px) {
-    .zarpi-home .home-results-pagination { gap: 3px; margin-top: 20px; padding: 4px; }
-    .zarpi-home .home-results-page-arrow { min-width: 38px; padding-inline: 8px; font-size: 0; }
-    .zarpi-home .home-results-page-arrow .material-symbols-outlined { font-size: 20px; }
-    .zarpi-home .home-results-page-numbers { gap: 2px; }
-    .zarpi-home .home-results-page-numbers a { min-width: 34px; min-height: 36px; padding: 0 7px; }
 }
 
 .catalog-filter-mobile { display: none; }

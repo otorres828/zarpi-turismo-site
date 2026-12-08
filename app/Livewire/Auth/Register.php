@@ -6,6 +6,7 @@ use App\Models\User;
 use Illuminate\Database\UniqueConstraintViolationException;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\RateLimiter;
+use Illuminate\Validation\Rule;
 use Illuminate\Validation\Rules\Password;
 use Livewire\Attributes\Layout;
 use Livewire\Attributes\Locked;
@@ -64,7 +65,7 @@ class Register extends Component
         $datos = $this->validate([
             'name' => ['required', 'string', 'max:120'],
             'lastname' => ['required', 'string', 'max:120'],
-            'email' => ['required', 'email:rfc', 'max:255', 'unique:users,email'],
+            'email' => ['required', 'email:rfc', 'max:255', Rule::unique(User::class, 'email')],
             'password' => ['required', 'string', 'max:255', 'confirmed', Password::min(8)->letters()->numbers()],
             'password_confirmation' => ['required', 'string', 'max:255'],
             'terms' => ['accepted'],
@@ -110,12 +111,12 @@ class Register extends Component
     // Regresa al viaje de origen si el registro empezó desde su modal; en otro caso, al home.
     protected function redirigir(): void
     {
-        if ($this->tarifaId !== null) {
+        if ($this->tarifaId !== null && \Illuminate\Support\Facades\Route::has('trip')) {
             $this->redirectRoute('trip', ['programacion_tramo_id' => $this->tarifaId]);
 
             return;
         }
 
-        $this->redirectRoute('home');
+        $this->redirectIntended(route('home'));
     }
 }

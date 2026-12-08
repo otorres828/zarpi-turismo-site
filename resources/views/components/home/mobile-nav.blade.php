@@ -8,15 +8,15 @@
         <span class="material-symbols-outlined" aria-hidden="true">explore</span>
         <span>Destinos</span>
     </a>
-    <a href="{{ route('home') }}#proximas-programaciones" wire:navigate>
+    <a href="{{ route('mis-reservas.index') }}" wire:navigate @if (request()->routeIs('mis-reservas.*')) aria-current="page" @endif>
         <span class="material-symbols-outlined" aria-hidden="true">confirmation_number</span>
-        <span>Mi reserva</span>
+        <span>@auth Mis reservas @else Mi reserva @endauth</span>
     </a>
     <a href="{{ route('guia.viaje') }}" wire:navigate @if (request()->routeIs('guia.viaje')) aria-current="page" @endif>
         <span class="material-symbols-outlined" aria-hidden="true">help</span>
         <span>Ayuda</span>
     </a>
-    <a href="{{ route('home') }}" wire:navigate aria-label="Cuenta">
+    <a href="{{ route('perfil') }}" wire:navigate aria-label="Cuenta" @if (request()->routeIs('perfil')) aria-current="page" @endif>
         <span class="material-symbols-outlined" aria-hidden="true">person</span>
         <span>Cuenta</span>
     </a>

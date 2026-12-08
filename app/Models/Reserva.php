@@ -58,6 +58,16 @@ class Reserva extends ModelHelper
 
     const ESTADO_PAGO_FALLIDO = 7;
 
+    public const ETIQUETAS_ESTADO = [
+        self::ESTADO_PAGO_NUEVO => 'Nueva',
+        self::ESTADO_PAGO_PAGADO => 'Pagada',
+        self::ESTADO_PAGO_PENDIENTE => 'Pendiente',
+        self::ESTADO_PAGO_CANCELADO => 'Cancelada',
+        self::ESTADO_PAGO_REPROGRAMADO => 'Reprogramada',
+        self::ESTADO_PAGO_REEMBOLSADO => 'Reembolsada',
+        self::ESTADO_PAGO_FALLIDO => 'Pago fallido',
+    ];
+
     protected function casts(): array
     {
         return [
@@ -71,10 +81,17 @@ class Reserva extends ModelHelper
             'tasa_servicio' => 'decimal:2', 
             'monto_total' => 'decimal:2', 
             'fecha_compra' => 'datetime', 
-            'fecha_pago' => 'datetime', 
+            'fecha_pago' => 'datetime',
+            'fecha_pagado' => 'datetime',
+            'snapshot_json' => 'array',
             'fecha_expiracion' => 'datetime', 
             'comentarios_auditoria' => 'array'
         ];
+    }
+
+    public function getEtiquetaEstadoAttribute(): string
+    {
+        return self::ETIQUETAS_ESTADO[$this->estado_pago] ?? 'Estado por confirmar';
     }
 
     public function usuario(): BelongsTo
@@ -112,6 +129,16 @@ class Reserva extends ModelHelper
         return $this->hasMany(self::class, 'reprogramacion_id');
     }
 
+    public function unidadesCompradas(): HasMany
+    {
+        return $this->hasMany(ReservaPaquete::class, 'reserva_id')->orderBy('numero');
+    }
+
+    public function tipoCambio(): BelongsTo
+    {
+        return $this->belongsTo(TipoCambio::class, 'tipos_cambios_id');
+    }
+
     public function pagos(): HasMany
     {
         return $this->hasMany(PagoReserva::class, 'reserva_id');
@@ -119,7 +146,7 @@ class Reserva extends ModelHelper
     
     public function pasajes(): HasMany
     {
-        return $this->hasMany(Pasaje::class, 'reserva_id');
+        return $this->hasMany(Pasaje::class, 'reserva_id')->chaperone('reserva');
     }
 
     public function reprogramado(): HasOne

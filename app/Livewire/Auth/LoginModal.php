@@ -49,7 +49,13 @@ class LoginModal extends Component
                 return;
             }
 
-            $this->redirectRoute('trip', ['programacion_tramo_id' => $this->tarifaId]);
+            if ($this->tarifaId !== null && \Illuminate\Support\Facades\Route::has('trip')) {
+                $this->redirectRoute('trip', ['programacion_tramo_id' => $this->tarifaId]);
+
+                return;
+            }
+
+            $this->redirectIntended(route('home'));
         }
     }
 }

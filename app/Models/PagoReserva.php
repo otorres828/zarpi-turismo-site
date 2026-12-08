@@ -21,6 +21,8 @@ class PagoReserva extends ModelHelper
         self::TIPO_PAGO_EFECTIVO => 'Efectivo',
         self::TIPO_PAGO_MOVIL => 'Pago Móvil',
         self::TIPO_PAGO_TARJETA => 'Tarjeta',
+        5 => 'Binance',
+        6 => 'Zelle',
     ];
 
     protected $table = 'pagos_reservas';

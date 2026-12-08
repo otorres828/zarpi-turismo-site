@@ -42,6 +42,11 @@ class User extends ModelHelper implements Authenticatable, Authorizable, CanRese
         ];
     }
 
+    public function getConnectionName()
+    {
+        return config('catalogo.conexion') ?? parent::getConnectionName();
+    }
+
     public function viajeros(): HasMany
     {
         return $this->hasMany(Viajero::class, 'usuario_id');

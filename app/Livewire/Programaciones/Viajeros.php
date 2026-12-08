@@ -30,7 +30,7 @@ class Viajeros extends Component
         $this->programacionId = $programacion_id;
         $this->lineas = $this->seleccionActual();
         if (! $this->lineas) {
-            $this->redirectRoute('programaciones.show', ['agencia' => $this->agencia, 'programacion_id' => $this->programacionId]);
+            $this->redirectRoute('agencias.programaciones.show', ['agencia_id' => $this->agencia, 'programacion_id' => $this->programacionId]);
 
             return;
         }
@@ -47,7 +47,7 @@ class Viajeros extends Component
     {
         abort_unless(Auth::guard('web')->check(), 403);
         if (! $this->lineas || $this->lineas !== $this->seleccionActual()) {
-            $this->redirectRoute('programaciones.show', ['agencia' => $this->agencia, 'programacion_id' => $this->programacionId]);
+            $this->redirectRoute('agencias.programaciones.show', ['agencia_id' => $this->agencia, 'programacion_id' => $this->programacionId]);
 
             return;
         }
