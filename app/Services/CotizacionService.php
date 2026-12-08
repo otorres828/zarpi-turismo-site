@@ -117,7 +117,7 @@ class CotizacionService
                 return $this->error(404);
             }
 
-            $servicios = DB::connection(config('catalogo.conexion'))->table('paquete_servicios')
+            $servicios = DB::table('paquete_servicios')
                 ->whereIn('paquete_id', $filas->pluck('paquete_id'))->orderBy('orden')->orderBy('id')
                 ->get(['paquete_id', 'nombre'])->groupBy('paquete_id');
 

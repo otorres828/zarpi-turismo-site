@@ -29,7 +29,7 @@ class PaginaLegal extends Component
         };
 
         try {
-            $contenido = DB::connection(config('catalogo.conexion'))->table('paginas_legales')
+            $contenido = DB::table('paginas_legales')
                 ->where('slug', $this->pagina)
                 ->value('contenido_publico');
         } catch (QueryException $exception) {

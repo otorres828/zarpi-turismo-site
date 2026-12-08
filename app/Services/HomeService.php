@@ -12,7 +12,7 @@ class HomeService
 {
     private function agenciasPublicas(): Builder
     {
-        return DB::connection(config('catalogo.conexion'))->table('agencias')
+        return DB::table('agencias')
             ->where('agencias.estatus', 1)->whereNull('agencias.bloqueada_por_cobranza_at');
     }
 
@@ -45,30 +45,45 @@ class HomeService
 
     public function agencia(int $agenciaId): array
     {
-        $db = DB::connection(config('catalogo.conexion'));
         $agencia = $this->agenciasPublicas()->where('id', $agenciaId)->first(['id', 'nombre', 'logo', 'telefono_publico']);
         abort_unless($agencia, 404);
-        $banner = $db->table('banner_tops')->where(['agencia_id' => $agenciaId, 'principal' => 1, 'estatus' => 1])
+
+        $banner = DB::table('banner_tops')
+            ->where(['agencia_id' => $agenciaId, 'principal' => 1, 'estatus' => 1])
             ->first(['titulo', 'subtitulo', 'imagen']);
-        $destacado = (array) $db->table('banners_destacados')->where(['agencia_id' => $agenciaId, 'principal' => 1, 'estatus' => 1])
+
+        $destacado = (array) DB::table('banners_destacados')
+            ->where(['agencia_id' => $agenciaId, 'principal' => 1, 'estatus' => 1])
             ->where(fn ($query) => $query->whereNull('programacion_paquete_id')
                 ->orWhereIn('programacion_paquete_id', OfertaPublica::publicadas()->where('agencias.id', $agenciaId)->select('oferta.id')))
             ->first(['titulo_resaltado', 'color_titulo_resaltado', 'titulo', 'subtitulo', 'precio', 'titulo_boton', 'link', 'programacion_paquete_id', 'imagen']);
+
         if ($destacado) {
             $destacado['imagen_url'] = ImagenCatalogo::url('banners_destacados', $agenciaId, $destacado['imagen']);
             $link = $destacado['link'];
             $destacado['link'] = $link && filter_var($link, FILTER_VALIDATE_URL) && in_array(parse_url($link, PHP_URL_SCHEME), ['http', 'https'], true) ? $link : null;
         }
-        $valorados = $db->table('destinos')->join('programaciones', 'programaciones.destino_id', '=', 'destinos.id')
+
+        $valorados = DB::table('destinos')
+            ->join('programaciones', 'programaciones.destino_id', '=', 'destinos.id')
             ->join('valoraciones', 'valoraciones.programacion_id', '=', 'programaciones.id')
             ->where(['destinos.agencia_id' => $agenciaId, 'destinos.estatus' => 1])
             ->groupBy('destinos.id', 'destinos.nombre', 'destinos.foto_1')
-            ->select('destinos.id', 'destinos.nombre', 'destinos.foto_1')->selectRaw('AVG(valoraciones.puntuacion) as puntuacion')
-            ->orderByDesc('puntuacion')->orderByRaw('COUNT(*) DESC')->orderBy('destinos.id')->limit(4)->get();
+            ->select('destinos.id', 'destinos.nombre', 'destinos.foto_1')
+            ->selectRaw('AVG(valoraciones.puntuacion) as puntuacion')
+            ->orderByDesc('puntuacion')
+            ->orderByRaw('COUNT(*) DESC')
+            ->orderBy('destinos.id')
+            ->limit(4)
+            ->get();
 
         return [
-            'agencia' => ['id' => $agenciaId, 'nombre' => $agencia->nombre, 'telefono_publico' => $agencia->telefono_publico,
-                'logo_url' => ImagenCatalogo::url('logos', $agenciaId, $agencia->logo)],
+            'agencia' => [
+                'id' => $agenciaId,
+                'nombre' => $agencia->nombre,
+                'telefono_publico' => $agencia->telefono_publico,
+                'logo_url' => ImagenCatalogo::url('logos', $agenciaId, $agencia->logo),
+            ],
             'banner_home' => [
                 'titulo' => $banner->titulo ?? 'Descubre la Magia de Venezuela',
                 'subtitulo' => $banner->subtitulo ?? 'Experiencias premium en el Caribe. Tu aventura comienza aquí.',
@@ -78,12 +93,14 @@ class HomeService
             'proximos_viajes' => $this->proximosViajes($agenciaId),
             'banner_destacado' => $destacado,
             'destinos_destacados' => $valorados->map(fn ($d) => [
-                'id' => $d->id, 'nombre' => $d->nombre, 'puntuacion' => round($d->puntuacion, 1),
+                'id' => $d->id,
+                'nombre' => $d->nombre,
+                'puntuacion' => round($d->puntuacion, 1),
                 'imagen_url' => ImagenCatalogo::url('destinos', $agenciaId, $d->foto_1),
             ])->all(),
         ];
     }
-
+    
     private function proximosViajes(int $agenciaId): array
     {
         $cupos = OfertaPublica::cuposRetenidos();

@@ -2,6 +2,7 @@
 
 namespace App\Livewire;
 
+use App\Models\PaqueteCategoria;
 use App\Services\CotizacionService;
 use App\Services\HomeService;
 use Illuminate\Database\QueryException;
@@ -26,9 +27,12 @@ class Home extends Component
 
     public function mount(CotizacionService $servicio, HomeService $home): void
     {
-        $this->categorias = config('home-turismo.categorias', []);
+        $this->categorias = PaqueteCategoria::searchHome();
+
         $respuesta = $servicio->obtenerProgramaciones();
+
         $salidas = array_map($servicio->prepararDetalle(...), $respuesta['datos']);
+        
         $this->programaciones = ProgramacionCatalogo::ofertas($salidas);
         $this->catalogoDisponible = $respuesta['estado'] === 200;
         try {

@@ -5,7 +5,6 @@ namespace App\Models;
 use App\Support\PersonalData;
 use App\Traits\AuthenticatesModel;
 use App\Traits\TraitGeneral;
-use Carbon\Carbon;
 use Illuminate\Contracts\Auth\Access\Authorizable;
 use Illuminate\Contracts\Auth\Authenticatable;
 use Illuminate\Contracts\Auth\CanResetPassword;
@@ -40,11 +39,6 @@ class User extends ModelHelper implements Authenticatable, Authorizable, CanRese
             'telefono' => 'encrypted',
             'status' => 'integer',
         ];
-    }
-
-    public function getConnectionName()
-    {
-        return config('catalogo.conexion') ?? parent::getConnectionName();
     }
 
     public function viajeros(): HasMany
