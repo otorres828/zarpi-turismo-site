@@ -25,7 +25,7 @@
                     <div>
                         <h4 class="font-bold dark:text-white mb-6">Compañía</h4>
                         <ul class="space-y-4 text-sm text-[#637f88] dark:text-gray-400">
-                            <li><a class="hover:text-primary transition-colors" href="#">Sobre Nosotros</a></li>
+                            <li><a class="hover:text-primary transition-colors" href="{{ route('sobre-nosotros') }}">Sobre nosotros</a></li>
                             <li><a class="hover:text-primary transition-colors" href="#">Carreras</a></li>
                             <li><a class="hover:text-primary transition-colors" href="#">Prensa</a></li>
                         </ul>

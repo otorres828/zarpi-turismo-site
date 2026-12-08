@@ -1,5 +1,5 @@
 {{--
-    PÁGINA LEGAL DE ZARPI TRAVEL
+    INFORMACIÓN INSTITUCIONAL DE ZARPI TRAVEL
     Muestra el documento publicado por el administrador dentro de la navegación general.
 --}}
 @section('title', $titulo)

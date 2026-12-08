@@ -46,6 +46,7 @@ Route::livewire('/agencias/{agencia_id}', \App\Livewire\Agencias\HomeAgencia::cl
 Route::livewire('/destinos', Destinos::class)->name('destinos.index');
 
 /* ------------------------------Legales------------------------------------------ */
+Route::livewire('/sobre-nosotros', PaginaLegal::class)->name('sobre-nosotros');
 Route::livewire('/terminos-condiciones', PaginaLegal::class)->name('terminos-condiciones');
 Route::livewire('/politicas-privacidad', PaginaLegal::class)->name('politicas-privacidad');
 Route::livewire('/como-elegir-tu-viaje', ComoElegirViaje::class)->name('guia.viaje');

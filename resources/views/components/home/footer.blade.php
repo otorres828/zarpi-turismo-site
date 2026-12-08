@@ -38,8 +38,9 @@
                     <a href="{{ route('home') }}" wire:navigate>Volver a Zarpi Travel</a>
                 </nav>
             @else
-                <nav class="home-footer-group" aria-label="Información legal de Zarpi Travel">
-                    <h2>Información legal</h2>
+                <nav class="home-footer-group" aria-label="Información de Zarpi Travel">
+                    <h2>Zarpi Travel</h2>
+                    <a href="{{ route('sobre-nosotros') }}" wire:navigate>Sobre nosotros</a>
                     <a href="{{ route('terminos-condiciones') }}" wire:navigate>Términos y condiciones</a>
                     <a href="{{ route('politicas-privacidad') }}" wire:navigate>Política de privacidad</a>
                 </nav>
