@@ -1,6 +1,6 @@
 <?php
 
-namespace App\Livewire\Programaciones;
+namespace App\Livewire\Viajes;
 
 use App\Services\CotizacionService;
 use Illuminate\Support\Facades\Auth;
@@ -143,7 +143,7 @@ class DetalleViaje extends Component
         $cantidades = SeleccionSalida::cantidades($this->detalle['id'] ?? 0, $paquetes);
         $carrito = SeleccionSalida::lineas($cantidades, $this->detalle);
 
-        return view('livewire.programaciones.detalle', [
+        return view('livewire.viajes.detalle', [
             'paquete' => $paquetes[$this->paqueteId] ?? null,
             'carrito' => $carrito,
             'totalCentavos' => collect($carrito)->sum(fn ($linea) => $linea['cantidad'] * $linea['precio_centavos']),

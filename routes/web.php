@@ -19,14 +19,16 @@ use App\Livewire\Catalogos\Agencias;
 use App\Livewire\Catalogos\Destinos;
 use App\Livewire\ComoElegirViaje;
 use App\Livewire\Legales\PaginaLegal;
-use App\Livewire\Perfil\Credenciales;
+
+/* ------------------------------Cuenta------------------------------------ */
 use App\Livewire\Perfil\Perfil;
+use App\Livewire\Perfil\Credenciales;
 use App\Livewire\Perfil\MisReservas;
 use App\Livewire\Perfil\MisViajeros;
 use App\Livewire\Perfil\DetalleReserva;
-use App\Livewire\Programaciones\DetalleViaje;
 
 /* ------------------------------Viajes------------------------------------ */
+use App\Livewire\Viajes\DetalleViaje;
 use App\Livewire\Viajes\Resultados;
 
 
