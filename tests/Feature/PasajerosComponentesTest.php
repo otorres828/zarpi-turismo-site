@@ -3,7 +3,7 @@
 namespace Tests\Feature;
 
 use App\Livewire\Checkout\PasajerosReserva;
-use App\Livewire\Components\PasajerosLista;
+use App\Livewire\Perfil\MisViajeros;
 use App\Models\User;
 use App\Services\PasajeroService;
 use App\Services\ReservaService;
@@ -69,12 +69,12 @@ class PasajerosComponentesTest extends TestCase
 
         $url = route('mis-viajeros.index');
         $this->get(route('cuenta.index'))->assertOk()->assertSee($url);
-        $this->get($url)->assertOk()
+        $this->get($url)->assertOk()->assertSeeLivewire('perfil.mis-viajeros')
             ->assertSee('Mis viajeros')->assertSee('Ruta de la cuenta')
             ->assertSee('Agregar viajero')->assertSee('Editar viajero')->assertDontSee('Eliminar viajero')
             ->assertDontSee('seleccionarPasajero', false)->assertDontSee('seleccionados')->assertDontSee('Asiento del infante');
 
-        $lista = Livewire::test(PasajerosLista::class)->assertSet('viajeros.0.nombre', 'Ana');
+        $lista = Livewire::test(MisViajeros::class)->assertSet('viajeros.0.nombre', 'Ana');
 
         $datos = [
             'nombre' => 'Luis', 'apellido' => 'Gil', 'tipo' => 'adulto', 'tipoDocumento' => '1',
@@ -91,15 +91,15 @@ class PasajerosComponentesTest extends TestCase
         $lista->call('guardarPasajero', array_replace($datos, ['nombre' => 'Luis José']), $viajero->id)
             ->assertHasNoErrors()->assertSet('viajeros.1.nombre', 'Luis José');
         $this->assertDatabaseHas('viajeros', ['id' => $viajero->id, 'nombre' => 'Luis José', 'estatus' => 1]);
-        Livewire::test(PasajerosLista::class)->assertCount('viajeros', 2);
+        Livewire::test(MisViajeros::class)->assertCount('viajeros', 2);
     }
 
     public function test_mis_viajeros_protege_la_ruta_y_los_registros_de_otras_cuentas(): void
     {
         DB::table('viajeros')->where('id', 12)->update(['usuario_id' => 2]);
 
-        Livewire::test(PasajerosLista::class)->assertSet('viajeros', []);
-        Livewire::test(PasajerosLista::class)->call('guardarPasajero', [
+        Livewire::test(MisViajeros::class)->assertSet('viajeros', []);
+        Livewire::test(MisViajeros::class)->call('guardarPasajero', [
             'nombre' => 'Luis', 'apellido' => 'Gil', 'tipo' => 'adulto', 'tipoDocumento' => '1',
             'documento' => '12345678', 'fechaNacimiento' => '1991-05-03',
         ], 12)->assertNotFound();
@@ -629,7 +629,7 @@ class PasajerosComponentesTest extends TestCase
 
     public function test_local_payload_can_save_a_traveler_and_is_validated_on_the_server(): void
     {
-        $pantalla = Livewire::test(PasajerosLista::class);
+        $pantalla = Livewire::test(MisViajeros::class);
         $pantalla->call('guardarPasajero', [
             'nombre' => 'Maria',
             'apellido' => '',
@@ -653,7 +653,7 @@ class PasajerosComponentesTest extends TestCase
     }
     public function test_un_infante_se_puede_guardar_sin_documento(): void
     {
-        Livewire::test(PasajerosLista::class)
+        Livewire::test(MisViajeros::class)
             ->call('guardarPasajero', [
                 'nombre' => 'Bebe',
                 'apellido' => 'Perez',

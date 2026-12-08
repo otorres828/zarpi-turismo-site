@@ -1,6 +1,6 @@
 @script
 <script>
-    Alpine.data('pasajerosLista', (viajerosIniciales = []) => ({
+    Alpine.data('misViajeros', (viajerosIniciales = []) => ({
         viajerosLocales: viajerosIniciales,
         formularioLocal: {},
         indiceEdicion: null,
