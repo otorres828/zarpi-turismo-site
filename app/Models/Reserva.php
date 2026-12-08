@@ -21,9 +21,6 @@ class Reserva extends ModelHelper
         'comprador_json',
         'receptor_pago',
         'programacion_id',
-        'origen_terminal_id',
-        'destino_terminal_id',
-        'programacion_tramo_precio_id',
         'cupon_id',
         'reprogramacion_id',
         'tipos_cambios_id',
@@ -104,20 +101,7 @@ class Reserva extends ModelHelper
         return $this->belongsTo(Programacion::class, 'programacion_id');
     }
 
-    public function origenTerminal(): BelongsTo
-    {
-        return $this->belongsTo(Terminal::class, 'origen_terminal_id');
-    }
 
-    public function destinoTerminal(): BelongsTo
-    {
-        return $this->belongsTo(Terminal::class, 'destino_terminal_id');
-    }
-
-    public function tramoPrecio(): BelongsTo
-    {
-        return $this->belongsTo(ProgramacionTramoPrecio::class, 'programacion_tramo_precio_id');
-    }
 
     public function reservaOriginal(): BelongsTo
     {

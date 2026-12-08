@@ -20,9 +20,4 @@ class Estado extends ModelHelper
         return [];
     }
 
-    public function terminales(): HasMany
-    {
-        return $this->hasMany(Terminal::class, 'estado_id');
-    }
-
 }
