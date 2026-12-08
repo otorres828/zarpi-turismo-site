@@ -29,7 +29,7 @@ class OfertaPublica extends Model
     public static function cuposRetenidos(): Builder
     {
         // Pagadas, pendientes y reservas nuevas cuyo plazo sigue vigente.
-        return Reserva::query()
+        return DB::table('reservas')
             ->whereColumn('reservas.programacion_id', 'salida.id')
             ->where(fn ($query) => $query->whereIn('estado_pago', [2, 3])
                 ->orWhere(fn ($nueva) => $nueva->where('estado_pago', 1)->where('fecha_expiracion', '>', now())))
