@@ -2,6 +2,7 @@
 
 namespace App\Livewire\Viajes;
 
+use App\Models\PaqueteCategoria;
 use App\Services\CotizacionService;
 use App\Support\ProgramacionCatalogo;
 use Livewire\Attributes\Layout;
@@ -50,7 +51,7 @@ class Resultados extends Component
         if ($this->precioHasta !== '' && (! is_numeric($this->precioHasta) || (float) $this->precioHasta < 0)) {
             $this->precioHasta = '';
         }
-        $this->categoriasSeleccionadas = array_values(array_intersect($this->categoriasSeleccionadas, array_column(config('home-turismo.categorias', []), 'id')));
+        $this->categoriasSeleccionadas = array_values(array_intersect($this->categoriasSeleccionadas, array_column(PaqueteCategoria::searchHome(), 'id')));
         $this->pagina = 1;
     }
 
@@ -87,7 +88,7 @@ class Resultados extends Component
             'resultados' => ProgramacionCatalogo::ofertas(array_map($servicio->prepararDetalle(...), $datos['salidas'] ?? [])),
             'destinos' => $datos['destinos'] ?? [],
             'agencias' => $datos['agencias'] ?? [],
-            'categorias' => config('home-turismo.categorias', []),
+            'categorias' => PaqueteCategoria::searchHome(),
             'errorCatalogo' => $respuesta['mensaje'],
             'totalResultados' => $totalResultados,
             'inicioResultado' => $totalResultados ? ($paginaActual - 1) * $porPagina + 1 : 0,
