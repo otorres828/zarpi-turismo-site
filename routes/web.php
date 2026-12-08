@@ -19,7 +19,7 @@ use App\Livewire\Catalogos\Agencias;
 use App\Livewire\Catalogos\Destinos;
 use App\Livewire\ComoElegirViaje;
 use App\Livewire\Legales\PaginaLegal;
-use App\Http\Controllers\Perfil\CredencialesController;
+use App\Livewire\Perfil\Credenciales;
 use App\Livewire\Perfil\Perfil;
 use App\Livewire\Perfil\MisReservas;
 use App\Livewire\Perfil\MisViajeros;
@@ -52,12 +52,8 @@ Route::middleware('auth:web')->group(function () {
 
         Route::view('/', 'perfil.inicio')->name('cuenta.index');
         Route::livewire('/mi-perfil', Perfil::class)->name('perfil');
-        Route::view('/mi-perfil/correo', 'perfil.credenciales', ['correo' => true])->name('perfil.correo');
-        Route::view('/mi-perfil/clave', 'perfil.credenciales', ['correo' => false])->name('perfil.clave');
-        Route::middleware('throttle:6,1')->group(function () {
-            Route::patch('/mi-perfil/correo', [CredencialesController::class, 'actualizarCorreo'])->name('perfil.correo.actualizar');
-            Route::patch('/mi-perfil/clave', [CredencialesController::class, 'actualizarClave'])->name('perfil.clave.actualizar');
-        });
+        Route::livewire('/mi-perfil/correo', Credenciales::class)->name('perfil.correo');
+        Route::livewire('/mi-perfil/clave', Credenciales::class)->name('perfil.clave');
 
         Route::livewire('/mis-viajeros', MisViajeros::class)->name('mis-viajeros.index');
         Route::livewire('/mis-reservas', MisReservas::class)->name('mis-reservas.index');

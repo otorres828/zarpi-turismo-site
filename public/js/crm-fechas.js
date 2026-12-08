@@ -15,7 +15,7 @@ document.addEventListener('alpine:init', () => {
             },
             inicializar() {
                 input = this.$refs?.input || this.$el;
-                const calendarioModal = input.parentElement?.querySelector('[data-calendario-modal]');
+                const calendarioModal = input.parentElement?.querySelector(':scope > [data-calendario-modal]');
                 picker = flatpickr(input, {
                     locale: 'es',
                     // El calendario debe pertenecer al dialog nativo para ser visible e interactivo.
