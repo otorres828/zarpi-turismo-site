@@ -3,6 +3,7 @@
 namespace App\Livewire\Auth;
 
 use App\Services\AutenticacionService;
+use Illuminate\Support\Facades\Route;
 use Livewire\Attributes\Locked;
 use Livewire\Component;
 
@@ -49,7 +50,7 @@ class LoginModal extends Component
                 return;
             }
 
-            if ($this->tarifaId !== null && \Illuminate\Support\Facades\Route::has('trip')) {
+            if ($this->tarifaId !== null && Route::has('trip')) {
                 $this->redirectRoute('trip', ['programacion_tramo_id' => $this->tarifaId]);
 
                 return;

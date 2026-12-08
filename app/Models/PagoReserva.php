@@ -16,13 +16,17 @@ class PagoReserva extends ModelHelper
 
     public const TIPO_PAGO_TARJETA = 4;
 
+    public const TIPO_PAGO_BINANCE = 5;
+
+    public const TIPO_PAGO_ZELLE = 6;
+
     public const NAME_TIPO_PAGO = [
         self::TIPO_PAGO_TRANSFERENCIA => 'Transferencia',
         self::TIPO_PAGO_EFECTIVO => 'Efectivo',
         self::TIPO_PAGO_MOVIL => 'Pago Móvil',
         self::TIPO_PAGO_TARJETA => 'Tarjeta',
-        5 => 'Binance',
-        6 => 'Zelle',
+        self::TIPO_PAGO_BINANCE => 'Binance',
+        self::TIPO_PAGO_ZELLE => 'Zelle',
     ];
 
     protected $table = 'pagos_reservas';
