@@ -1,4 +1,7 @@
 {{-- Comprobante privado de la compra con sus pasajeros, boletos y paquetes. --}}
+@use('Illuminate\Support\Carbon')
+@use('App\Models\Reserva')
+
 <x-perfil.pagina :titulo="''.$reserva->codigo_referencia" :padre="['mis-reservas.index', 'Mis reservas']">
 
     <section class="viajero-panel">
@@ -33,7 +36,7 @@
 
                     <div>
                         <dt>{{ $etiqueta }}</dt>
-                        <dd>{{ \Illuminate\Support\Carbon::parse($viaje[$campo])->format('d/m/Y · H:i') }}</dd>
+                        <dd>{{ Carbon::parse($viaje[$campo])->format('d/m/Y · H:i') }}</dd>
                     </div>
 
                 @endif
@@ -56,7 +59,7 @@
 
             @endif
 
-            @if ($reserva->estado_pago === \App\Models\Reserva::ESTADO_PAGO_NUEVO && $reserva->fecha_expiracion)
+            @if ($reserva->estado_pago === Reserva::ESTADO_PAGO_NUEVO && $reserva->fecha_expiracion)
 
                 <div>
                     <dt>Vencimiento</dt>
@@ -99,7 +102,7 @@
 
     <x-perfil.pasajeros 
         :pasajes="$reserva->pasajes" 
-        :pendiente="$reserva->estado_pago === \App\Models\Reserva::ESTADO_PAGO_PENDIENTE" 
+        :pendiente="$reserva->estado_pago === Reserva::ESTADO_PAGO_PENDIENTE" 
         :$unidades :$contenidos 
     />
 
