@@ -32,8 +32,7 @@
                     <x-programaciones.resumen :paquete="$paquete" :carrito="$carrito"
                         :total-centavos="$totalCentavos" />
                 </div>
-
-                <x-viaje.login-modal :continuar-reserva="true" />
+                
             @endif
         </div>
     </main>

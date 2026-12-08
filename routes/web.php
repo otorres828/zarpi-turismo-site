@@ -68,6 +68,7 @@ Route::middleware('auth:web')->group(function () {
 /* ------------------------------Inicio------------------------------------------- */
 Route::livewire('/', Home::class)->name('home');
 Route::livewire('/home', Home::class)->name('home.alias');
+Route::livewire('/como-elegir-tu-viaje', ComoElegirViaje::class)->name('guia.viaje');
 
 /* ------------------------------Viajes------------------------------------------- */
 Route::livewire('/destinos', Destinos::class)->name('destinos.index');
@@ -77,7 +78,6 @@ Route::livewire('/resultados', Resultados::class)->name('resultados');
 Route::livewire('/sobre-nosotros', PaginaLegal::class)->name('sobre-nosotros');
 Route::livewire('/terminos-condiciones', PaginaLegal::class)->name('terminos-condiciones');
 Route::livewire('/politicas-privacidad', PaginaLegal::class)->name('politicas-privacidad');
-Route::livewire('/como-elegir-tu-viaje', ComoElegirViaje::class)->name('guia.viaje');
 
 /* ------------------------------Agencias------------------------------------------ */
 Route::group(['prefix' => 'agencias', 'as' => 'agencias.'], function () {
