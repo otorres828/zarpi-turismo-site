@@ -16,7 +16,7 @@
         <span class="material-symbols-outlined" aria-hidden="true">help</span>
         <span>Ayuda</span>
     </a>
-    <a href="{{ route('cuenta.index') }}" wire:navigate aria-label="Cuenta" @if (request()->routeIs('cuenta.index', 'perfil', 'perfil.*')) aria-current="page" @endif>
+    <a href="{{ route('cuenta.index') }}" wire:navigate aria-label="Cuenta" @if (request()->routeIs('cuenta.index', 'perfil', 'perfil.*', 'mis-viajeros.index')) aria-current="page" @endif>
         <span class="material-symbols-outlined" aria-hidden="true">person</span>
         <span>Cuenta</span>
     </a>

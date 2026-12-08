@@ -11,6 +11,7 @@
         @foreach ([
             ['perfil', 'perfil', 'person', 'Datos de tu cuenta', 'Nombre, correo y contraseña'],
             ['reservas', 'mis-reservas.index', 'confirmation_number', 'Mis reservas', 'Viajes, pasajeros y comprobantes'],
+            ['viajeros', 'mis-viajeros.index', 'group', 'Mis viajeros', 'Personas guardadas para tus reservas'],
         ] as [$apartado, $ruta, $icono, $nombre, $descripcion])
             <a href="{{ route($ruta) }}" wire:navigate
                 @if ($seccion === $apartado) aria-current="{{ request()->routeIs($ruta) ? 'page' : 'location' }}" @endif>

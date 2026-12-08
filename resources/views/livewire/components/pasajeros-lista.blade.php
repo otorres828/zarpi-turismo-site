@@ -6,40 +6,48 @@
 --}}
 <div
     x-data="pasajerosLista(@js($viajeros))"
-    x-init="$watch('$wire.viajeroProcesando', valor => { if (valor === null) $nextTick(() => $store.loader.hide()) })"
-    x-on:error.window="$store.loader.hide()"
+    @if ($enReserva)
+        x-init="$watch('$wire.viajeroProcesando', valor => { if (valor === null) $nextTick(() => $store.loader.hide()) })"
+        x-on:error.window="$store.loader.hide()"
+    @endif
 >
 
     <section class="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm sm:p-6">
 
-        <div class="mb-5 flex items-start justify-between gap-3">
+        @if ($enReserva)
+            <div class="mb-5 flex items-start justify-between gap-3">
 
-            <div>
-                <h2 class="text-lg font-bold">Agregar pasajeros</h2>
-                <p class="mt-1 text-sm text-slate-500">
-                    Marca quiénes viajan en esta reserva.
-                </p>
+                <div>
+                    <h2 class="text-lg font-bold">Agregar pasajeros</h2>
+                    <p class="mt-1 text-sm text-slate-500">
+                        Marca quiénes viajan en esta reserva.
+                    </p>
+                </div>
+
+                <span
+                    aria-live="polite"
+                    class="shrink-0 rounded-full bg-[#0091FF]/10 px-3 py-1.5 text-xs font-bold text-[#0091FF]"
+                >
+                    {{ count($seleccionados) }} seleccionados
+                </span>
+
             </div>
 
-            <span
-                aria-live="polite"
-                class="shrink-0 rounded-full bg-[#0091FF]/10 px-3 py-1.5 text-xs font-bold text-[#0091FF]"
-            >
-                {{ count($seleccionados) }} seleccionados
-            </span>
-
-        </div>
+        @else
+            <p class="mb-4 text-sm text-slate-600">Agrega a las personas que quieres tener disponibles al hacer una reserva.</p>
+            <p role="status" x-text="mensaje" class="mb-3 text-sm font-semibold text-slate-700 empty:hidden"></p>
+        @endif
 
         <div wire:ignore>
 
             <template x-for="viajero in viajerosLocales" x-bind:key="viajero.id">
-                <x-pasajeros.card-local />
+                <x-pasajeros.card-local :$enReserva />
             </template>
 
             <div x-show="viajerosLocales.length === 0" class="rounded-xl border border-dashed border-slate-200 bg-slate-50 px-5 py-8 text-center">
 
                 <span class="material-symbols-outlined text-4xl text-[#0091FF]" aria-hidden="true">group_add</span>
-                <p class="mt-3 font-semibold">Tu lista de pasajeros empieza aquí</p>
+                <p class="mt-3 font-semibold">{{ $enReserva ? 'Tu lista de pasajeros empieza aquí' : 'Aún no tienes viajeros guardados' }}</p>
                 <p class="mt-1 text-sm text-slate-500">Agrega los datos como aparecen en su documento.</p>
 
             </div>
@@ -60,7 +68,11 @@
                     add_circle
                 </span>
 
-                <span x-text="viajerosLocales.length ? 'Agregar otro pasajero' : 'Agregar pasajero'"></span>
+                @if ($enReserva)
+                    <span x-text="viajerosLocales.length ? 'Agregar otro pasajero' : 'Agregar pasajero'"></span>
+                @else
+                    <span>Agregar viajero</span>
+                @endif
 
             </span>
 
@@ -74,7 +86,7 @@
 
     </section>
 
-    <x-pasajeros.modal />
+    <x-pasajeros.modal :persona="$enReserva ? 'pasajero' : 'viajero'" />
 
 </div>
 

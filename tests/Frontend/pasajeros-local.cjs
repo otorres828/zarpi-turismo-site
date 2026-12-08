@@ -32,7 +32,6 @@ estado.$nextTick = () => Promise.resolve();
 estado.$wire = {
     viajeroProcesando: null,
     pasajerosReserva: [],
-    asientosInfantes: {},
     async guardarPasajero(formulario, id) {
         guardados++;
         return {viajero: {...original, ...formulario, id: id ?? 13}};

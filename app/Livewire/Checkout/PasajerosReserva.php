@@ -185,7 +185,7 @@ class PasajerosReserva extends Component
     }
 
     #[On('agregar-pasajero')]
-    public function agregarPasajero(int $viajeroId, bool $conAsiento = true): void
+    public function agregarPasajero(int $viajeroId, ?bool $conAsiento = null): void
     {
         if (! $this->obtenerReservaVigente()) {
             return;
@@ -200,7 +200,8 @@ class PasajerosReserva extends Component
         /** @var \App\Models\User $user */
         $user = Auth::guard('web')->user();
         $viajero = $user->viajeros()->whereKey($viajeroId)->where('estatus', 1)->firstOrFail();
-        $conAsiento = $viajero->tipo_pasajero === 'infante' ? $conAsiento : true;
+        // Valor por defecto del contrato de transporte cuando el listado solo envía el ID.
+        $conAsiento = $viajero->tipo_pasajero !== 'infante' || ($conAsiento ?? false);
 
         $respuesta = app(PasajeroService::class)
             ->agregarViajero(

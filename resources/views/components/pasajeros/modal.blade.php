@@ -1,7 +1,9 @@
-
+{{-- Modal compartido para registrar, editar o quitar a un viajero. --}}
+@props(['persona' => 'pasajero'])
 
 <dialog
     x-ref="modalPasajero"
+    data-persona="{{ $persona }}"
     wire:ignore.self
     x-bind:class="{ 'cerrando': cerrandoModal }"
     x-on:cancel.prevent="cerrarFormulario()"
@@ -17,7 +19,7 @@
             <div>
 
                 <h2 id="passenger-modal-title" tabindex="-1" autofocus class="text-xl font-bold sm:text-2xl">
-                    <span x-text="indiceEdicion === null ? 'Agregar pasajero' : 'Editar pasajero'"></span>
+                    <span x-text="indiceEdicion === null ? 'Agregar {{ $persona }}' : 'Editar {{ $persona }}'"></span>
                 </h2>
 
                 <p id="passenger-modal-description" class="mt-2 text-sm text-slate-500 dark:text-slate-400">
@@ -150,6 +152,7 @@
                     class="passenger-input"
                 />
 
+                <div class="calendario-modal" data-calendario-modal wire:ignore></div>
                 <div id="validacion-fechaNacimiento" wire:ignore class="mt-1 text-xs text-red-600"></div>
                     <p id="passenger-fechaNacimiento-error" class="mt-1 text-sm text-red-600 dark:text-red-400">
                     @error('formulario.fechaNacimiento')
@@ -234,7 +237,7 @@
                     wire:loading.attr="disabled"
                     class="min-h-11 rounded-lg boton-naranja px-5 py-3 text-sm font-bold text-white disabled:opacity-50"
                 >
-                    <span x-text="indiceEdicion === null ? 'Agregar pasajero' : 'Guardar cambios'"></span>
+                    <span x-text="indiceEdicion === null ? 'Agregar {{ $persona }}' : 'Guardar cambios'"></span>
                 </button>
 
                 
@@ -250,7 +253,7 @@
                             delete
                         </span>
 
-                        Eliminar pasajero
+                        Eliminar {{ $persona }}
                     </button>
 
 

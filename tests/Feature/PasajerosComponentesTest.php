@@ -63,6 +63,58 @@ class PasajerosComponentesTest extends TestCase
         ]);
     }
 
+    public function test_mis_viajeros_reutiliza_el_listado_y_el_modal_sin_requerir_una_reserva(): void
+    {
+        DB::table('reservas')->delete();
+
+        $url = route('mis-viajeros.index');
+        $this->get(route('cuenta.index'))->assertOk()->assertSee($url);
+        $this->get($url)->assertOk()
+            ->assertSee('Mis viajeros')->assertSee('Ruta de la cuenta')
+            ->assertSee('Agregar viajero')->assertSee('Editar viajero')->assertSee('Eliminar viajero')
+            ->assertDontSee('seleccionarPasajero', false)->assertDontSee('Asiento del infante');
+
+        $lista = Livewire::test(PasajerosLista::class)
+            ->assertSet('reservaId', null)
+            ->assertSet('viajeros.0.nombre', 'Ana')
+            ->call('seleccionarPasajero', 12)->assertNotDispatched('agregar-pasajero');
+
+        $datos = [
+            'nombre' => 'Luis', 'apellido' => 'Gil', 'tipo' => 'adulto', 'tipoDocumento' => '1',
+            'documento' => '12345678', 'fechaNacimiento' => '1991-05-03',
+        ];
+        $lista->call('guardarPasajero', array_replace($datos, ['apellido' => ' ']))
+            ->assertHasErrors('formulario.apellido')
+            ->call('guardarPasajero', $datos)->assertHasNoErrors()->assertSet('viajeros.1.nombre', 'Luis');
+        $viajero = \App\Models\Viajero::where('nombre', 'Luis')->firstOrFail();
+        $this->assertEquals(1, $viajero->usuario_id);
+        $this->assertSame('12345678', $viajero->documento_identidad);
+        $this->assertNotSame('12345678', $viajero->getRawOriginal('documento_identidad'));
+
+        $lista->call('guardarPasajero', array_replace($datos, ['nombre' => 'Luis José']), $viajero->id)
+            ->assertHasNoErrors()->assertSet('viajeros.1.nombre', 'Luis José')
+            ->call('eliminarPasajero', $viajero->id)
+            ->assertNotDispatched('remover-pasajero')->assertCount('viajeros', 1);
+        $this->assertDatabaseHas('viajeros', ['id' => $viajero->id, 'nombre' => 'Luis José', 'estatus' => 0]);
+        Livewire::test(PasajerosLista::class)->assertCount('viajeros', 1);
+    }
+
+    public function test_mis_viajeros_protege_la_ruta_y_los_registros_de_otras_cuentas(): void
+    {
+        DB::table('viajeros')->where('id', 12)->update(['usuario_id' => 2]);
+
+        Livewire::test(PasajerosLista::class)->assertSet('viajeros', [])
+            ->call('eliminarPasajero', 12)->assertNotFound();
+        Livewire::test(PasajerosLista::class)->call('guardarPasajero', [
+            'nombre' => 'Luis', 'apellido' => 'Gil', 'tipo' => 'adulto', 'tipoDocumento' => '1',
+            'documento' => '12345678', 'fechaNacimiento' => '1991-05-03',
+        ], 12)->assertNotFound();
+        $this->assertDatabaseHas('viajeros', ['id' => 12, 'nombre' => 'Ana', 'estatus' => 1]);
+
+        auth('web')->forgetUser();
+        $this->get(route('mis-viajeros.index'))->assertRedirect(route('login'));
+    }
+
     private function resumen(): array
     {
         return [
@@ -326,38 +378,19 @@ class PasajerosComponentesTest extends TestCase
             ->call('cargarPago')->assertRedirect(route('trip', ['programacion_tramo_id' => 7335]));
     }
 
-    public function test_primera_seleccion_de_infante_recibe_asiento_sin_actualizar_array_desde_cliente(): void
+    public function test_seleccion_de_infante_envia_solo_el_identificador_del_viajero(): void
     {
         DB::table('viajeros')->where('id', 12)->update(['id' => 120000, 'tipo_pasajero' => 'infante']);
 
         Livewire::test(PasajerosLista::class, ['tarifaId' => 7335, 'reservaId' => 81])
-            ->assertSet('asientosInfantes', [])
-            ->call('seleccionarPasajero', 120000, true)
-            ->assertSet('asientosInfantes.120000', true)
-            ->assertDispatched('agregar-pasajero', viajeroId: 120000, conAsiento: true)
+            ->assertDontSee('Con asiento')->assertDontSee('Sin asiento')
+            ->call('seleccionarPasajero', 120000)
+            ->assertDispatched('agregar-pasajero', fn ($evento, $datos) => $datos === ['viajeroId' => 120000])
             ->call('sincronizarPasajeros', 81, [['viajero_id' => 120000, 'con_asiento' => true]])
+            ->assertSet('seleccionados', [120000])
             ->assertSet('viajeroProcesando', null)
-            ->call('seleccionarPasajero', 120000, true)
-            ->assertDispatched('remover-pasajero', viajeroId: 120000)
-            ->call('sincronizarPasajeros', 81, [])
-            ->call('seleccionarPasajero', 120000, false)
-            ->assertDispatched('agregar-pasajero', viajeroId: 120000, conAsiento: false);
-    }
-
-    public function test_asiento_se_inicializa_y_sincroniza_desde_pasajeros_de_la_api(): void
-    {
-        DB::table('viajeros')->where('id', 12)->update(['tipo_pasajero' => 'infante']);
-
-        Livewire::test(PasajerosLista::class, [
-            'tarifaId' => 7335,
-            'reservaId' => 81,
-            'pasajerosReserva' => [['viajero_id' => 12, 'con_asiento' => true]],
-        ])
-            ->assertSet('asientosInfantes.12', true)
-            ->call('sincronizarPasajeros', 81, [['viajero_id' => 12, 'con_asiento' => false]])
-            ->assertSet('asientosInfantes.12', false)
-            ->call('sincronizarPasajeros', 81, [['viajero_id' => 12, 'con_asiento' => true]])
-            ->assertSet('asientosInfantes.12', true);
+            ->call('seleccionarPasajero', 120000)
+            ->assertDispatched('remover-pasajero', viajeroId: 120000);
     }
 
     public function test_contacto_muestra_correo_autenticado_sin_formulario_y_no_bloquea_continuar(): void
@@ -573,7 +606,7 @@ class PasajerosComponentesTest extends TestCase
             ->call('sincronizarPasajeros', 81, [], 1)
             ->assertSet('cuposDisponibles', 1)
             ->call('seleccionarPasajero', 12)
-            ->assertDispatched('agregar-pasajero', viajeroId: 12, conAsiento: true);
+            ->assertDispatched('agregar-pasajero', fn ($evento, $datos) => $datos === ['viajeroId' => 12]);
     }
 
     public function test_parent_does_not_send_an_addition_with_zero_availability(): void
@@ -687,19 +720,6 @@ class PasajerosComponentesTest extends TestCase
             ->call('guardarPasajero')
             ->assertHasNoErrors();
         $this->assertDatabaseHas('viajeros', ['nombre' => 'Bebe', 'tipo_pasajero' => 'infante', 'documento_identidad' => null]);
-    }
-
-    public function test_existing_infant_selection_sends_the_selected_seat_boolean(): void
-    {
-        DB::table('viajeros')->where('id', 12)->update(['tipo_pasajero' => 'infante']);
-        Livewire::test(PasajerosLista::class, ['tarifaId' => 7335, 'reservaId' => 81])
-            ->set('asientosInfantes.12', true)
-            ->call('seleccionarPasajero', 12)
-            ->assertDispatched('agregar-pasajero', viajeroId: 12, conAsiento: true)
-            ->call('revertirSeleccion', 12, false)
-            ->set('asientosInfantes.12', false)
-            ->call('seleccionarPasajero', 12)
-            ->assertDispatched('agregar-pasajero', viajeroId: 12, conAsiento: false);
     }
 
     public function test_adult_always_gets_a_seat_even_if_client_sends_false(): void

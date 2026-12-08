@@ -30,13 +30,11 @@ class PasajerosLista extends Component
 
     public array $formulario = [];
 
-    public array $asientosInfantes = [];
+    #[Locked]
+    public ?int $tarifaId = null;
 
     #[Locked]
-    public int $tarifaId;
-
-    #[Locked]
-    public int $reservaId;
+    public ?int $reservaId = null;
 
     #[Locked]
     public array $pasajerosReserva = [];
@@ -44,13 +42,16 @@ class PasajerosLista extends Component
     #[Locked]
     public ?int $cuposDisponibles = null;
 
-    public function mount(int $tarifaId, int $reservaId, array $pasajerosReserva = [], ?int $cuposDisponibles = null): void {
+    public function mount(?int $tarifaId = null, ?int $reservaId = null, array $pasajerosReserva = [], ?int $cuposDisponibles = null): void
+    {
+        abort_if(($tarifaId === null) !== ($reservaId === null), 404);
+
         $this->tarifaId = $tarifaId;
         $this->reservaId = $reservaId;
         $this->pasajerosReserva = $pasajerosReserva;
         $this->cuposDisponibles = $cuposDisponibles;
 
-        if (! $this->obtenerReservaVigente()) {
+        if (! $this->puedeGestionarViajeros()) {
             return;
         }
 
@@ -63,16 +64,11 @@ class PasajerosLista extends Component
 
     public function render()
     {
-        return view('livewire.components.pasajeros-lista');
+        return view('livewire.components.pasajeros-lista', ['enReserva' => $this->reservaId !== null]);
     }
 
     private function cargarSeleccionados(): void
     {
-        foreach ($this->pasajerosReserva as $pasajero) {
-            if (isset($pasajero['viajero_id']) && array_key_exists('con_asiento', $pasajero)) {
-                $this->asientosInfantes[(int) $pasajero['viajero_id']] = (bool) $pasajero['con_asiento'];
-            }
-        }
 
         $this->seleccionados = collect($this->pasajerosReserva)
             ->pluck('viajero_id')
@@ -80,6 +76,13 @@ class PasajerosLista extends Component
             ->map(fn ($id) => (int) $id)
             ->values()
             ->toArray();
+    }
+
+    private function puedeGestionarViajeros(): bool
+    {
+        abort_unless(Auth::guard('web')->check(), 403);
+
+        return $this->reservaId === null || $this->obtenerReservaVigente() !== null;
     }
 
     // Busca la reserva del usuario y comprueba que continúe disponible.
@@ -121,7 +124,7 @@ class PasajerosLista extends Component
     // Abre el modal para registrar un nuevo viajero.
     public function agregarPasajero(): void
     {
-        if (! $this->obtenerReservaVigente()) {
+        if (! $this->puedeGestionarViajeros()) {
             return;
         }
 
@@ -166,7 +169,7 @@ class PasajerosLista extends Component
     // Abre el modal con los datos del viajero seleccionado.
     public function editarPasajero(int $viajeroId): void
     {
-        if (! $this->obtenerReservaVigente()) {
+        if (! $this->puedeGestionarViajeros()) {
             return;
         }
 
@@ -238,7 +241,7 @@ class PasajerosLista extends Component
             return [];
         }
 
-        if (! $this->obtenerReservaVigente()) {
+        if (! $this->puedeGestionarViajeros()) {
             return [];
         }
 
@@ -248,17 +251,10 @@ class PasajerosLista extends Component
             return [];
         }
 
-        $this->formulario['nombre'] = trim(
-            $this->formulario['nombre'] ?? ''
-        );
-
-        $this->formulario['apellido'] = trim(
-            $this->formulario['apellido'] ?? ''
-        );
-
-        $this->formulario['documento'] = trim(
-            $this->formulario['documento'] ?? ''
-        );
+        foreach (['nombre', 'apellido', 'documento'] as $campo) {
+            $valor = $this->formulario[$campo] ?? '';
+            $this->formulario[$campo] = is_string($valor) ? trim($valor) : $valor;
+        }
 
         $this->validate($this->reglasPasajero());
 
@@ -269,14 +265,10 @@ class PasajerosLista extends Component
         $datos = [
             'nombre' => $this->formulario['nombre'],
             'apellido' => $this->formulario['apellido'],
-            'tipo_documento' => $this->formulario['tipoDocumento'] ?: null,
+            'tipo_documento' => ($this->formulario['tipoDocumento'] ?? '') ?: null,
             'documento_identidad' => $documento,
-            'documento_identidad_hash' => $documento
-                ? $this->generarHashDocumento($documento)
-                : null,
             'fecha_nacimiento' => $this->formulario['fechaNacimiento'],
             'tipo_pasajero' => $this->formulario['tipo'],
-            'estatus' => 1,
         ];
 
         if ($this->viajeroIdEdicion !== null) {
@@ -294,7 +286,7 @@ class PasajerosLista extends Component
 
             $viajero = $user
                 ->viajeros()
-                ->create($datos);
+                ->create($datos + ['estatus' => 1]);
         }
 
         $viajeroLocal = [
@@ -319,22 +311,18 @@ class PasajerosLista extends Component
     }
 
     // Marca o desmarca un viajero para esta reserva.
-    public function seleccionarPasajero(int $viajeroId, ?bool $conAsiento = null): void
+    public function seleccionarPasajero(int $viajeroId): void
     {
-        if ($this->viajeroProcesando !== null) {
+        if ($this->reservaId === null || $this->viajeroProcesando !== null) {
             return;
         }
 
-        if (! $this->obtenerReservaVigente()) {
+        if (! $this->puedeGestionarViajeros()) {
             return;
         }
 
-        $viajero = $this->buscarViajeroUsuario($viajeroId);
+        $this->buscarViajeroUsuario($viajeroId);
         $this->viajeroProcesando = $viajeroId;
-
-        if ($conAsiento !== null && $viajero->tipo_pasajero === 'infante') {
-            $this->asientosInfantes[$viajeroId] = $conAsiento;
-        }
 
         if (in_array($viajeroId, $this->seleccionados, true)) {
 
@@ -362,17 +350,13 @@ class PasajerosLista extends Component
 
         $this->seleccionados[] = $viajeroId;
 
-        $this->dispatch(
-            'agregar-pasajero',
-            viajeroId: $viajeroId,
-            conAsiento: $viajero->tipo_pasajero !== 'infante' || (bool) ($this->asientosInfantes[$viajeroId] ?? false)
-        );
+        $this->dispatch('agregar-pasajero', viajeroId: $viajeroId);
     }
 
     // Desactiva el viajero sin eliminar físicamente su historial.
     public function eliminarPasajero(int $viajeroId): array
     {
-        if (! $this->obtenerReservaVigente()) {
+        if (! $this->puedeGestionarViajeros()) {
             return [];
         }
 
@@ -389,10 +373,9 @@ class PasajerosLista extends Component
             )
         );
 
-        $this->dispatch(
-            'remover-pasajero',
-            viajeroId: $viajeroId
-        );
+        if ($this->reservaId !== null) {
+            $this->dispatch('remover-pasajero', viajeroId: $viajeroId);
+        }
 
         $this->viajeros = array_values(array_filter($this->viajeros, function (array $viajero) use ($viajeroId): bool {
             return $viajero['id'] !== $viajeroId;
@@ -417,21 +400,14 @@ class PasajerosLista extends Component
         /** @var \App\Models\User $user */
         $user = Auth::guard('web')->user();
 
-        return $user
-            ->viajeros()
+        $viajero = $user->viajeros()
             ->whereKey($viajeroId)
             ->where('estatus', 1)
-            ->firstOrFail();
-    }
+            ->first();
 
-    // Genera un hash normalizado del documento.
-    private function generarHashDocumento(string $documento): string
-    {
-        $documento = mb_strtoupper(
-            preg_replace('/[^A-Za-z0-9]/', '', $documento)
-        );
+        abort_if($viajero === null, 404);
 
-        return hash('sha256', $documento);
+        return $viajero;
     }
 
     protected function messages(): array

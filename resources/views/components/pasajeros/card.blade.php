@@ -78,16 +78,6 @@
 
     </label>
 
-    @if ($pasajero['tipo'] === 'infante' && !$seleccionado)
-        <label class="text-xs text-slate-500">
-            Asiento
-            <select wire:model.boolean="asientosInfantes.{{ $pasajero['id'] }}" @disabled($seleccionado || $procesando) class="mt-1 block rounded-lg border border-slate-200 text-xs">
-                <option value="0">Sin asiento</option>
-                <option value="1">Con asiento</option>
-            </select>
-        </label>
-    @endif
-
     <button
         type="button"
         x-on:click="abrirModal({{ $pasajero['id'] }})"

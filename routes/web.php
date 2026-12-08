@@ -22,6 +22,7 @@ use App\Livewire\Legales\PaginaLegal;
 use App\Http\Controllers\Perfil\CredencialesController;
 use App\Livewire\Perfil\Perfil;
 use App\Livewire\Perfil\MisReservas;
+use App\Livewire\Perfil\MisViajeros;
 use App\Livewire\Perfil\DetalleReserva;
 use App\Livewire\Programaciones\DetalleViaje;
 
@@ -44,7 +45,6 @@ Route::middleware('auth:web')->group(function () {
 
     Route::post('/cerrar-sesion', function (\App\Services\AutenticacionService $servicio) {
         $servicio->salir();
-
         return redirect()->route('home');
     })->name('cuenta.salir');
 
@@ -59,6 +59,7 @@ Route::middleware('auth:web')->group(function () {
             Route::patch('/mi-perfil/clave', [CredencialesController::class, 'actualizarClave'])->name('perfil.clave.actualizar');
         });
 
+        Route::livewire('/mis-viajeros', MisViajeros::class)->name('mis-viajeros.index');
         Route::livewire('/mis-reservas', MisReservas::class)->name('mis-reservas.index');
         Route::livewire('/mis-reservas/{reserva}', DetalleReserva::class)->whereNumber('reserva')->name('mis-reservas.show');
         

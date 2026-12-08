@@ -15,8 +15,14 @@ document.addEventListener('alpine:init', () => {
             },
             inicializar() {
                 input = this.$refs?.input || this.$el;
+                const calendarioModal = input.parentElement?.querySelector('[data-calendario-modal]');
                 picker = flatpickr(input, {
                     locale: 'es',
+                    // El calendario debe pertenecer al dialog nativo para ser visible e interactivo.
+                    ...(calendarioModal ? {
+                        appendTo: calendarioModal,
+                        position: () => {},
+                    } : {}),
                     dateFormat: withTime ? internalFormat : 'd/m/Y',
                     altInput: withTime,
                     altFormat: 'd/m/Y H:i',

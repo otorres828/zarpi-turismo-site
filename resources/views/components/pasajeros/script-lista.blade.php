@@ -8,6 +8,7 @@
         cerrandoModal: false,
         procesando: false,
         validator: null,
+        mensaje: '',
 
         inicializarValidador() {
             this.validator?.destroy();
@@ -68,6 +69,7 @@
                         const indice = this.viajerosLocales.findIndex(viajero => viajero.id === respuesta.viajero.id);
                         if (indice < 0) this.viajerosLocales.push(respuesta.viajero);
                         else this.viajerosLocales.splice(indice, 1, respuesta.viajero);
+                        this.mensaje = 'Viajero guardado.';
                         await this.cerrarFormulario(true);
                     }
                 }
@@ -85,11 +87,13 @@
             this.procesando = true;
 
             try {
+                const dialogo = this.$refs.modalPasajero;
+                const persona = dialogo.dataset?.persona ?? 'pasajero';
                 const resultado = await Swal.fire({
-                    target: this.$refs.modalPasajero,
+                    target: dialogo,
                     icon: 'warning',
-                    title: '¿Eliminar pasajero?',
-                    text: 'Este pasajero se quitará de tu lista.',
+                    title: '¿Eliminar ' + persona + '?',
+                    text: 'Se quitará de tu lista.',
                     showCancelButton: true,
                     confirmButtonText: 'Sí, eliminar',
                     cancelButtonText: 'Cancelar',
@@ -102,6 +106,7 @@
                     const respuesta = await this.$wire.eliminarPasajero(viajeroId);
                     if (respuesta?.eliminado) {
                         this.viajerosLocales = this.viajerosLocales.filter(viajero => viajero.id !== respuesta.eliminado);
+                        this.mensaje = 'Viajero eliminado.';
                         await this.cerrarFormulario(true);
                     }
                 }
@@ -132,7 +137,7 @@
 
                 this.validator?.destroy();
                 this.validator = null;
-
+                if (this.$wire.modalAbierto) await this.$wire.cerrarModal();
             } finally {
                 this.cerrandoModal = false;
             }
@@ -154,6 +159,7 @@
                 return;
             }
 
+            this.mensaje = '';
             this.indiceEdicion = viajeroId;
             this.formularioLocal = viajero ? {
                 nombre: viajero.nombre,

@@ -35,6 +35,25 @@ body:has(.passenger-dialog[open]) .checkout-resumen-mobile {
   display: none !important;
 }
 
+.calendario-modal .flatpickr-calendar.open {
+  position: static;
+  display: block;
+  max-inline-size: 100%;
+  margin-block: 8px;
+}
+
+.calendario-modal .flatpickr-calendar::before,
+.calendario-modal .flatpickr-calendar::after {
+  display: none;
+}
+
+.calendario-modal .flatpickr-days,
+.calendario-modal .dayContainer {
+  width: 100%;
+  min-width: 0;
+  max-width: 100%;
+}
+
 .passenger-dialog[open] {
   animation: pasajero-aparecer 220ms ease-out;
 }
