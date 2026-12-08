@@ -2,7 +2,7 @@
 @props(['reserva'])
 <article class="reserva-fila">
     <div>
-        <span class="viajero-meta">Reserva {{ $reserva->codigo_referencia }}</span>
+        <span class="viajero-meta">Localizador {{ $reserva->codigo_referencia }}</span>
         <h2>{{ data_get($reserva->snapshot_json, 'programacion.nombre') ?? 'Viaje reservado' }}</h2>
         <p>{{ data_get($reserva->snapshot_json, 'agencia.nombre') }}</p>
         <span class="viajero-meta">Reservado el {{ $reserva->fecha_compra?->format('d/m/Y') }}</span>

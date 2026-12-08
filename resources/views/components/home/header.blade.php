@@ -1,5 +1,5 @@
 {{-- CABECERA DEL HOME GENERAL DE ZARPI TRAVEL. --}}
-<header class="home-header">
+<header class="home-header zarpi-header">
     <div class="home-container home-nav">
         <a class="home-brand" href="{{ route('home') }}" wire:navigate aria-label="Zarpi Travel, inicio">
             <img class="home-logo" src="{{ asset('assets/img/logo/icon-header.png') }}" alt="Zarpi Travel" width="2172" height="724">
@@ -14,7 +14,11 @@
 
         <div class="home-account home-desktop-cta">
             @auth
-                <a class="home-login" href="{{ route('perfil') }}" wire:navigate @if (request()->routeIs('perfil')) aria-current="page" @endif>Mi perfil</a>
+                <a class="home-login zarpi-perfil" href="{{ route('perfil') }}" wire:navigate
+                    @if (request()->routeIs('perfil')) aria-current="page" @elseif (request()->routeIs('perfil.*')) aria-current="location" @endif>
+                    <span class="material-symbols-outlined" aria-hidden="true">account_circle</span>
+                    Mi perfil
+                </a>
             @else
                 <a class="home-login" href="{{ route('login') }}" wire:navigate>Iniciar sesión</a>
                 <a class="home-button home-button-small" href="{{ route('register') }}" wire:navigate>

@@ -1,0 +1,57 @@
+/* Cabecera de la plataforma Zarpi. */
+.zarpi-header { background: #fff; border-bottom: 1px solid #dde6ef; }
+.zarpi-header .home-nav { min-height: 76px; gap: clamp(14px, 2vw, 30px); }
+.zarpi-header .home-brand { flex-shrink: 0; }
+.zarpi-header .home-logo { width: 150px; }
+.zarpi-header .home-links { margin-inline-start: auto; gap: clamp(4px, 1vw, 16px); }
+.zarpi-header .home-links a {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+    padding-inline: 9px;
+    border-radius: 6px;
+    color: #334861;
+    font-weight: 650;
+    white-space: nowrap;
+}
+.zarpi-header .home-links a:hover { color: #075ea6; background: #f3f8fc; }
+.zarpi-header .home-links a[aria-current] { color: #075ea6; }
+.zarpi-header .home-links a[aria-current]::after {
+    content: "";
+    position: absolute;
+    inset: auto 9px 2px;
+    height: 3px;
+    border-radius: 3px;
+    background: var(--orange);
+}
+.zarpi-header .home-account { gap: 16px; padding-inline-start: 20px; border-inline-start: 1px solid #dce5ef; }
+.zarpi-header .home-login { display: inline-flex; align-items: center; min-height: 44px; white-space: nowrap; }
+.zarpi-header .zarpi-perfil {
+    gap: 8px;
+    padding-inline: 14px;
+    border: 1px solid #cfdfee;
+    border-radius: 24px;
+    background: #f4f8fd;
+    color: #173e68;
+}
+.zarpi-header .zarpi-perfil:is(:hover, [aria-current]) { border-color: #89b7dd; background: #e8f3ff; color: #075ea6; }
+.zarpi-perfil .material-symbols-outlined { font-size: 20px; }
+
+@media (min-width: 641px) {
+    .zarpi-header .home-account { display: flex; }
+}
+@media (min-width: 641px) and (max-width: 1023px) {
+    .zarpi-header .home-nav {
+        display: grid;
+        grid-template-columns: 1fr auto;
+        gap: 0 16px;
+        padding-top: 8px;
+    }
+    .zarpi-header .home-links { grid-column: 1 / -1; grid-row: 2; margin: 0; justify-content: center; }
+    .zarpi-header .home-account { grid-column: 2; grid-row: 1; border: 0; padding: 0; }
+}
+@media (max-width: 640px) {
+    .zarpi-header .home-nav { min-height: 60px; padding-block: 8px; }
+    .zarpi-header .home-logo { width: 126px; }
+}

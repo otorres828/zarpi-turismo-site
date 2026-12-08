@@ -7,19 +7,28 @@
 
 <div class="zarpi-home">
     <x-home.header />
+
     <main class="viajero-page">
+
         <div @class(['viajero-container', 'cuenta-portada' => $seccion === 'inicio'])>
+
             @if ($seccion !== 'inicio')
                 <x-perfil.navegacion :seccion="$seccion" />
             @endif
+
             <section class="viajero-content" aria-labelledby="cuenta-titulo">
+                
                 @if ($seccion !== 'inicio')
                     <x-perfil.migas :$titulo :$padre />
                 @endif
+
                 <h1 id="cuenta-titulo">{{ $titulo }}</h1>
                 {{ $slot }}
             </section>
+
         </div>
+
     </main>
+
     <x-home.footer />
 </div>

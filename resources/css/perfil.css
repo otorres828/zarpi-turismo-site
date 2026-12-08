@@ -103,7 +103,7 @@
 .cuenta-migas a { padding-block: 6px; color: #075da3; font-weight: 650; }
 .cuenta-migas a:hover { text-decoration: underline; }
 .cuenta-migas .material-symbols-outlined { font-size: 15px; }
-.cuenta-ficha-head, .viajero-row, .viajero-total, .viajero-linea, .cuenta-botones {
+.cuenta-ficha-head, .viajero-row, .cuenta-botones {
     display: flex;
     flex-wrap: wrap;
     align-items: center;
@@ -177,8 +177,6 @@
 .viajero-estado[data-estado="4"], .viajero-estado[data-estado="6"] { background: #eef0f5; color: #4d5769; }
 .viajero-estado[data-estado="7"] { background: #fde8e6; color: #9c3931; }
 .viajero-back { display: inline-block; padding-block: 8px; color: #005cb8; font-weight: 650; }
-.viajero-linea { padding: 14px 0; }
-.viajero-total { border-top: 1px solid #dce6ef; margin-top: 12px; padding-top: 18px; }
 .reservas-filtro {
     display: flex;
     flex-wrap: wrap;
@@ -214,24 +212,33 @@
 .reservas-vacio { padding-block: 36px; background: #f5f8fc; }
 .reservas-vacio > .material-symbols-outlined { color: #0b69b0; margin-bottom: 12px; }
 
-.reserva-banners {
-    display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(min(100%, 250px), 1fr));
-    gap: 12px;
-    margin: 0 0 18px;
-}
-.reserva-banners figure { margin: 0; min-width: 0; }
-.reserva-banners img { display: block; width: 100%; aspect-ratio: 3 / 1; object-fit: cover; border-radius: 10px; }
-.reserva-banners figcaption { margin-top: 5px; color: #395069; font-size: 14px; font-weight: 600; }
+.comprobante-oferta { margin-top: 20px; }
+.comprobante-oferta h3 { margin-bottom: 10px; font-weight: 700; }
+.comprobante-banner { display: block; width: 100%; aspect-ratio: 4 / 1; object-fit: cover; margin-bottom: 12px; border-radius: 10px; }
+.comprobante-tabla-scroll { max-width: 100%; overflow-x: auto; }
+.comprobante-tabla { width: 100%; border-collapse: collapse; font-size: 14px; font-variant-numeric: tabular-nums; }
+.comprobante-tabla :is(td, th) { padding: 12px 8px; text-align: right; border-bottom: 1px solid #dce4ee; }
+.comprobante-tabla thead th { background: #f2f5fa; color: #23374d; }
+.comprobante-tabla tbody th { font-weight: 500; }
+.comprobante-tabla tr > :first-child { text-align: left; }
+.comprobante-tabla-oferta, .comprobante-tabla-pagos { min-width: 620px; }
+.comprobante-tabla-oferta tr > :first-child { width: 23%; }
+.comprobante-tabla-oferta tr > :nth-child(2) { width: 12%; text-align: center; }
+.comprobante-tabla-totales { margin-top: 12px; }
+.comprobante-tabla-totales tfoot { background: #edf4fb; font-weight: 700; }
+.comprobante-tabla-pagos :is(th, td) { text-align: left; }
+.comprobante-tabla-pagos tr > :nth-child(2) { text-align: right; }
+.comprobante-tabla-pagos small { display: block; color: #53687e; font-weight: 400; }
+.comprobante-tabla .importe-moneda { white-space: nowrap; }
 
-.comprobante-pasajero, .comprobante-unidad, .comprobante-condiciones {
+.comprobante-pasajero, .comprobante-condiciones {
     padding: 18px 0;
     border-top: 1px solid #dce6ef;
 }
-.viajero-panel h2 + .comprobante-pasajero, .viajero-panel h2 + .comprobante-unidad { margin-top: 12px; }
+.viajero-panel h2 + .comprobante-pasajero { margin-top: 12px; }
 .comprobante-pasajero { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 16px; }
 .comprobante-pasajero > div { flex: 1 1 240px; min-width: 0; }
-.comprobante-pasajero h3, .comprobante-unidad h3, .comprobante-condiciones h4 { font-weight: 700; }
+.comprobante-pasajero h3, .comprobante-condiciones h4 { font-weight: 700; }
 .comprobante-qr { width: 144px; height: 144px; background: white; }
 .comprobante-localizador { font-family: monospace; letter-spacing: .08em; }
 .comprobante-campos { display: flex; flex-wrap: wrap; gap: 12px 26px; margin-top: 10px; }

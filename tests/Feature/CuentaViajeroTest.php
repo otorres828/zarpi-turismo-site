@@ -237,11 +237,14 @@ class CuentaViajeroTest extends TestCase
                 'personas_incluidas' => 1, 'precio' => 80,
             ]);
         }
-        $pagina = $this->get($url)->assertOk()->assertSee($base.'islas.jpg')->assertSee('Paquete #4 · Sendero');
+        $pagina = $this->get($url)->assertOk()->assertSeeInOrder([
+            'Paquetes de la compra', $base.'costa.jpg', '<table', 'Personas incluidas', 'Precio', 'Descuento',
+            'Tasa de servicio', 'Total', '#1 · Costa', '#2 · Costa', '</table>', $base.'islas.jpg', '#3 · Islas', '#4 · Sendero',
+        ], false);
         $this->assertSame(1, substr_count($pagina->getContent(), $base.'costa.jpg'));
 
         DB::table('programacion_paquetes')->whereIn('id', [41, 42])->update(['imagen_banner' => null]);
-        $this->get($url)->assertOk()->assertDontSee('class="reserva-banners"', false)->assertSee('Paquete #4 · Sendero');
+        $this->get($url)->assertOk()->assertDontSee('class="comprobante-banner"', false)->assertSee('#4 · Sendero');
     }
 
     public function test_cada_pago_muestra_su_tasa_historica_en_el_detalle_de_la_reserva(): void
@@ -263,6 +266,9 @@ class CuentaViajeroTest extends TestCase
         }
 
         $this->get(route('mis-reservas.show', $reserva))->assertOk()
+            ->assertSeeInOrder(['Resumen de la reserva', 'comprobante-tabla-totales', 'Concepto', 'Importe', 'Total de la reserva',
+                'Pagos reportados', 'comprobante-tabla-pagos', 'Medio de pago', 'Importe reportado', 'Tipo de cambio',
+                'Estado del pago', 'Referencia', 'Fecha reportada'])
             ->assertDontSeeText('Tipo de cambio de la compra')->assertDontSeeText('500,00 Bs/USD')
             ->assertSeeTextInOrder(['Sin tasa registrada', 'ABONO-3', '520,50 Bs/USD · BCV USD', 'ABONO-2',
                 '515,25 Bs/USD · BCV USD', 'ABONO-1']);
@@ -310,6 +316,10 @@ class CuentaViajeroTest extends TestCase
             'Luna Gil', 'Paquete #2 · Islas', 'V-1002', 'LunaX456',
         ])->assertSee('Ana María Gil')->assertSee('Llegar a las ocho')->assertSee('Muelle 1')
             ->assertSee('Lancha')->assertSee('Reembolso parcial')->assertSee('Bs 819,00')->assertSee('Banco del viaje')->assertSee('REC-1');
+        $respuesta->assertSeeTextInOrder([
+            'Paquetes de la compra', '#1 · Costa', '$40.00', 'Bs. 420,00', '$2.00', 'Bs. 21,00',
+            '$1.00', 'Bs. 10,50', '$39.00', 'Bs. 409,50', 'Condiciones de Costa', '#2 · Islas',
+        ]);
         preg_match_all('/src="(data:image\/svg\+xml;base64,[^"]+)"/', $respuesta->getContent(), $imagenes);
         $this->assertCount(2, $imagenes[1]);
         $writer = new \BaconQrCode\Writer(new \BaconQrCode\Renderer\ImageRenderer(
