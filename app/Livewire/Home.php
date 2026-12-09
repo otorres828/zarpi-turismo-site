@@ -29,12 +29,15 @@ class Home extends Component
     {
         $this->categorias = PaqueteCategoria::searchHome();
 
-        $respuesta = $servicio->obtenerProgramaciones();
+        $programaciones = $servicio->obtenerProgramaciones();
 
-        $salidas = array_map($servicio->prepararDetalle(...), $respuesta['datos']);
+        $salidas = array_map($servicio->prepararDetalle(...), $programaciones);
         
         $this->programaciones = ProgramacionCatalogo::ofertas($salidas);
-        $this->catalogoDisponible = $respuesta['estado'] === 200;
+
+        $this->catalogoDisponible = count($programaciones) > 0;
+        
+
         try {
             $this->destinos = $home->destinos(12);
             $this->agencias = $home->agencias(20);

@@ -28,12 +28,7 @@ class CotizacionService
 
     public function obtenerProgramaciones(): array
     {
-        try {
-            return $this->exito($this->salidas($this->tarjetas()->limit(12)->get()));
-        } catch (QueryException $e) {
-            report($e);
-            return $this->error(503);
-        }
+        return $this->salidas($this->tarjetas()->limit(12)->get());
     }
 
     public function obtenerResultados(array $filtros): array
@@ -185,7 +180,12 @@ class CotizacionService
 
     private function exito(array $datos): array
     {
-        return ['datos' => $datos, 'mensaje' => '', 'errores' => [], 'estado' => 200];
+        return [
+            'datos' => $datos, 
+            'mensaje' => '', 
+            'errores' => [], 
+            'estado' => 200
+        ];
     }
 
     public function prepararDetallePublicado(array $respuesta): array
