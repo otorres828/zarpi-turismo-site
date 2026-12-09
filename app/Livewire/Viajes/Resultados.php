@@ -34,6 +34,8 @@ class Resultados extends Component
     #[Url(except: '')]
     public string $busqueda = '';
 
+    public string $titulo = 'Próximas experiencias';
+
     public array $resultados = [];
     public array $destinos = [];
     public array $agencias = [];
@@ -60,7 +62,6 @@ class Resultados extends Component
     public function render()
     {
         return view('livewire.viajes.resultados', [
-            'titulo' => 'Próximas experiencias',
             'filtros' => array_filter([
                 'destino' => $this->destinosSeleccionados,
                 'agencia' => $this->agenciasSeleccionadas,
