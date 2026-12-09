@@ -3,8 +3,6 @@
 
 <div class="zarpi-home" x-data="homeTurismo">
 
-    <x-home.header />
-
     <main>
 
         <section class="home-category-page-heading">

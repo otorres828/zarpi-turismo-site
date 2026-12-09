@@ -3,6 +3,7 @@
     Define la estructura base de la página de inicio.
 
     Componentes utilizados:
+    - <x-home.header />: Marca, navegación y acceso a la cuenta.
     - <x-layout.content />: Contenedor del contenido del home.
 --}}
 
@@ -35,6 +36,14 @@
 <body class="bg-white text-[#091C3B]">
 
     <div class="flex min-h-screen flex-col">
+
+        <div class="zarpi-home" style="padding-bottom: 0;">
+            @hasSection('home-header')
+                @yield('home-header')
+            @else
+                <x-home.header />
+            @endif
+        </div>
 
         <x-layout.content>
 

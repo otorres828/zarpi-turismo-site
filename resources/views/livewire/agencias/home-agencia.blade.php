@@ -3,7 +3,7 @@
     Consulta el catálogo por agencia y presenta su identidad, banner y salidas.
 
     Componentes utilizados:
-    - <x-home.header />: Identidad de la agencia y navegación.
+    - <x-agencias.header />: Identidad de la agencia y navegación en el layout.
     - <x-home.hero />: Banner de la agencia y búsqueda local.
     - <x-home.estado-carga />: Error de consulta y reintento.
     - <x-home.proximos-viajes />: Paquetes de las próximas salidas disponibles.
@@ -12,10 +12,11 @@
     - <x-home.footer />: Contacto y regreso al catálogo general.
 --}}
 @section('title', $agencia['nombre'] ?? 'Agencia de viajes')
+@section('home-header')
+    <x-agencias.header :agencia="$agencia" />
+@endsection
 
 <div class="zarpi-home" x-data="homeTurismo">
-
-    <x-agencias.header :agencia="$agencia" />
 
     <main>
 

@@ -5,7 +5,6 @@
 @section('title', ($detalle['nombre'] ?? 'Detalle de la salida').' | Zarpi Travel')
 
 <div class="zarpi-home">
-    <x-home.header />
     <main class="home-program-detail">
         <div class="home-container">
             @if ($errorCotizacion)

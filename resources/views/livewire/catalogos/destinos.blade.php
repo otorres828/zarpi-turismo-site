@@ -3,7 +3,6 @@
 @endpush
 @section('title', 'Destinos | Zarpi Travel')
 <div class="zarpi-home">
-    <x-home.header />
     <main class="home-catalog-page home-destinations-page">
         <div class="home-container">
             <header class="home-catalog-heading">

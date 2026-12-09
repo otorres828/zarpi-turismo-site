@@ -4,7 +4,6 @@
 @endpush
 @section('title', $titulo.' | Zarpi Travel')
 <div class="zarpi-home">
-    <x-home.header />
     <main class="home-results">
         <div class="home-container">
             <header class="home-results-heading">

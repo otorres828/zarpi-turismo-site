@@ -3,8 +3,6 @@
 @endpush
 @section('title', 'Cómo elegir tu viaje | Zarpi Travel')
 <div class="zarpi-home">
-    <x-home.header />
-
     <main class="home-guide-page">
         <section class="home-guide-hero">
             <div class="home-container home-guide-hero-content">

@@ -6,8 +6,6 @@
 @endpush
 
 <div class="zarpi-home">
-    <x-home.header />
-
     <main class="viajero-page">
 
         <div @class(['viajero-container', 'cuenta-portada' => $seccion === 'inicio'])>

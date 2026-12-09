@@ -8,7 +8,6 @@
 @endpush
 
 <div class="zarpi-home">
-    <x-home.header />
     <main class="legal-page">
         <article>
             <a class="legal-back" href="{{ route('home') }}" wire:navigate>← Volver al inicio</a>
