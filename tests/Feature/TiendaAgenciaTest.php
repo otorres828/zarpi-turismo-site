@@ -212,4 +212,18 @@ class TiendaAgenciaTest extends TestCase
         }
     }
 
+    public function test_ruta_unica_de_detalle_en_zarpi_y_tienda(): void
+    {
+        $this->get('http://localhost/programaciones/201?opcion=301')->assertOk()->assertSee('Paquete BeachCamp')->assertDontSee('Paquete Montaña');
+        $this->get('http://localhost/programaciones/202?opcion=302')->assertOk()->assertSee('Paquete Montaña');
+        $this->get('http://localhost/programaciones/201?opcion=302')->assertNotFound();
+        $this->get('http://localhost/programaciones/999?opcion=301')->assertNotFound();
+        $this->get('http://localhost/programaciones/nombre-incorrecto-201?opcion=301')->assertNotFound();
+        $this->get('http://localhost/resultados')->assertOk()->assertSee('/programaciones/salida-beachcamp-201?opcion=301', false)->assertSee('/programaciones/salida-montana-202?opcion=302', false)->assertDontSee('/agencias/1/programaciones/', false);
+        $this->get('http://localhost/')->assertOk()->assertDontSee('/agencias/1/programaciones/', false);
+        $this->get('http://beachcamp.zarpitravel.com/programaciones/201?opcion=301')->assertOk();
+        $this->get('http://beachcamp.zarpitravel.com/programaciones/202?opcion=302')->assertNotFound();
+        $this->get('http://localhost/agencias/1/programaciones/201?opcion=301')->assertNotFound();
+    }
+
 }

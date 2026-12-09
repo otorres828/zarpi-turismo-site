@@ -53,7 +53,6 @@ Route::middleware('auth:web')->group(function () {
 
 /* ------------------------------Inicio------------------------------------------- */
 Route::livewire('/', Home::class)->name('home');
-Route::livewire('/home', Home::class)->name('home.alias');
 Route::livewire('/como-elegir-tu-viaje', ComoElegirViaje::class)->name('guia.viaje');
 
 /* ------------------------------Viajes------------------------------------------- */
