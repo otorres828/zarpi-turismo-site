@@ -4,9 +4,7 @@ namespace App\Services;
 
 use App\Http\Resources\SalidaCollection;
 use App\Models\OfertaPublica;
-use App\Support\ImagenCatalogo;
 use Carbon\CarbonImmutable;
-use Illuminate\Database\Query\Builder;
 use Illuminate\Database\QueryException;
 use Illuminate\Support\Arr;
 use Illuminate\Support\Facades\DB;
@@ -14,22 +12,9 @@ use Illuminate\Support\Str;
 
 class CotizacionService
 {
-    private function tarjetas(): Builder
-    {
-        return OfertaPublica::publicadas()->select([
-            'salida.id', 'salida.nombre', 'salida.salida_at', 'salida.fin_at',
-            'destinos.id as destino_id', 'destinos.nombre as destino', 'destinos.foto_1', 'destinos.foto_2',
-            'destinos.foto_3', 'destinos.foto_4', 'destinos.foto_5', 'destinos.foto_6', 'destinos.foto_7', 'destinos.foto_8',
-            'agencias.id as agencia_id', 'agencias.nombre as agencia',
-            'oferta.id as opcion', 'oferta.precio', 'oferta.imagen', 'oferta.imagen_banner',
-            'paquetes.id as paquete_id', 'paquetes.nombre as paquete', 'paquetes.personas_incluidas', 'paquetes.dias', 'paquetes.noches',
-            'categoria.slug as categoria', 'categoria.nombre as categoria_nombre',
-        ])->orderBy('salida.salida_at')->orderBy('salida.id')->orderBy('oferta.id');
-    }
-
     public function obtenerProgramaciones(): array
     {
-        $filas = $this->tarjetas()->limit(12)->get();
+        $filas = OfertaPublica::tarjetas()->limit(12)->get();
 
         return SalidaCollection::make($filas)->resolve();
     }
@@ -37,50 +22,33 @@ class CotizacionService
     public function obtenerResultados(array $filtros): array
     {
         try {
-            $ofertas = $this->tarjetas();
+            $ofertas = OfertaPublica::tarjetas();
             $opciones = (clone $ofertas)->reorder()->distinct();
-            $destinos = (clone $opciones)->select('destinos.id', 'destinos.nombre')->orderBy('destinos.nombre')->get()->map(fn ($fila) => (array) $fila)->all();
-            $agencias = $opciones->select('agencias.id', 'agencias.nombre')->orderBy('agencias.nombre')->get()->map(fn ($fila) => (array) $fila)->all();
-            $this->filtrar($ofertas, $filtros);
+
+            $destinos = (clone $opciones)->select('destinos.id', 'destinos.nombre')
+                ->orderBy('destinos.nombre')->get()->map(fn ($fila) => (array) $fila)->all();
+
+            $agencias = $opciones->select('agencias.id', 'agencias.nombre')
+                ->orderBy('agencias.nombre')->get()->map(fn ($fila) => (array) $fila)->all();
+
+            OfertaPublica::filtrar($ofertas, $filtros);
+
             $porPagina = 6;
             $total = $ofertas->count();
             $pagina = min(max(1, (int) ($filtros['pagina'] ?? 1)), max(1, (int) ceil($total / $porPagina)));
 
             return $this->exito([
-                'salidas' => SalidaCollection::make(($ofertas->forPage($pagina, $porPagina)->get()))->resolve(),
-                'destinos' => $destinos, 'agencias' => $agencias,
-                'total' => $total, 'por_pagina' => $porPagina, 'pagina' => $pagina,
+                'salidas' => SalidaCollection::make($ofertas->forPage($pagina, $porPagina)->get())->resolve(),
+                'destinos' => $destinos,
+                'agencias' => $agencias,
+                'total' => $total,
+                'por_pagina' => $porPagina,
+                'pagina' => $pagina,
             ]);
         } catch (QueryException $e) {
             report($e);
-            return $this->error(503);
-        }
-    }
 
-    private function filtrar(Builder $ofertas, array $filtros): void
-    {
-        if (! empty($filtros['destino'])) {
-            $ofertas->whereIn('destinos.id', $filtros['destino']);
-        }
-        if (! empty($filtros['agencia'])) {
-            $ofertas->whereIn('agencias.id', $filtros['agencia']);
-        }
-        if (! empty($filtros['categoriasSeleccionadas'])) {
-            $ofertas->whereIn('categoria.id', $filtros['categoriasSeleccionadas']);
-        }
-        if (isset($filtros['precioHasta'])) {
-            $ofertas->where('oferta.precio', '<=', $filtros['precioHasta']);
-        }
-        if (isset($filtros['mes'])) {
-            $ofertas->whereMonth('salida.salida_at', $filtros['mes']);
-        }
-        if (isset($filtros['busqueda'])) {
-            $texto = '%'.strtr($filtros['busqueda'], ['!' => '!!', '%' => '!%', '_' => '!_']).'%';
-            $ofertas->where(function ($query) use ($texto) {
-                foreach (['salida.nombre', 'paquetes.nombre', 'destinos.nombre', 'agencias.nombre'] as $campo) {
-                    $query->orWhereRaw("$campo LIKE ? ESCAPE '!'", [$texto]);
-                }
-            });
+            return $this->error(503);
         }
     }
 
@@ -93,17 +61,7 @@ class CotizacionService
         }
 
         try {
-            $consulta = $this->tarjetas()->where('salida.id', $id)->where('agencias.id', $agenciaId)
-                ->addSelect(['salida.capacidad_personas', 'salida.encuentro_json', 'salida.instrucciones',
-                    'oferta.minimo_reserva', 'agencias.politicas as politicas_agencia',
-                    'paquetes.descripcion', 'paquetes.requisitos', 'paquetes.recomendaciones', 'paquetes.politicas',
-                    'paquetes.edad_minima_meses', 'paquetes.edad_maxima_meses', 'paquetes.permite_ninos',
-                    'paquetes.permite_infantes', 'paquetes.permite_infante_gratis', 'paquetes.edad_maxima_infante_meses',
-                    'paquetes.edad_maxima_nino_meses', 'paquetes.edad_maxima_gratis_meses', 'paquetes.max_infantes_gratis',
-                    'paquetes.condiciones_infantes', 'paquetes.extras_json', 'paquetes.duracion_minutos',
-                ])->selectSub(OfertaPublica::cuposRetenidos(), 'retenidos');
-
-            $filas = $consulta->get();
+            $filas = OfertaPublica::detalle($agenciaId, $id)->get();
 
             if ($filas->isEmpty()) {
                 return $this->error(404);
@@ -116,45 +74,37 @@ class CotizacionService
             }
 
             $servicios = DB::table('paquete_servicios')
-                ->whereIn('paquete_id', $filas->pluck('paquete_id'))->orderBy('orden')->orderBy('id')
-                ->get(['paquete_id', 'nombre'])->groupBy('paquete_id');
+                ->whereIn('paquete_id', $filas->pluck('paquete_id'))
+                ->orderBy('orden')
+                ->orderBy('id')
+                ->get(['paquete_id', 'nombre'])
+                ->groupBy('paquete_id');
 
             foreach ($filas as $i => $fila) {
-
                 $salida['paquetes'][$i] += Arr::only((array) $fila, [
-                    'descripcion', 'requisitos', 'recomendaciones', 'duracion_minutos', 'edad_minima_meses', 'edad_maxima_meses',
-                    'permite_ninos', 'permite_infantes', 'permite_infante_gratis', 'edad_maxima_infante_meses',
-                    'edad_maxima_nino_meses', 'edad_maxima_gratis_meses', 'max_infantes_gratis', 'condiciones_infantes',
+                    'descripcion', 'requisitos', 'recomendaciones', 'duracion_minutos',
+                    'edad_minima_meses', 'edad_maxima_meses', 'permite_ninos', 'permite_infantes',
+                    'permite_infante_gratis', 'edad_maxima_infante_meses', 'edad_maxima_nino_meses',
+                    'edad_maxima_gratis_meses', 'max_infantes_gratis', 'condiciones_infantes',
                 ]) + [
                     'politicas' => $fila->politicas ?: $fila->politicas_agencia,
                     'extras' => json_decode($fila->extras_json ?? '[]', true),
                     'servicios_incluidos' => $servicios->get($fila->paquete_id)?->pluck('nombre')->all() ?? [],
                     'minimo_reserva' => $fila->minimo_reserva ?? '0.00',
                 ];
-
             }
 
-            $fila = $filas->first();
-            $salida['cupos_disponibles'] = max(0, $fila->capacidad_personas - $fila->retenidos);
-            $salida['encuentro'] = json_decode($fila->encuentro_json ?? 'null', true);
-            $salida['instrucciones'] = $fila->instrucciones;
+            $primera = $filas->first();
+            $salida['cupos_disponibles'] = max(0, $primera->capacidad_personas - $primera->retenidos);
+            $salida['encuentro'] = json_decode($primera->encuentro_json ?? 'null', true);
+            $salida['instrucciones'] = $primera->instrucciones;
 
             return $this->exito($salida);
-            
         } catch (QueryException $e) {
             report($e);
+
             return $this->error(503);
         }
-    }
-
-    private function exito(array $datos): array
-    {
-        return [
-            'datos' => $datos, 
-            'mensaje' => '', 
-            'errores' => [], 
-            'estado' => 200
-        ];
     }
 
     public function prepararDetallePublicado(array $respuesta): array
@@ -182,6 +132,7 @@ class CotizacionService
             $duracion = isset($dias, $noches)
                 ? $dias.($dias == 1 ? ' día' : ' días').' · '.$noches.($noches == 1 ? ' noche' : ' noches')
                 : $inicio->diffForHumans($fin, true);
+
             $paquetes[$paquete['id']] = [
                 ...$paquete,
                 'duracion' => $duracion,
@@ -194,16 +145,33 @@ class CotizacionService
         }
 
         return [
-            'id' => $datos['id'], 'nombre' => $datos['nombre'], 'slug' => $datos['slug'] ?? null,
-            'agencia_id' => $datos['agencia']['id'], 'agencia' => $datos['agencia']['nombre'],
-            'destino_id' => $destino['id'], 'destino' => $destino['nombre'],
-            'portada_destino' => $portada, 'galeria' => $galeria,
-            'fecha' => $inicio->locale('es')->isoFormat('D MMM YYYY'), 'mes_salida' => $inicio->month,
-            'salida_at' => $inicio->format('d/m/Y h:i A'), 'fin_at' => $fin->format('d/m/Y h:i A'),
+            'id' => $datos['id'],
+            'nombre' => $datos['nombre'],
+            'slug' => $datos['slug'] ?? null,
+            'agencia_id' => $datos['agencia']['id'],
+            'agencia' => $datos['agencia']['nombre'],
+            'destino_id' => $destino['id'],
+            'destino' => $destino['nombre'],
+            'portada_destino' => $portada,
+            'galeria' => $galeria,
+            'fecha' => $inicio->locale('es')->isoFormat('D MMM YYYY'),
+            'mes_salida' => $inicio->month,
+            'salida_at' => $inicio->format('d/m/Y h:i A'),
+            'fin_at' => $fin->format('d/m/Y h:i A'),
             'encuentro' => implode(' · ', array_filter([$datos['encuentro']['nombre'] ?? null, $datos['encuentro']['direccion'] ?? null])) ?: null,
             'instrucciones' => $datos['instrucciones'] ?? null,
             'cupos_disponibles' => $datos['cupos_disponibles'] ?? null,
             'paquetes' => $paquetes,
+        ];
+    }
+
+    private function exito(array $datos): array
+    {
+        return [
+            'datos' => $datos,
+            'mensaje' => '',
+            'errores' => [],
+            'estado' => 200,
         ];
     }
 
@@ -228,6 +196,11 @@ class CotizacionService
             default => 'No pudimos consultar las programaciones. Intenta de nuevo en un momento.',
         };
 
-        return ['datos' => [], 'mensaje' => $mensaje, 'errores' => [], 'estado' => $estado];
+        return [
+            'datos' => [],
+            'mensaje' => $mensaje,
+            'errores' => [],
+            'estado' => $estado,
+        ];
     }
 }
