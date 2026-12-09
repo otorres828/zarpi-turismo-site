@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use Illuminate\Contracts\Pagination\LengthAwarePaginator;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Query\Builder;
 use Illuminate\Support\Facades\DB;
@@ -31,62 +32,40 @@ class OfertaPublica extends Model
             ->where('oferta.habilitar_ventas', true);
     }
 
-    public static function tarjetas(): Builder
+    public static function searchStore(string $search = '', array $filters = [], int $perPage = 6, int $page = 1): LengthAwarePaginator
     {
-        return self::publicadas()
+        $query = self::publicadas()
             ->select([
-                'salida.id', 'salida.nombre', 'salida.salida_at', 'salida.fin_at',
-                'destinos.id as destino_id', 'destinos.nombre as destino',
-                'destinos.foto_1', 'destinos.foto_2', 'destinos.foto_3', 'destinos.foto_4',
-                'destinos.foto_5', 'destinos.foto_6', 'destinos.foto_7', 'destinos.foto_8',
-                'agencias.id as agencia_id', 'agencias.nombre as agencia',
-                'oferta.id as opcion', 'oferta.precio', 'oferta.imagen', 'oferta.imagen_banner',
-                'paquetes.id as paquete_id', 'paquetes.nombre as paquete',
-                'paquetes.personas_incluidas', 'paquetes.dias', 'paquetes.noches',
-                'categoria.slug as categoria', 'categoria.nombre as categoria_nombre',
-            ])
-            ->orderBy('salida.salida_at')
-            ->orderBy('salida.id')
-            ->orderBy('oferta.id');
-    }
+                'salida.id', 
+                'salida.nombre', 
+                'salida.salida_at', 
+                'salida.fin_at',
+                'destinos.id as destino_id', 
+                'destinos.nombre as destino',
+                'destinos.foto_1', 
+                'destinos.foto_2', 
+                'destinos.foto_3', 
+                'destinos.foto_4',
+                'destinos.foto_5', 
+                'destinos.foto_6', 
+                'destinos.foto_7', 
+                'destinos.foto_8',
+                'agencias.id as agencia_id', 
+                'agencias.nombre as agencia',
+                'oferta.id as opcion', 
+                'oferta.precio', 
+                'oferta.imagen', 
+                'oferta.imagen_banner',
+                'paquetes.id as paquete_id', 
+                'paquetes.nombre as paquete',
+                'paquetes.personas_incluidas', 
+                'paquetes.dias', 'paquetes.noches',
+                'categoria.slug as categoria', 
+                'categoria.nombre as categoria_nombre',
+            ]);
 
-    public static function detalle(int $agenciaId, int|string $salidaId): Builder
-    {
-        return self::tarjetas()
-            ->where('salida.id', $salidaId)
-            ->where('agencias.id', $agenciaId)
-            ->addSelect([
-                'salida.capacidad_personas', 'salida.encuentro_json', 'salida.instrucciones',
-                'oferta.minimo_reserva', 'agencias.politicas as politicas_agencia',
-                'paquetes.descripcion', 'paquetes.requisitos', 'paquetes.recomendaciones', 'paquetes.politicas',
-                'paquetes.edad_minima_meses', 'paquetes.edad_maxima_meses', 'paquetes.permite_ninos',
-                'paquetes.permite_infantes', 'paquetes.permite_infante_gratis',
-                'paquetes.edad_maxima_infante_meses', 'paquetes.edad_maxima_nino_meses',
-                'paquetes.edad_maxima_gratis_meses', 'paquetes.max_infantes_gratis',
-                'paquetes.condiciones_infantes', 'paquetes.extras_json', 'paquetes.duracion_minutos',
-            ])
-            ->selectSub(self::cuposRetenidos(), 'retenidos');
-    }
-
-    public static function filtrar(Builder $query, array $filtros): Builder
-    {
-        if (! empty($filtros['destino'])) {
-            $query->whereIn('destinos.id', $filtros['destino']);
-        }
-        if (! empty($filtros['agencia'])) {
-            $query->whereIn('agencias.id', $filtros['agencia']);
-        }
-        if (! empty($filtros['categoriasSeleccionadas'])) {
-            $query->whereIn('categoria.id', $filtros['categoriasSeleccionadas']);
-        }
-        if (isset($filtros['precioHasta'])) {
-            $query->where('oferta.precio', '<=', $filtros['precioHasta']);
-        }
-        if (isset($filtros['mes'])) {
-            $query->whereMonth('salida.salida_at', $filtros['mes']);
-        }
-        if (isset($filtros['busqueda'])) {
-            $texto = '%'.strtr($filtros['busqueda'], ['!' => '!!', '%' => '!%', '_' => '!_']).'%';
+        if (trim($search) !== '') {
+            $texto = '%'.strtr(trim($search), ['!' => '!!', '%' => '!%', '_' => '!_']).'%';
             $query->where(function ($sub) use ($texto) {
                 foreach (['salida.nombre', 'paquetes.nombre', 'destinos.nombre', 'agencias.nombre'] as $campo) {
                     $sub->orWhereRaw("$campo LIKE ? ESCAPE '!'", [$texto]);
@@ -94,12 +73,85 @@ class OfertaPublica extends Model
             });
         }
 
-        return $query;
+        if (! empty($filters['destino'])) {
+            $query->whereIn('destinos.id', (array) $filters['destino']);
+        }
+
+        if (! empty($filters['agencia'])) {
+            $query->whereIn('agencias.id', (array) $filters['agencia']);
+        }
+
+        if (! empty($filters['categorias'])) {
+            $query->whereIn('categoria.id', (array) $filters['categorias']);
+        }
+
+        if (isset($filters['precio_hasta']) && $filters['precio_hasta'] !== '') {
+            $query->where('oferta.precio', '<=', (float) $filters['precio_hasta']);
+        }
+
+        if (! empty($filters['mes'])) {
+            $query->whereMonth('salida.salida_at', (int) $filters['mes']);
+        }
+
+        return $query
+            ->orderBy('salida.salida_at')
+            ->orderBy('salida.id')
+            ->orderBy('oferta.id')
+            ->paginate($perPage, ['*'], 'pagina', $page);
+    }
+
+    public static function opcionesFiltros(): array
+    {
+        $base = self::publicadas();
+
+        $destinos = (clone $base)
+            ->select('destinos.id', 'destinos.nombre')
+            ->distinct()
+            ->orderBy('destinos.nombre')
+            ->get()
+            ->map(fn ($fila) => (array) $fila)
+            ->all();
+
+        $agencias = (clone $base)
+            ->select('agencias.id', 'agencias.nombre')
+            ->distinct()
+            ->orderBy('agencias.nombre')
+            ->get()
+            ->map(fn ($fila) => (array) $fila)
+            ->all();
+
+        return compact('destinos', 'agencias');
+    }
+
+    public static function detalle(int $agenciaId, int|string $salidaId): Builder
+    {
+        return self::publicadas()
+            ->where('salida.id', $salidaId)
+            ->where('agencias.id', $agenciaId)
+            ->select([
+                'salida.id', 'salida.nombre', 'salida.salida_at', 'salida.fin_at',
+                'salida.capacidad_personas', 'salida.encuentro_json', 'salida.instrucciones',
+                'destinos.id as destino_id', 'destinos.nombre as destino',
+                'destinos.foto_1', 'destinos.foto_2', 'destinos.foto_3', 'destinos.foto_4',
+                'destinos.foto_5', 'destinos.foto_6', 'destinos.foto_7', 'destinos.foto_8',
+                'agencias.id as agencia_id', 'agencias.nombre as agencia', 'agencias.politicas as politicas_agencia',
+                'oferta.id as opcion', 'oferta.precio', 'oferta.imagen', 'oferta.imagen_banner', 'oferta.minimo_reserva',
+                'paquetes.id as paquete_id', 'paquetes.nombre as paquete', 'paquetes.personas_incluidas',
+                'paquetes.dias', 'paquetes.noches', 'paquetes.descripcion', 'paquetes.requisitos',
+                'paquetes.recomendaciones', 'paquetes.politicas', 'paquetes.edad_minima_meses',
+                'paquetes.edad_maxima_meses', 'paquetes.permite_ninos', 'paquetes.permite_infantes',
+                'paquetes.permite_infante_gratis', 'paquetes.edad_maxima_infante_meses',
+                'paquetes.edad_maxima_nino_meses', 'paquetes.edad_maxima_gratis_meses',
+                'paquetes.max_infantes_gratis', 'paquetes.condiciones_infantes',
+                'paquetes.extras_json', 'paquetes.duracion_minutos',
+                'categoria.slug as categoria', 'categoria.nombre as categoria_nombre',
+            ])
+            ->selectSub(self::cuposRetenidos(), 'retenidos')
+            ->orderBy('oferta.id');
     }
 
     public static function cuposRetenidos(): Builder
     {
-        // Pagadas, pendientes y reservas nuevas cuyo plazo sigue vigente.
         return DB::table('reservas')
             ->whereColumn('reservas.programacion_id', 'salida.id')
             ->where(fn ($query) => $query->whereIn('estado_pago', [2, 3])

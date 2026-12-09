@@ -12,44 +12,12 @@ use Illuminate\Support\Str;
 
 class CotizacionService
 {
+
     public function obtenerProgramaciones(): array
     {
-        $filas = OfertaPublica::tarjetas()->limit(12)->get();
+        $paginador = OfertaPublica::searchStore(perPage: 12);
 
-        return SalidaCollection::make($filas)->resolve();
-    }
-
-    public function obtenerResultados(array $filtros): array
-    {
-        try {
-            $ofertas = OfertaPublica::tarjetas();
-            $opciones = (clone $ofertas)->reorder()->distinct();
-
-            $destinos = (clone $opciones)->select('destinos.id', 'destinos.nombre')
-                ->orderBy('destinos.nombre')->get()->map(fn ($fila) => (array) $fila)->all();
-
-            $agencias = $opciones->select('agencias.id', 'agencias.nombre')
-                ->orderBy('agencias.nombre')->get()->map(fn ($fila) => (array) $fila)->all();
-
-            OfertaPublica::filtrar($ofertas, $filtros);
-
-            $porPagina = 6;
-            $total = $ofertas->count();
-            $pagina = min(max(1, (int) ($filtros['pagina'] ?? 1)), max(1, (int) ceil($total / $porPagina)));
-
-            return $this->exito([
-                'salidas' => SalidaCollection::make($ofertas->forPage($pagina, $porPagina)->get())->resolve(),
-                'destinos' => $destinos,
-                'agencias' => $agencias,
-                'total' => $total,
-                'por_pagina' => $porPagina,
-                'pagina' => $pagina,
-            ]);
-        } catch (QueryException $e) {
-            report($e);
-
-            return $this->error(503);
-        }
+        return SalidaCollection::make($paginador->items())->resolve();
     }
 
     public function obtenerDetalleViaje(int $agenciaId, string $programacion): array

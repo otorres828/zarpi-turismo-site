@@ -2,9 +2,10 @@
 
 namespace App\Livewire\Viajes;
 
+use App\Http\Resources\OfertaCardResource;
+use App\Models\OfertaPublica;
 use App\Models\PaqueteCategoria;
-use App\Services\CotizacionService;
-use App\Support\ProgramacionCatalogo;
+use Illuminate\Database\QueryException;
 use Livewire\Attributes\Layout;
 use Livewire\Attributes\Url;
 use Livewire\Component;
@@ -15,44 +16,137 @@ class Resultados extends Component
     #[Url(except: 1)]
     public int $pagina = 1;
 
-    #[Url(as: 'destino')]
+    #[Url(as: 'destino', except: [])]
     public array $destinosSeleccionados = [];
 
-    #[Url(as: 'agencia')]
+    #[Url(as: 'agencia', except: [])]
     public array $agenciasSeleccionadas = [];
 
-    #[Url]
+    #[Url(except: [])]
     public array $categoriasSeleccionadas = [];
 
-    #[Url]
+    #[Url(except: '')]
     public string $precioHasta = '';
 
-    #[Url]
+    #[Url(except: '')]
     public string $mes = '';
 
-    #[Url]
+    #[Url(except: '')]
     public string $busqueda = '';
+
+    public array $resultados = [];
+    public array $destinos = [];
+    public array $agencias = [];
+    public array $categorias = [];
+
+    public int $totalResultados = 0;
+    public int $porPagina = 6;
+    public int $paginaActual = 1;
+    public int $totalPaginas = 1;
+    public int $inicioResultado = 0;
+    public int $finResultado = 0;
+    public string $errorCatalogo = '';
 
     public function mount(): void
     {
-        // Los enlaces del catálogo también pueden enviar un solo ID.
         $consulta = request()->query();
-        $this->destinosSeleccionados = (array) ($consulta['destino'] ?? []);
-        $this->agenciasSeleccionadas = (array) ($consulta['agencia'] ?? []);
+        $this->destinosSeleccionados = (array) ($consulta['destino'] ?? $this->destinosSeleccionados);
+        $this->agenciasSeleccionadas = (array) ($consulta['agencia'] ?? $this->agenciasSeleccionadas);
+
+        $this->cargarOpcionesFiltros();
+        $this->applySearch();
+    }
+
+    public function render()
+    {
+        return view('livewire.viajes.resultados', [
+            'titulo' => 'Próximas experiencias',
+            'filtros' => array_filter([
+                'destino' => $this->destinosSeleccionados,
+                'agencia' => $this->agenciasSeleccionadas,
+                'categoriasSeleccionadas' => $this->categoriasSeleccionadas,
+                'precioHasta' => $this->precioHasta,
+                'mes' => $this->mes,
+                'busqueda' => trim($this->busqueda),
+            ], fn ($v) => $v !== '' && $v !== []),
+        ]);
+    }
+
+    public function applySearch(): void
+    {
+        $this->errorCatalogo = '';
+
+        try {
+            $paginador = OfertaPublica::searchStore(
+                search: '',
+                filters: [
+                    'destino' => $this->destinosSeleccionados,
+                    'agencia' => $this->agenciasSeleccionadas,
+                    'categorias' => $this->categoriasSeleccionadas,
+                    'precio_hasta' => $this->precioHasta,
+                    'mes' => $this->mes,
+                ],
+                perPage: $this->porPagina,
+                page: max(1, $this->pagina),
+            );
+
+            // Si el usuario pidió una página mayor al total tras filtrar, reajustamos
+            if ($this->pagina > 1 && $this->pagina > $paginador->lastPage()) {
+                $this->pagina = $paginador->lastPage();
+                $this->applySearch();
+                return;
+            }
+
+            $this->resultados = OfertaCardResource::collection($paginador->items())->resolve();
+            $this->totalResultados = $paginador->total();
+            $this->paginaActual = $paginador->currentPage();
+            $this->totalPaginas = max(1, $paginador->lastPage());
+            $this->inicioResultado = $paginador->firstItem() ?? 0;
+            $this->finResultado = $paginador->lastItem() ?? 0;
+        } catch (QueryException $e) {
+            report($e);
+            $this->resultados = [];
+            $this->totalResultados = 0;
+            $this->errorCatalogo = 'No pudimos consultar las programaciones. Intenta de nuevo en un momento.';
+        }
+    }
+
+    private function cargarOpcionesFiltros(): void
+    {
+        try {
+            $opciones = OfertaPublica::opcionesFiltros();
+            $this->destinos = $opciones['destinos'];
+            $this->agencias = $opciones['agencias'];
+            $this->categorias = PaqueteCategoria::searchHome();
+        } catch (QueryException $e) {
+            report($e);
+            $this->errorCatalogo = 'No pudimos cargar los filtros del catálogo. Intenta de nuevo en un momento.';
+        }
     }
 
     public function updated(string $propiedad): void
     {
-        $filtro = explode('.', $propiedad, 2)[0];
-        if (! in_array($filtro, ['destinosSeleccionados', 'agenciasSeleccionadas', 'categoriasSeleccionadas', 'precioHasta', 'mes', 'busqueda'], true)) {
+        $campo = explode('.', $propiedad, 2)[0];
+
+        if ($campo === 'pagina') {
+            $this->pagina = max(1, $this->pagina);
+            $this->applySearch();
+            return;
+        }
+
+        if (! in_array($campo, ['destinosSeleccionados', 'agenciasSeleccionadas', 'categoriasSeleccionadas', 'precioHasta', 'mes', 'busqueda'], true)) {
             return;
         }
 
         if ($this->precioHasta !== '' && (! is_numeric($this->precioHasta) || (float) $this->precioHasta < 0)) {
             $this->precioHasta = '';
         }
-        $this->categoriasSeleccionadas = array_values(array_intersect($this->categoriasSeleccionadas, array_column(PaqueteCategoria::searchHome(), 'id')));
+
+        $categoriasValidas = array_column($this->categorias, 'id');
+        $this->categoriasSeleccionadas = array_values(array_intersect($this->categoriasSeleccionadas, $categoriasValidas));
+
         $this->pagina = 1;
+        $this->applySearch();
     }
 
     public function limpiarFiltros(): void
@@ -64,39 +158,9 @@ class Resultados extends Component
         $this->mes = '';
         $this->busqueda = '';
         $this->pagina = 1;
+
+        $this->applySearch();
     }
 
-    public function render(CotizacionService $servicio)
-    {
-        $filtros = array_filter([
-            'destino' => $this->destinosSeleccionados,
-            'agencia' => $this->agenciasSeleccionadas,
-            'categoriasSeleccionadas' => $this->categoriasSeleccionadas,
-            'precioHasta' => $this->precioHasta,
-            'mes' => $this->mes,
-            'busqueda' => trim($this->busqueda),
-        ], fn ($valor) => $valor !== '' && $valor !== []);
 
-        $respuesta = $servicio->obtenerResultados([...$filtros, 'pagina' => max(1, $this->pagina)]);
-        $datos = $respuesta['datos'];
-        $totalResultados = $datos['total'] ?? 0;
-        $porPagina = $datos['por_pagina'] ?? 6;
-        $paginaActual = $datos['pagina'] ?? 1;
-        $totalPaginas = max(1, (int) ceil($totalResultados / $porPagina));
-
-        return view('livewire.viajes.resultados', [
-            'resultados' => ProgramacionCatalogo::ofertas(array_map($servicio->prepararDetalle(...), $datos['salidas'] ?? [])),
-            'destinos' => $datos['destinos'] ?? [],
-            'agencias' => $datos['agencias'] ?? [],
-            'categorias' => PaqueteCategoria::searchHome(),
-            'errorCatalogo' => $respuesta['mensaje'],
-            'totalResultados' => $totalResultados,
-            'inicioResultado' => $totalResultados ? ($paginaActual - 1) * $porPagina + 1 : 0,
-            'finResultado' => min($paginaActual * $porPagina, $totalResultados),
-            'paginaActual' => $paginaActual,
-            'totalPaginas' => $totalPaginas,
-            'titulo' => 'Próximas experiencias',
-            'filtros' => $filtros,
-        ]);
-    }
 }
