@@ -2,14 +2,11 @@
 
 namespace App\Livewire;
 
-use App\Http\Resources\DetalleViajeResource;
 use App\Http\Resources\OfertaCardResource;
 use App\Models\OfertaPublica;
 use App\Models\PaqueteCategoria;
-use App\Services\CotizacionService;
 use App\Services\HomeService;
 use Illuminate\Database\QueryException;
-use App\Support\ProgramacionCatalogo;
 use Livewire\Attributes\Layout;
 use Livewire\Component;
 
