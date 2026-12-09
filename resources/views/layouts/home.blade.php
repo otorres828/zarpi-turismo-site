@@ -3,7 +3,7 @@
     Define la estructura base de la página de inicio.
 
     Componentes utilizados:
-    - <x-home.header />: Marca, navegación y acceso a la cuenta.
+    - <x-home.header />: Logo de Zarpi Travel con enlace al inicio.
     - <x-layout.content />: Contenedor del contenido del home.
 --}}
 
