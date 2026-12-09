@@ -39,7 +39,6 @@
 
     <div class="flex min-h-screen flex-col pb-16 lg:pb-0">
 
-        <x-layout.header />
 
         <x-layout.content>
 

@@ -3,7 +3,7 @@
     Organiza la navegación, el contenido y el pie del sitio público.
 
     Componentes utilizados:
-    - <x-layout.header.index />: Navegación del sitio.
+    - <x-layout.header />: Navegación del sitio.
     - <x-layout.content />: Contenedor de la página.
     - <x-home.footer />: Pie institucional compartido del sitio.
 --}}
@@ -38,7 +38,7 @@
 
     <div class="flex min-h-screen flex-col pb-16 lg:pb-0">
 
-        <x-layout.header.index />
+        <x-layout.header />
 
         <x-layout.content>
 
