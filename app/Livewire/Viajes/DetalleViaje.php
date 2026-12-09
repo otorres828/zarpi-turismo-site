@@ -71,14 +71,23 @@ class DetalleViaje extends Component
         $this->errorCotizacion = $respuesta['mensaje'];
         $this->cotizacion = $respuesta['datos'];
         $this->detalle = [];
+        
         if ($this->cotizacion === []) {
             return;
         }
 
         $this->detalle = DetalleViajeResource::make($this->cotizacion)->resolve();
+        $this->detalle['paquetes'] = collect($this->detalle['paquetes'] ?? [])
+            ->keyBy('paquete_id')
+            ->all();
+
         if ($this->paqueteId === '') {
-            $this->paqueteId = (string) collect($this->detalle['paquetes'])->sortBy('precio')->keys()->first();
+            $this->paqueteId = (string) collect($this->detalle['paquetes'])
+                ->sortBy('precio')
+                ->keys()
+                ->first();
         }
+
         abort_unless(isset($this->detalle['paquetes'][$this->paqueteId]), 404);
     }
 
