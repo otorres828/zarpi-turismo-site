@@ -12,7 +12,7 @@ use Illuminate\Support\Str;
 
 class CotizacionService
 {
-    public function obtenerProgramaciones(): array
+    public function obtenerOfertas(): array
     {
         $paginador = OfertaPublica::searchStore(perPage: 12);
 

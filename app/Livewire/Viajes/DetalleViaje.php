@@ -2,6 +2,7 @@
 
 namespace App\Livewire\Viajes;
 
+use App\Http\Resources\DetalleViajeResource;
 use App\Services\CotizacionService;
 use Illuminate\Support\Facades\Auth;
 use Livewire\Attributes\On;
@@ -59,7 +60,7 @@ class DetalleViaje extends Component
 
         $this->cargarCotizacion();
     }
-
+    
     public function cargarCotizacion(): void
     {
         $servicio = app(CotizacionService::class);
@@ -74,7 +75,7 @@ class DetalleViaje extends Component
             return;
         }
 
-        $this->detalle = $servicio->prepararDetalle($this->cotizacion);
+        $this->detalle = DetalleViajeResource::make($this->cotizacion)->resolve();
         if ($this->paqueteId === '') {
             $this->paqueteId = (string) collect($this->detalle['paquetes'])->sortBy('precio')->keys()->first();
         }

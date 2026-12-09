@@ -30,11 +30,11 @@ class Home extends Component
     {
         $this->categorias = PaqueteCategoria::searchHome();
 
-        $programaciones = $servicio->obtenerProgramaciones();
+        $ofertas = $servicio->obtenerOfertas();
 
-        $this->catalogoDisponible = count($programaciones) > 0;
+        $this->catalogoDisponible = count($ofertas) > 0;
 
-        $salidas = DetalleViajeResource::collection($programaciones)->resolve();     
+        $salidas = DetalleViajeResource::collection($ofertas)->resolve();     
 
         $this->programaciones = ProgramacionCatalogo::ofertas($salidas);
 
