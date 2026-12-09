@@ -68,7 +68,7 @@ class CotizacionService
             $ofertas->whereIn('agencias.id', $filtros['agencia']);
         }
         if (! empty($filtros['categoriasSeleccionadas'])) {
-            $ofertas->whereIn('categoria.slug', $filtros['categoriasSeleccionadas']);
+            $ofertas->whereIn('categoria.id', $filtros['categoriasSeleccionadas']);
         }
         if (isset($filtros['precioHasta'])) {
             $ofertas->where('oferta.precio', '<=', $filtros['precioHasta']);
