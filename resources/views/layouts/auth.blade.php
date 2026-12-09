@@ -1,9 +1,10 @@
 {{--
-    LAYOUTS/HOME — SITIO Zarpi Travel
-    Define la estructura base de la página de inicio.
+    LAYOUTS/AUTH — SITIO Zarpi Travel
+    Define la estructura base de las páginas de autenticación.
 
     Componentes utilizados:
-    - <x-layout.content />: Contenedor del contenido del home.
+    - <x-auth.header />: Logo con enlace al inicio.
+    - <x-layout.content />: Contenedor del formulario.
 --}}
 
 <!DOCTYPE html>
@@ -35,6 +36,10 @@
 <body class="bg-white text-[#091C3B]">
 
     <div class="flex min-h-screen flex-col">
+
+        <div class="zarpi-home" style="padding-bottom: 0;">
+            <x-auth.header />
+        </div>
 
         <x-layout.content>
 

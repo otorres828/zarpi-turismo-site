@@ -1,7 +1,7 @@
 {{-- CABECERA PROPIA PARA LA PÁGINA DE CADA AGENCIA. --}}
 @props(['agencia' => []])
 
-<header class="home-header">
+<header class="site-header">
     <div class="home-container home-nav">
         <a class="home-brand" href="{{ route('home') }}" wire:navigate aria-label="{{ $agencia['nombre'] ?? 'Agencia' }}, inicio">
             @if ($agencia['logo_url'] ?? null)

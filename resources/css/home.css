@@ -11,7 +11,7 @@
 .zarpi-home a { text-decoration: none; }
 .zarpi-home a:focus-visible, .zarpi-home button:focus-visible { outline: 3px solid var(--cyan); outline-offset: 5px; }
 .home-container { width: min(1280px, calc(100% - 80px)); margin-inline: auto; }
-.home-header { background: #fff; border-bottom: 1px solid #edf1f6; }
+.site-header { background: #fff; border-bottom: 1px solid #edf1f6; }
 .home-mobile-nav { display: none; }
 .home-nav { display: flex; align-items: center; justify-content: space-between; gap: 30px; min-height: 98px; }
 .home-brand { display: block; font-size: 33px; font-weight: 800; letter-spacing: -2px; line-height: 1; color: var(--navy); }

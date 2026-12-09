@@ -12,9 +12,6 @@
     - <x-home.footer />: Contacto y regreso al catálogo general.
 --}}
 @section('title', $agencia['nombre'] ?? 'Agencia de viajes')
-@section('home-header')
-    <x-agencias.header :agencia="$agencia" />
-@endsection
 
 <div class="zarpi-home" x-data="homeTurismo">
 
