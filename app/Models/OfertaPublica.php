@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Support\TiendaAgencia;
 use Illuminate\Contracts\Pagination\LengthAwarePaginator;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Query\Builder;
@@ -29,6 +30,7 @@ class OfertaPublica extends Model
             ->where('destinos.estatus', 1)
             ->where('paquetes.estatus', 1)
             ->where('oferta.estatus', 1)
+            ->when(TiendaAgencia::id() !== null, fn ($query) => $query->where('agencias.id', TiendaAgencia::id()))
             ->where('oferta.habilitar_ventas', true);
     }
 
@@ -36,31 +38,31 @@ class OfertaPublica extends Model
     {
         $query = self::publicadas()
             ->select([
-                'salida.id', 
-                'salida.nombre', 
-                'salida.salida_at', 
+                'salida.id',
+                'salida.nombre',
+                'salida.salida_at',
                 'salida.fin_at',
-                'destinos.id as destino_id', 
+                'destinos.id as destino_id',
                 'destinos.nombre as destino',
-                'destinos.foto_1', 
-                'destinos.foto_2', 
-                'destinos.foto_3', 
+                'destinos.foto_1',
+                'destinos.foto_2',
+                'destinos.foto_3',
                 'destinos.foto_4',
-                'destinos.foto_5', 
-                'destinos.foto_6', 
-                'destinos.foto_7', 
+                'destinos.foto_5',
+                'destinos.foto_6',
+                'destinos.foto_7',
                 'destinos.foto_8',
-                'agencias.id as agencia_id', 
+                'agencias.id as agencia_id',
                 'agencias.nombre as agencia',
-                'oferta.id as opcion', 
-                'oferta.precio', 
-                'oferta.imagen', 
+                'oferta.id as opcion',
+                'oferta.precio',
+                'oferta.imagen',
                 'oferta.imagen_banner',
-                'paquetes.id as paquete_id', 
+                'paquetes.id as paquete_id',
                 'paquetes.nombre as paquete',
-                'paquetes.personas_incluidas', 
+                'paquetes.personas_incluidas',
                 'paquetes.dias', 'paquetes.noches',
-                'categoria.slug as categoria', 
+                'categoria.slug as categoria',
                 'categoria.nombre as categoria_nombre',
             ]);
 

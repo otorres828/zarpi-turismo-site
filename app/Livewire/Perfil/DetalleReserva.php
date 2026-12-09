@@ -2,8 +2,10 @@
 
 namespace App\Livewire\Perfil;
 
+use App\Livewire\Concerns\ConTienda;
 use App\Models\Reserva;
 use App\Support\ImagenCatalogo;
+use App\Support\TiendaAgencia;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\Auth;
 use Livewire\Attributes\Layout;
@@ -13,6 +15,8 @@ use Livewire\Component;
 #[Layout('layouts.home')]
 class DetalleReserva extends Component
 {
+    use ConTienda;
+
     #[Locked]
     public int $reservaId;
 
@@ -24,6 +28,7 @@ class DetalleReserva extends Component
     public function render()
     {
         $reserva = Auth::guard('web')->user()->reservas()
+            ->when(TiendaAgencia::id() !== null, fn ($query) => $query->where('agencia_id', TiendaAgencia::id()))
             ->where('estado_pago', '!=', Reserva::ESTADO_PAGO_CANCELADO)
             ->with(['unidadesCompradas', 'pasajes' => fn ($query) => $query->orderBy('id'), 'tipoCambio'])
             ->findOrFail($this->reservaId);

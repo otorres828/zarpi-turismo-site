@@ -2,6 +2,7 @@
 
 namespace App\Http\Middleware;
 
+use App\Support\TiendaAgencia;
 use Closure;
 use Illuminate\Http\Request;
 use Symfony\Component\HttpFoundation\Response;
@@ -29,7 +30,7 @@ class VerifyLivewireOrigin
         // Origin tiene prioridad sobre Referer.
         $source = $origin ?: $referer;
 
-        if (!$source) {
+        if (! $source) {
             abort(403, 'Origen no identificado.');
         }
 
@@ -40,9 +41,13 @@ class VerifyLivewireOrigin
             $allowedOrigins
         ));
 
+        if (TiendaAgencia::id() !== null) {
+            $allowedOrigins = [$this->normalizeOrigin($request->getSchemeAndHttpHost())];
+        }
+
         if (
-            !$requestOrigin ||
-            !in_array($requestOrigin, $allowedOrigins, true)
+            ! $requestOrigin ||
+            ! in_array($requestOrigin, $allowedOrigins, true)
         ) {
             abort(403, 'Origen no autorizado.');
         }
@@ -56,7 +61,7 @@ class VerifyLivewireOrigin
 
         if (
             $parts === false ||
-            !isset($parts['scheme'], $parts['host']) ||
+            ! isset($parts['scheme'], $parts['host']) ||
             isset($parts['user']) ||
             isset($parts['pass'])
         ) {
@@ -66,7 +71,7 @@ class VerifyLivewireOrigin
         $scheme = strtolower($parts['scheme']);
         $host = strtolower(rtrim($parts['host'], '.'));
 
-        if (!in_array($scheme, ['http', 'https'], true)) {
+        if (! in_array($scheme, ['http', 'https'], true)) {
             return null;
         }
 
@@ -74,7 +79,7 @@ class VerifyLivewireOrigin
         $defaultPort = $scheme === 'https' ? 443 : 80;
 
         $portSuffix = $port && $port !== $defaultPort
-            ? ':' . $port
+            ? ':'.$port
             : '';
 
         return "{$scheme}://{$host}{$portSuffix}";

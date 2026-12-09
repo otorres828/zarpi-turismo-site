@@ -35,6 +35,7 @@
         </div>
     </details>
     
+    @if (\App\Support\TiendaAgencia::id() === null)
     {{-- Filtro: Agencias --}}
     <details
         class="home-filter-accordion"
@@ -48,6 +49,8 @@
         </div>
     </details>
     
+    @endif
+
     {{-- Filtro: Categorías (fieldset fijo en escritorio, acordeón desplegable en móvil) --}}
     @if (!$movil)
         <fieldset class="home-results-category-filter">

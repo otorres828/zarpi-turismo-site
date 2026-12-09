@@ -2,6 +2,7 @@
 
 namespace App\Livewire\Catalogos;
 
+use App\Livewire\Concerns\ConTienda;
 use App\Services\HomeService;
 use Livewire\Attributes\Layout;
 use Livewire\Component;
@@ -9,6 +10,8 @@ use Livewire\Component;
 #[Layout('layouts.home')]
 class Destinos extends Component
 {
+    use ConTienda;
+
     public array $destinos = [];
 
     public function mount(HomeService $catalogo): void

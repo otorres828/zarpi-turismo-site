@@ -18,7 +18,7 @@ class Login extends Component
     public function mount(): void
     {
         if (Auth::guard('web')->check()) {
-            $this->redirectRoute('home', navigate: true);
+            $this->redirectIntended(route('home'), navigate: true);
         }
     }
 

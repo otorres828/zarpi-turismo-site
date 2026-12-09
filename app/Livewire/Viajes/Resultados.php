@@ -3,6 +3,7 @@
 namespace App\Livewire\Viajes;
 
 use App\Http\Resources\OfertaCardResource;
+use App\Livewire\Concerns\ConTienda;
 use App\Models\OfertaPublica;
 use App\Models\PaqueteCategoria;
 use Illuminate\Database\QueryException;
@@ -13,6 +14,8 @@ use Livewire\Component;
 #[Layout('layouts.home')]
 class Resultados extends Component
 {
+    use ConTienda;
+
     #[Url(except: 1)]
     public int $pagina = 1;
 
@@ -37,16 +40,25 @@ class Resultados extends Component
     public string $titulo = 'Próximas experiencias';
 
     public array $resultados = [];
+
     public array $destinos = [];
+
     public array $agencias = [];
+
     public array $categorias = [];
 
     public int $totalResultados = 0;
+
     public int $porPagina = 6;
+
     public int $paginaActual = 1;
+
     public int $totalPaginas = 1;
+
     public int $inicioResultado = 0;
+
     public int $finResultado = 0;
+
     public string $errorCatalogo = '';
 
     public function mount(): void
@@ -79,7 +91,7 @@ class Resultados extends Component
 
         try {
             $paginador = OfertaPublica::searchStore(
-                search: '',
+                search: trim($this->busqueda),
                 filters: [
                     'destino' => $this->destinosSeleccionados,
                     'agencia' => $this->agenciasSeleccionadas,
@@ -95,6 +107,7 @@ class Resultados extends Component
             if ($this->pagina > 1 && $this->pagina > $paginador->lastPage()) {
                 $this->pagina = $paginador->lastPage();
                 $this->applySearch();
+
                 return;
             }
 
@@ -132,6 +145,7 @@ class Resultados extends Component
         if ($campo === 'pagina') {
             $this->pagina = max(1, $this->pagina);
             $this->applySearch();
+
             return;
         }
 
@@ -162,6 +176,4 @@ class Resultados extends Component
 
         $this->applySearch();
     }
-
-
 }

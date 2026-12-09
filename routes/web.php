@@ -1,8 +1,6 @@
 <?php
 
-use App\Livewire\Agencias\HomeAgencia;
-use Illuminate\Support\Facades\Route;
-
+use App\Livewire\Auth\Login;
 /*
 |--------------------------------------------------------------------------
 | Livewire Classes
@@ -10,28 +8,22 @@ use Illuminate\Support\Facades\Route;
 */
 
 /* ------------------------------Autenticación------------------------------ */
-use App\Livewire\Auth\Login;
 use App\Livewire\Auth\Register;
-
 /* ------------------------------Inicio------------------------------------ */
-use App\Livewire\Home;
-use App\Livewire\Catalogos\Agencias;
 use App\Livewire\Catalogos\Destinos;
 use App\Livewire\ComoElegirViaje;
+use App\Livewire\Home;
 use App\Livewire\Legales\PaginaLegal;
-
-/* ------------------------------Cuenta------------------------------------ */
-use App\Livewire\Perfil\Perfil;
 use App\Livewire\Perfil\Credenciales;
+/* ------------------------------Cuenta------------------------------------ */
+use App\Livewire\Perfil\DetalleReserva;
 use App\Livewire\Perfil\MisReservas;
 use App\Livewire\Perfil\MisViajeros;
-use App\Livewire\Perfil\DetalleReserva;
-
+use App\Livewire\Perfil\Perfil;
 /* ------------------------------Viajes------------------------------------ */
-use App\Livewire\Viajes\DetalleViaje;
 use App\Livewire\Viajes\Resultados;
-
-
+use App\Services\AutenticacionService;
+use Illuminate\Support\Facades\Route;
 
 /*
 |--------------------------------------------------------------------------
@@ -45,8 +37,9 @@ Route::livewire('registrarse', Register::class)->name('register');
 
 Route::middleware('auth:web')->group(function () {
 
-    Route::post('/cerrar-sesion', function (\App\Services\AutenticacionService $servicio) {
+    Route::post('/cerrar-sesion', function (AutenticacionService $servicio) {
         $servicio->salir();
+
         return redirect()->route('home');
     })->name('cuenta.salir');
 
@@ -60,7 +53,7 @@ Route::middleware('auth:web')->group(function () {
         Route::livewire('/mis-viajeros', MisViajeros::class)->name('mis-viajeros.index');
         Route::livewire('/mis-reservas', MisReservas::class)->name('mis-reservas.index');
         Route::livewire('/mis-reservas/{reserva}', DetalleReserva::class)->whereNumber('reserva')->name('mis-reservas.show');
-        
+
     });
 
 });
@@ -79,13 +72,4 @@ Route::livewire('/sobre-nosotros', PaginaLegal::class)->name('sobre-nosotros');
 Route::livewire('/terminos-condiciones', PaginaLegal::class)->name('terminos-condiciones');
 Route::livewire('/politicas-privacidad', PaginaLegal::class)->name('politicas-privacidad');
 
-/* ------------------------------Agencias------------------------------------------ */
-Route::group(['prefix' => 'agencias', 'as' => 'agencias.'], function () {
-
-    Route::livewire('/', Agencias::class)->name('index');
-
-    Route::livewire('/{agencia_id}', HomeAgencia::class)->whereNumber('agencia_id')->name('show');
-
-    Route::livewire('/{agencia_id}/programaciones/{programacion_id}', DetalleViaje::class)->whereNumber('agencia_id')->where('programacion_id', '(?:[a-z0-9]+-)*[1-9][0-9]*')->name('programaciones.show');
-
-});
+require __DIR__.'/agencias.php';

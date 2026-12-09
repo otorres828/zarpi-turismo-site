@@ -2,7 +2,9 @@
 
 namespace App\Livewire\Perfil;
 
+use App\Livewire\Concerns\ConTienda;
 use App\Models\Reserva;
+use App\Support\TiendaAgencia;
 use Illuminate\Support\Facades\Auth;
 use Livewire\Attributes\Layout;
 use Livewire\Attributes\Url;
@@ -12,6 +14,7 @@ use Livewire\WithPagination;
 #[Layout('layouts.home')]
 class MisReservas extends Component
 {
+    use ConTienda;
     use WithPagination;
 
     #[Url(except: '')]
@@ -35,6 +38,7 @@ class MisReservas extends Component
         $estadoActivo = array_key_exists($this->estado, $estados) ? $this->estado : '';
 
         $reservas = Auth::guard('web')->user()->reservas()
+            ->when(TiendaAgencia::id() !== null, fn ($query) => $query->where('agencia_id', TiendaAgencia::id()))
             ->select(['id', 'codigo_referencia', 'snapshot_json', 'estado_pago', 'fecha_compra', 'monto_total'])
             ->whereIn('estado_pago', array_keys($estados))
             ->when($estadoActivo !== '', fn ($query) => $query->where('estado_pago', $estadoActivo))

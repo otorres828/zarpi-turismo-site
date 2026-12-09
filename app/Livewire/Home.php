@@ -3,16 +3,24 @@
 namespace App\Livewire;
 
 use App\Http\Resources\OfertaCardResource;
+use App\Livewire\Concerns\ConTienda;
 use App\Models\OfertaPublica;
 use App\Models\PaqueteCategoria;
 use App\Services\HomeService;
+use App\Support\TiendaAgencia;
 use Illuminate\Database\QueryException;
 use Livewire\Attributes\Layout;
+use Livewire\Attributes\Locked;
 use Livewire\Component;
 
 #[Layout('layouts.home')]
 class Home extends Component
 {
+    use ConTienda;
+
+    #[Locked]
+    public array $tienda = [];
+
     public array $categorias = [];
 
     public array $programaciones = [];
@@ -25,6 +33,12 @@ class Home extends Component
 
     public function mount(HomeService $home): void
     {
+        if (TiendaAgencia::id() !== null) {
+            $this->tienda = $home->agencia(TiendaAgencia::id());
+
+            return;
+        }
+
         $this->categorias = PaqueteCategoria::searchHome();
 
         try {
@@ -32,7 +46,7 @@ class Home extends Component
             $ofertas = OfertaPublica::searchStore(perPage: 12)->items();
 
             $this->programaciones = OfertaCardResource::collection($ofertas)->resolve();
-            
+
             $this->destinos = $home->destinos(12);
 
             $this->agencias = $home->agencias(20);
@@ -60,7 +74,7 @@ class Home extends Component
                 'url' => route('agencias.programaciones.show', [
                     'agencia_id' => $programacion['agencia_id'],
                     'programacion_id' => $programacion['slug'] ?? $programacion['id'],
-                    'opcion' => $programacion['paquete_id'],
+                    'opcion' => $programacion['oferta_id'],
                 ]),
             ], $this->programaciones),
             ...array_map(fn (array $agencia) => [
@@ -74,6 +88,20 @@ class Home extends Component
 
     public function render()
     {
+        if (TiendaAgencia::id() !== null) {
+            abort_unless(($this->tienda['agencia']['id'] ?? null) === TiendaAgencia::id(), 404);
+
+            return view('livewire.agencias.home-agencia', [
+                'agencia' => $this->tienda['agencia'],
+                'agencia_id' => TiendaAgencia::id(),
+                'banner' => $this->tienda['banner_home'],
+                'viajes' => $this->tienda['proximos_viajes'],
+                'destacado' => $this->tienda['banner_destacado'],
+                'destinos' => $this->tienda['destinos_destacados'],
+                'errorCarga' => '',
+            ]);
+        }
+
         return view('livewire.home');
     }
 }

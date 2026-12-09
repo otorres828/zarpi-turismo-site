@@ -2,7 +2,9 @@
 
 namespace App\Livewire\Agencias;
 
+use App\Livewire\Concerns\ConTienda;
 use App\Services\HomeService;
+use App\Support\TiendaAgencia;
 use Illuminate\Database\QueryException;
 use Livewire\Attributes\Layout;
 use Livewire\Attributes\Locked;
@@ -11,6 +13,8 @@ use Livewire\Component;
 #[Layout('layouts.home')]
 class HomeAgencia extends Component
 {
+    use ConTienda;
+
     #[Locked]
     public int $agencia_id;
 
@@ -32,8 +36,11 @@ class HomeAgencia extends Component
     #[Locked]
     public string $errorCarga = '';
 
-    public function mount(int $agencia_id): void
+    public function mount(?int $agencia_id = null): void
     {
+        $agencia_id ??= TiendaAgencia::id();
+        abort_unless($agencia_id, 404);
+        TiendaAgencia::comprobar($agencia_id);
         $this->agencia_id = $agencia_id;
         $this->cargar();
     }
@@ -41,6 +48,11 @@ class HomeAgencia extends Component
     public function render()
     {
         return view('livewire.agencias.home-agencia');
+    }
+
+    public function hydrate(): void
+    {
+        TiendaAgencia::comprobar($this->agencia_id);
     }
 
     public function reintentar(): void

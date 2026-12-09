@@ -1,0 +1,197 @@
+<?php
+
+namespace Tests\Feature;
+
+use App\Models\User;
+use App\Models\Viajero;
+use Illuminate\Database\Schema\Blueprint;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Facades\Schema;
+use Illuminate\Testing\TestResponse;
+use Tests\TestCase;
+
+class TiendaAgenciaTest extends TestCase
+{
+    protected function setUp(): void
+    {
+        parent::setUp();
+        $this->withoutVite();
+        config(['tiendas.platform_hosts' => ['localhost'], 'session.driver' => 'array']);
+        foreach ([
+            'agencias' => 'nombre dominio logo telefono_publico estatus bloqueada_por_cobranza_at politicas',
+            'destinos' => 'agencia_id nombre estado estatus foto_1 foto_2 foto_3 foto_4 foto_5 foto_6 foto_7 foto_8',
+            'paquete_categorias' => 'nombre slug icono orden',
+            'paquetes' => 'agencia_id nombre paquete_categoria_id estatus personas_incluidas dias noches descripcion requisitos recomendaciones politicas edad_minima_meses edad_maxima_meses permite_ninos permite_infantes permite_infante_gratis edad_maxima_infante_meses edad_maxima_nino_meses edad_maxima_gratis_meses max_infantes_gratis condiciones_infantes extras_json duracion_minutos',
+            'programaciones' => 'nombre destino_id paquete_id estatus salida_at fin_at capacidad_personas encuentro_json instrucciones',
+            'programacion_paquetes' => 'programacion_id paquete_id precio imagen imagen_banner estatus habilitar_ventas minimo_reserva',
+            'paquete_servicios' => 'paquete_id nombre orden',
+            'reservas' => 'usuario_id agencia_id programacion_id codigo_referencia snapshot_json estado_pago fecha_compra monto_total fecha_expiracion cupos_retenidos tipos_cambios_id tipo_cambio comprador_json fecha_pagado personas_incluidas',
+            'users' => 'name lastname email password status remember_token',
+            'viajeros' => 'usuario_id nombre apellido tipo_documento documento_identidad documento_identidad_hash fecha_nacimiento tipo_pasajero estatus',
+            'pasajes' => 'viajero_id reserva_id',
+            'reserva_paquetes' => 'reserva_id numero',
+            'pagos_reservas' => 'reserva_id tipos_cambios_id dato_bancario_id tipo_pago referencia_pago fecha_pago monto_usd estatus',
+            'datos_bancarios' => 'banco',
+            'tipos_cambios' => 'valor_usd valor_eur valor_bnb',
+            'banner_tops' => 'agencia_id principal estatus titulo subtitulo imagen',
+            'banners_destacados' => 'agencia_id principal estatus programacion_paquete_id titulo_resaltado color_titulo_resaltado titulo subtitulo precio titulo_boton link imagen',
+            'valoraciones' => 'programacion_id puntuacion',
+        ] as $name => $columns) {
+            Schema::create($name, function (Blueprint $table) use ($columns) {
+                $table->id();
+                foreach (explode(' ', $columns) as $column) {
+                    $table->text($column)->nullable();
+                }
+                $table->timestamps();
+            });
+        }
+        (require database_path('migrations/2026_12_09_000001_create_agencia_viajero_table.php'))->up();
+        foreach ([1 => ['BeachCamp', 'beachcamp.com'], 2 => ['Montaña', 'montana.com']] as $id => [$name, $host]) {
+            DB::table('agencias')->insert(['id' => $id, 'nombre' => $name, 'dominio' => $host, 'estatus' => 1]);
+            DB::table('destinos')->insert(['id' => $id, 'agencia_id' => $id, 'nombre' => 'Destino '.$name, 'estatus' => 1]);
+            DB::table('paquete_categorias')->insert(['id' => $id, 'nombre' => 'Categoría '.$name, 'slug' => 'categoria-'.$id]);
+            DB::table('paquetes')->insert(['id' => 100 + $id, 'agencia_id' => $id, 'nombre' => 'Paquete '.$name, 'paquete_categoria_id' => $id, 'estatus' => 1, 'personas_incluidas' => 1]);
+            DB::table('programaciones')->insert(['id' => 200 + $id, 'nombre' => 'Salida '.$name, 'destino_id' => $id, 'paquete_id' => 100 + $id, 'estatus' => 1, 'salida_at' => now()->addMonth(), 'fin_at' => now()->addMonth()->addDay(), 'capacidad_personas' => 50]);
+            DB::table('programacion_paquetes')->insert(['id' => 300 + $id, 'programacion_id' => 200 + $id, 'paquete_id' => 100 + $id, 'precio' => 50 * $id, 'estatus' => 1, 'habilitar_ventas' => 1]);
+        }
+    }
+
+    private function usuario(int $id = 1): User
+    {
+        return User::firstOrCreate(['id' => $id], ['name' => 'Usuario '.$id, 'email' => 'usuario'.$id.'@example.com', 'password' => Hash::make('Password123'), 'status' => 1]);
+    }
+
+    private function reserva(int $id, int $usuario, int $agencia): void
+    {
+        DB::table('reservas')->insert(['id' => $id, 'usuario_id' => $usuario, 'agencia_id' => $agencia, 'codigo_referencia' => 'RESERVA-'.$id, 'estado_pago' => 2, 'fecha_compra' => now(), 'monto_total' => 50, 'snapshot_json' => '{}']);
+    }
+
+    private function update(TestResponse $page, array $calls = [], array $updates = [], string $host = 'beachcamp.com'): TestResponse
+    {
+        preg_match('/wire:snapshot="([^"]+)"/', $page->getContent(), $match);
+        $this->assertNotEmpty($match);
+
+        return $this->postJson('http://'.$host.app('livewire')->getUpdateUri(), ['components' => [[
+            'snapshot' => html_entity_decode($match[1], ENT_QUOTES), 'calls' => $calls, 'updates' => $updates,
+        ]]], ['Origin' => 'http://'.$host, 'X-Livewire' => 'true']);
+    }
+
+    public function test_home_del_dominio_es_la_agencia(): void
+    {
+        $this->get('http://beachcamp.com/')->assertOk()->assertSee('BeachCamp')->assertSee('Salida BeachCamp')->assertDontSee('Salida Montaña')->assertSee('/programaciones/201?opcion=301', false);
+    }
+
+    public function test_destinos_y_resultados_no_mezclan_agencias(): void
+    {
+        $this->get('http://beachcamp.com/destinos')->assertOk()->assertSee('Destino BeachCamp')->assertDontSee('Destino Montaña');
+        $this->get('http://beachcamp.com/resultados')->assertOk()->assertSee('Salida BeachCamp')->assertDontSee('Salida Montaña')->assertSee('opcion=301')->assertDontSee('aria-label="Agencias"', false);
+    }
+
+    public function test_parametro_agencia_no_elude_el_dominio(): void
+    {
+        $this->get('http://beachcamp.com/resultados?agencia[]=2')->assertOk()->assertDontSee('Salida Montaña')->assertDontSee('class="offer-card"', false);
+    }
+
+    public function test_filtros_siguen_operando_en_la_tienda(): void
+    {
+        foreach (['destino[]=2', 'categoriasSeleccionadas[]=2', 'precioHasta=49', 'mes='.(now()->addMonths(2)->month)] as $filter) {
+            $this->get('http://beachcamp.com/resultados?'.$filter)->assertOk()->assertDontSee('class="offer-card"', false);
+        }
+        $this->get('http://beachcamp.com/resultados?destino[]=1&categoriasSeleccionadas[]=1&precioHasta=50&mes='.now()->addMonth()->month)->assertOk()->assertSee('class="offer-card"', false);
+    }
+
+    public function test_detalle_selecciona_la_oferta_y_no_el_id_del_paquete(): void
+    {
+        $this->get('http://beachcamp.com/programaciones/201?opcion=301')->assertOk()->assertSee('Paquete BeachCamp')->assertSessionHas('url.intended', 'http://beachcamp.com/programaciones/201?opcion=301');
+        $this->get('http://beachcamp.com/programaciones/201?opcion=101')->assertNotFound();
+    }
+
+    public function test_salidas_ofertas_y_agencias_ajenas_devuelven_404(): void
+    {
+        foreach (['/programaciones/202?opcion=302', '/programaciones/201?opcion=302', '/agencias/2', '/agencias/2/programaciones/202?opcion=302'] as $path) {
+            $this->get('http://beachcamp.com'.$path)->assertNotFound();
+        }
+    }
+
+    public function test_dominio_desconocido_o_agencia_bloqueada_no_abre_catalogo_global(): void
+    {
+        $this->get('http://desconocido.com/resultados')->assertNotFound();
+        DB::table('agencias')->where('id', 1)->update(['bloqueada_por_cobranza_at' => now()]);
+        $this->get('http://beachcamp.com/')->assertNotFound();
+    }
+
+    public function test_catalogo_general_conserva_ambas_agencias(): void
+    {
+        $this->get('http://localhost/resultados')->assertOk()->assertSee('Salida BeachCamp')->assertSee('Salida Montaña');
+    }
+
+    public function test_reservas_exigen_usuario_y_agencia(): void
+    {
+        $this->actingAs($this->usuario());
+        $this->reserva(1, 1, 1);
+        $this->reserva(2, 1, 2);
+        $this->reserva(3, 2, 1);
+        $this->get('http://beachcamp.com/cuenta/mis-reservas')->assertOk()->assertSee('RESERVA-1')->assertDontSee('RESERVA-2')->assertDontSee('RESERVA-3');
+        $this->get('http://beachcamp.com/cuenta/mis-reservas/1')->assertOk()->assertSee('RESERVA-1');
+        $this->get('http://beachcamp.com/cuenta/mis-reservas/2')->assertNotFound();
+        $this->get('http://beachcamp.com/cuenta/mis-reservas/3')->assertNotFound();
+    }
+
+    public function test_viajeros_exigen_usuario_y_asociacion_de_agencia(): void
+    {
+        $this->actingAs($this->usuario());
+        foreach ([1 => [1, 1], 2 => [1, 2], 3 => [2, 1]] as $id => [$user, $agency]) {
+            Viajero::create(['id' => $id, 'usuario_id' => $user, 'nombre' => 'Viajero'.$id, 'apellido' => 'Prueba', 'estatus' => 1]);
+            DB::table('agencia_viajero')->insert(['viajero_id' => $id, 'agencia_id' => $agency]);
+        }
+        $page = $this->get('http://beachcamp.com/cuenta/mis-viajeros')->assertOk()->assertSee('Viajero1')->assertDontSee('Viajero2')->assertDontSee('Viajero3');
+        $this->update($page, [['method' => 'guardarPasajero', 'params' => [['nombre' => 'Intruso', 'apellido' => 'Prueba', 'tipo' => 'nino', 'fechaNacimiento' => '2020-01-01'], 2]]])->assertNotFound();
+        $this->assertDatabaseHas('viajeros', ['id' => 2, 'nombre' => 'Viajero2']);
+    }
+
+    public function test_nuevo_viajero_queda_asociado_a_la_tienda(): void
+    {
+        $this->actingAs($this->usuario());
+        $page = $this->get('http://beachcamp.com/cuenta/mis-viajeros')->assertOk();
+        $this->update($page, [['method' => 'guardarPasajero', 'params' => [['nombre' => 'Nuevo', 'apellido' => 'Viajero', 'tipo' => 'nino', 'fechaNacimiento' => '2020-01-01']]]])->assertOk();
+        $this->assertDatabaseHas('agencia_viajero', ['agencia_id' => 1, 'viajero_id' => Viajero::where('nombre', 'Nuevo')->value('id')]);
+    }
+
+    public function test_viajero_con_reserva_previa_de_la_agencia_tambien_se_muestra(): void
+    {
+        $this->actingAs($this->usuario());
+        $viajero = Viajero::create(['usuario_id' => 1, 'nombre' => 'Historico', 'apellido' => 'Prueba', 'estatus' => 1]);
+        $this->reserva(1, 1, 1);
+        DB::table('pasajes')->insert(['viajero_id' => $viajero->id, 'reserva_id' => 1]);
+        $this->get('http://beachcamp.com/cuenta/mis-viajeros')->assertOk()->assertSee('Historico');
+    }
+
+    public function test_login_retorna_a_la_salida_y_oferta_de_origen(): void
+    {
+        $this->usuario();
+        $this->get('http://beachcamp.com/programaciones/201?opcion=301')->assertOk();
+        $page = $this->get('http://beachcamp.com/iniciar-sesion')->assertOk()->assertSee('BeachCamp')->assertDontSee('Navegación de la agencia');
+        $this->update($page, [['method' => 'submit', 'params' => []]], ['email' => 'usuario1@example.com', 'password' => 'Password123'])
+            ->assertOk()->assertJsonPath('components.0.effects.redirect', 'http://beachcamp.com/programaciones/201?opcion=301');
+        $this->assertAuthenticatedAs(User::find(1));
+    }
+
+    public function test_registro_retorna_a_la_salida_y_oferta_de_origen(): void
+    {
+        $this->get('http://beachcamp.com/programaciones/201?opcion=301')->assertOk();
+        $page = $this->get('http://beachcamp.com/registrarse')->assertOk();
+        $this->update($page, [['method' => 'submit', 'params' => []]], ['name' => 'Nuevo', 'lastname' => 'Usuario', 'email' => 'nuevo@example.com', 'password' => 'Password123', 'password_confirmation' => 'Password123', 'terms' => true])
+            ->assertOk()->assertJsonPath('components.0.effects.redirect', 'http://beachcamp.com/programaciones/201?opcion=301');
+        $this->assertAuthenticated();
+    }
+
+    public function test_livewire_mantiene_filtros_y_no_admite_reutilizar_componentes_en_otro_dominio(): void
+    {
+        $page = $this->get('http://beachcamp.com/resultados')->assertOk();
+        $response = $this->update($page, [], ['destinosSeleccionados' => [2]])->assertOk();
+        $this->assertStringNotContainsString('class="offer-card"', $response->json('components.0.effects.html'));
+        $this->update($page, [], [], 'montana.com')->assertNotFound();
+        $this->postJson('http://beachcamp.com'.app('livewire')->getUpdateUri(), [], ['Origin' => 'http://montana.com'])->assertForbidden();
+    }
+}

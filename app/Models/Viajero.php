@@ -3,8 +3,11 @@
 namespace App\Models;
 
 use App\Support\PersonalData;
+use App\Support\TiendaAgencia;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Support\Facades\DB;
 
 class Viajero extends ModelHelper
 {
@@ -53,6 +56,27 @@ class Viajero extends ModelHelper
             'fechaNacimiento' => $this->fecha_nacimiento?->format('Y-m-d'),
             'tipo' => $this->tipo_pasajero,
         ];
+    }
+
+    public function scopeDeTienda(Builder $query): Builder
+    {
+        $agenciaId = TiendaAgencia::id();
+
+        return $query->when($agenciaId !== null, fn ($query) => $query->where(function ($query) use ($agenciaId) {
+            $query->whereExists(fn ($asociacion) => $asociacion->selectRaw('1')->from('agencia_viajero')
+                ->whereColumn('viajero_id', 'viajeros.id')->where('agencia_id', $agenciaId))
+                ->orWhereHas('pasajes.reserva', fn ($reserva) => $reserva->where('agencia_id', $agenciaId)
+                    ->whereColumn('reservas.usuario_id', 'viajeros.usuario_id'));
+        }));
+    }
+
+    public function asociarTienda(): void
+    {
+        if (TiendaAgencia::id() !== null) {
+            DB::table('agencia_viajero')->insertOrIgnore([
+                'agencia_id' => TiendaAgencia::id(), 'viajero_id' => $this->getKey(),
+            ]);
+        }
     }
 
     public function usuario(): BelongsTo

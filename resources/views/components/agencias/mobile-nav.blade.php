@@ -4,16 +4,16 @@
         <span class="material-symbols-outlined" aria-hidden="true">home</span>
         <span>Inicio</span>
     </a>
-    <a href="#proximos-viajes">
+    <a href="{{ route('resultados') }}" wire:navigate>
         <span class="material-symbols-outlined" aria-hidden="true">confirmation_number</span>
         <span>Salidas</span>
     </a>
-    <a href="#destinos">
+    <a href="{{ route('destinos.index') }}" wire:navigate>
         <span class="material-symbols-outlined" aria-hidden="true">explore</span>
         <span>Destinos</span>
     </a>
-    <a href="#contacto">
+    <a href="{{ route('mis-reservas.index') }}" wire:navigate>
         <span class="material-symbols-outlined" aria-hidden="true">help</span>
-        <span>Contacto</span>
+        <span>Mis reservas</span>
     </a>
 </nav>

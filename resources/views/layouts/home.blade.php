@@ -38,9 +38,11 @@
     <div class="flex min-h-screen flex-col">
 
         <div class="zarpi-home" style="padding-bottom: 0;">
-            
-            <x-home.header />
-           
+            @if (\App\Support\TiendaAgencia::datos())
+                <x-agencias.header :agencia="\App\Support\TiendaAgencia::datos()" />
+            @else
+                <x-home.header />
+            @endif
         </div>
 
         <x-layout.content>

@@ -3,19 +3,23 @@
 namespace App\Livewire\Viajes;
 
 use App\Http\Resources\DetalleViajeResource;
+use App\Livewire\Concerns\ConTienda;
 use App\Services\CotizacionService;
-use Illuminate\Support\Facades\Auth;
-use Livewire\Attributes\On;
 use App\Support\SeleccionSalida;
+use App\Support\TiendaAgencia;
+use Illuminate\Support\Facades\Auth;
 use Illuminate\Validation\ValidationException;
 use Livewire\Attributes\Layout;
 use Livewire\Attributes\Locked;
+use Livewire\Attributes\On;
 use Livewire\Attributes\Url;
 use Livewire\Component;
 
 #[Layout('layouts.home')]
 class DetalleViaje extends Component
 {
+    use ConTienda;
+
     #[Locked]
     public int $agencia_id;
 
@@ -46,8 +50,11 @@ class DetalleViaje extends Component
 
     public $cantidad = 1;
 
-    public function mount(int $agencia_id, string $programacion_id): void
+    public function mount(string $programacion_id, ?int $agencia_id = null): void
     {
+        $agencia_id ??= TiendaAgencia::id();
+        abort_unless($agencia_id, 404);
+        TiendaAgencia::comprobar($agencia_id);
         $this->agencia_id = $agencia_id;
 
         $this->programacionId = $programacion_id;
@@ -59,26 +66,40 @@ class DetalleViaje extends Component
         $this->paqueteId = (string) $opcion;
 
         $this->cargarCotizacion();
+        $this->recordarOrigen();
     }
-    
+
+    public function hydrate(): void
+    {
+        TiendaAgencia::comprobar($this->agencia_id);
+    }
+
+    private function recordarOrigen(): void
+    {
+        if (! Auth::guard('web')->check()) {
+            session()->put('url.intended', TiendaAgencia::programacion($this->agencia_id, $this->programacionId, $this->paqueteId));
+        }
+    }
+
     public function cargarCotizacion(): void
     {
+        TiendaAgencia::comprobar($this->agencia_id);
         $servicio = app(CotizacionService::class);
         $respuesta = $servicio->obtenerDetalleViaje($this->agencia_id, $this->programacionId);
-        
+
         abort_if($respuesta['estado'] === 404, 404);
 
         $this->errorCotizacion = $respuesta['mensaje'];
         $this->cotizacion = $respuesta['datos'];
         $this->detalle = [];
-        
+
         if ($this->cotizacion === []) {
             return;
         }
 
         $this->detalle = DetalleViajeResource::make($this->cotizacion)->resolve();
         $this->detalle['paquetes'] = collect($this->detalle['paquetes'] ?? [])
-            ->keyBy('paquete_id')
+            ->keyBy('id')
             ->all();
 
         if ($this->paqueteId === '') {
@@ -109,6 +130,7 @@ class DetalleViaje extends Component
     {
         abort_unless(isset($this->detalle['paquetes'][$id]), 404);
         $this->paqueteId = $id;
+        $this->recordarOrigen();
         $this->cantidad = 1;
         $this->resetValidation('cantidad');
     }

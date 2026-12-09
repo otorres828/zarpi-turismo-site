@@ -4,6 +4,7 @@ namespace App\Services;
 
 use App\Models\OfertaPublica;
 use App\Support\ImagenCatalogo;
+use App\Support\TiendaAgencia;
 use Illuminate\Database\Query\Builder;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\DB;
@@ -13,6 +14,7 @@ class HomeService
     private function agenciasPublicas(): Builder
     {
         return DB::table('agencias')
+            ->when(TiendaAgencia::id() !== null, fn ($query) => $query->where('agencias.id', TiendaAgencia::id()))
             ->where('agencias.estatus', 1)->whereNull('agencias.bloqueada_por_cobranza_at');
     }
 
@@ -45,6 +47,7 @@ class HomeService
 
     public function agencia(int $agenciaId): array
     {
+        TiendaAgencia::comprobar($agenciaId);
         $agencia = $this->agenciasPublicas()->where('id', $agenciaId)->first(['id', 'nombre', 'logo', 'telefono_publico']);
         abort_unless($agencia, 404);
 
@@ -100,7 +103,7 @@ class HomeService
             ])->all(),
         ];
     }
-    
+
     private function proximosViajes(int $agenciaId): array
     {
         $cupos = OfertaPublica::cuposRetenidos();

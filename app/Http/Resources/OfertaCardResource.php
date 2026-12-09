@@ -21,17 +21,18 @@ class OfertaCardResource extends JsonResource
             ?? asset('assets/img/misc/placeholder-image.png');
 
         $duracion = isset($this->dias, $this->noches)
-            ? $this->dias . ($this->dias == 1 ? ' día' : ' días') . ' · ' . $this->noches . ($this->noches == 1 ? ' noche' : ' noches')
+            ? $this->dias.($this->dias == 1 ? ' día' : ' días').' · '.$this->noches.($this->noches == 1 ? ' noche' : ' noches')
             : $inicio->diffForHumans($fin, true);
 
         return [
             'id' => $this->id,
-            'slug' => (Str::slug($this->nombre) ?: 'salida') . '-' . $this->id,
+            'slug' => (Str::slug($this->nombre) ?: 'salida').'-'.$this->id,
             'agencia_id' => $this->agencia_id,
             'agencia' => $this->agencia,
             'destino' => $this->destino,
             'nombre' => $this->nombre,
             'paquete_id' => $this->paquete_id,
+            'oferta_id' => $this->opcion,
             'nombre_paquete' => $this->paquete,
             'personas' => (int) ($this->personas_incluidas ?? 1),
             'precio' => (float) $this->precio,

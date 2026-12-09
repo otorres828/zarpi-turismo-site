@@ -2,10 +2,12 @@
 
 namespace App\Livewire\Perfil;
 
+use App\Livewire\Concerns\ConTienda;
 use App\Models\User;
 use App\Models\Viajero;
 use Illuminate\Contracts\View\View;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Validator;
 use Livewire\Attributes\Layout;
 use Livewire\Attributes\Locked;
@@ -14,6 +16,7 @@ use Livewire\Component;
 #[Layout('layouts.home')]
 class MisViajeros extends Component
 {
+    use ConTienda;
 
     #[Locked]
     public array $viajeros = [];
@@ -21,6 +24,7 @@ class MisViajeros extends Component
     public function mount(): void
     {
         $this->viajeros = $this->usuario()->viajeros()
+            ->deTienda()
             ->where('estatus', 1)
             ->orderBy('nombre')
             ->orderBy('apellido')
@@ -72,9 +76,14 @@ class MisViajeros extends Component
         ];
 
         if ($viajeroId === null) {
-            $viajero = $usuario->viajeros()->create($atributos + ['estatus' => 1]);
+            $viajero = DB::transaction(function () use ($usuario, $atributos) {
+                $viajero = $usuario->viajeros()->create($atributos + ['estatus' => 1]);
+                $viajero->asociarTienda();
+
+                return $viajero;
+            });
         } else {
-            $viajero = $usuario->viajeros()->whereKey($viajeroId)->where('estatus', 1)->first();
+            $viajero = $usuario->viajeros()->deTienda()->whereKey($viajeroId)->where('estatus', 1)->first();
             abort_if($viajero === null, 404);
             $viajero->update($atributos);
         }
@@ -102,5 +111,4 @@ class MisViajeros extends Component
 
         return $usuario;
     }
-    
 }
