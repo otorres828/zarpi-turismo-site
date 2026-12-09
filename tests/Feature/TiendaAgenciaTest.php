@@ -67,13 +67,15 @@ class TiendaAgenciaTest extends TestCase
         DB::table('reservas')->insert(['id' => $id, 'usuario_id' => $usuario, 'agencia_id' => $agencia, 'codigo_referencia' => 'RESERVA-'.$id, 'estado_pago' => 2, 'fecha_compra' => now(), 'monto_total' => 50, 'snapshot_json' => '{}']);
     }
 
-    private function update(TestResponse $page, array $calls = [], array $updates = [], string $host = 'beachcamp.zarpitravel.com'): TestResponse
+    private function update(TestResponse $page, array $calls = [], array $updates = [], string $host = 'beachcamp.zarpitravel.com', ?string $componentName = null): TestResponse
     {
-        preg_match('/wire:snapshot="([^"]+)"/', $page->getContent(), $match);
-        $this->assertNotEmpty($match);
+        preg_match_all('/wire:snapshot="([^"]+)"/', $page->getContent(), $matches);
+        $snapshots = array_map(fn ($snapshot) => html_entity_decode($snapshot, ENT_QUOTES), $matches[1]);
+        $snapshot = collect($snapshots)->first(fn ($snapshot) => $componentName === null || json_decode($snapshot, true)['memo']['name'] === $componentName);
+        $this->assertNotNull($snapshot);
 
         return $this->postJson('http://'.$host.app('livewire')->getUpdateUri(), ['components' => [[
-            'snapshot' => html_entity_decode($match[1], ENT_QUOTES), 'calls' => $calls, 'updates' => $updates,
+            'snapshot' => $snapshot, 'calls' => $calls, 'updates' => $updates,
         ]]], ['Origin' => 'http://'.$host, 'X-Livewire' => 'true']);
     }
 
@@ -203,7 +205,7 @@ class TiendaAgenciaTest extends TestCase
             $this->withSession(['dato_privado' => 'seleccion-anterior']);
             $page = $this->get('http://'.$host.'/cuenta')->assertOk()->assertSee('wire:submit="salir"', false);
             $tokenAnterior = session()->token();
-            $this->update($page, [['method' => 'salir', 'params' => []]], [], $host)
+            $this->update($page, [['method' => 'salir', 'params' => []]], [], $host, 'auth.cerrar-sesion')
                 ->assertOk()->assertJsonPath('components.0.effects.redirect', 'http://'.$host)
                 ->assertSessionMissing('dato_privado');
             $this->assertGuest('web');
@@ -224,6 +226,20 @@ class TiendaAgenciaTest extends TestCase
         $this->get('http://beachcamp.zarpitravel.com/programaciones/201?opcion=301')->assertOk();
         $this->get('http://beachcamp.zarpitravel.com/programaciones/202?opcion=302')->assertNotFound();
         $this->get('http://localhost/agencias/1/programaciones/201?opcion=301')->assertNotFound();
+    }
+
+    public function test_inicio_de_cuenta_es_livewire_en_zarpi_y_tienda(): void
+    {
+        foreach (['localhost', 'beachcamp.zarpitravel.com'] as $host) {
+            $this->get('http://'.$host.'/cuenta')->assertRedirect('http://'.$host.'/iniciar-sesion');
+        }
+        $this->actingAs($this->usuario());
+        foreach (['localhost', 'beachcamp.zarpitravel.com'] as $host) {
+            $this->get('http://'.$host.'/cuenta')->assertOk()
+                ->assertSeeLivewire(\App\Livewire\Perfil\Inicio::class)
+                ->assertSeeLivewire(\App\Livewire\Auth\CerrarSesion::class)
+                ->assertSee('Mi cuenta')->assertSee('Mis viajeros')->assertSee('Mis reservas');
+        }
     }
 
 }

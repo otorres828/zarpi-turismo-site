@@ -17,6 +17,7 @@ use App\Livewire\Legales\PaginaLegal;
 use App\Livewire\Perfil\Credenciales;
 /* ------------------------------Cuenta------------------------------------ */
 use App\Livewire\Perfil\DetalleReserva;
+use App\Livewire\Perfil\Inicio;
 use App\Livewire\Perfil\MisReservas;
 use App\Livewire\Perfil\MisViajeros;
 use App\Livewire\Perfil\Perfil;
@@ -38,7 +39,7 @@ Route::middleware('auth:web')->group(function () {
 
     Route::group(['prefix' => 'cuenta'], function () {
 
-        Route::view('/', 'perfil.inicio')->name('cuenta.index');
+        Route::livewire('/', Inicio::class)->name('cuenta.index');
         Route::livewire('/mi-perfil', Perfil::class)->name('perfil');
         Route::livewire('/mi-perfil/correo', Credenciales::class)->name('perfil.correo');
         Route::livewire('/mi-perfil/clave', Credenciales::class)->name('perfil.clave');
