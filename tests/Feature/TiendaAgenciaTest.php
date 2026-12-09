@@ -47,7 +47,7 @@ class TiendaAgenciaTest extends TestCase
             });
         }
         (require database_path('migrations/2026_12_09_000001_create_agencia_viajero_table.php'))->up();
-        foreach ([1 => ['BeachCamp', 'beachcamp.com'], 2 => ['Montaña', 'montana.com']] as $id => [$name, $host]) {
+        foreach ([1 => ['BeachCamp', 'beachcamp.zarpitravel.com'], 2 => ['Montaña', 'montana.com']] as $id => [$name, $host]) {
             DB::table('agencias')->insert(['id' => $id, 'nombre' => $name, 'dominio' => $host, 'estatus' => 1]);
             DB::table('destinos')->insert(['id' => $id, 'agencia_id' => $id, 'nombre' => 'Destino '.$name, 'estatus' => 1]);
             DB::table('paquete_categorias')->insert(['id' => $id, 'nombre' => 'Categoría '.$name, 'slug' => 'categoria-'.$id]);
@@ -67,7 +67,7 @@ class TiendaAgenciaTest extends TestCase
         DB::table('reservas')->insert(['id' => $id, 'usuario_id' => $usuario, 'agencia_id' => $agencia, 'codigo_referencia' => 'RESERVA-'.$id, 'estado_pago' => 2, 'fecha_compra' => now(), 'monto_total' => 50, 'snapshot_json' => '{}']);
     }
 
-    private function update(TestResponse $page, array $calls = [], array $updates = [], string $host = 'beachcamp.com'): TestResponse
+    private function update(TestResponse $page, array $calls = [], array $updates = [], string $host = 'beachcamp.zarpitravel.com'): TestResponse
     {
         preg_match('/wire:snapshot="([^"]+)"/', $page->getContent(), $match);
         $this->assertNotEmpty($match);
@@ -79,38 +79,38 @@ class TiendaAgenciaTest extends TestCase
 
     public function test_home_del_dominio_es_la_agencia(): void
     {
-        $this->get('http://beachcamp.com/')->assertOk()->assertSee('BeachCamp')->assertSee('Salida BeachCamp')->assertDontSee('Salida Montaña')->assertSee('/programaciones/201?opcion=301', false);
+        $this->get('http://beachcamp.zarpitravel.com/')->assertOk()->assertSee('BeachCamp')->assertSee('Salida BeachCamp')->assertDontSee('Salida Montaña')->assertSee('/programaciones/201?opcion=301', false);
     }
 
     public function test_destinos_y_resultados_no_mezclan_agencias(): void
     {
-        $this->get('http://beachcamp.com/destinos')->assertOk()->assertSee('Destino BeachCamp')->assertDontSee('Destino Montaña');
-        $this->get('http://beachcamp.com/resultados')->assertOk()->assertSee('Salida BeachCamp')->assertDontSee('Salida Montaña')->assertSee('opcion=301')->assertDontSee('aria-label="Agencias"', false);
+        $this->get('http://beachcamp.zarpitravel.com/destinos')->assertOk()->assertSee('Destino BeachCamp')->assertDontSee('Destino Montaña');
+        $this->get('http://beachcamp.zarpitravel.com/resultados')->assertOk()->assertSee('Salida BeachCamp')->assertDontSee('Salida Montaña')->assertSee('opcion=301')->assertDontSee('aria-label="Agencias"', false);
     }
 
     public function test_parametro_agencia_no_elude_el_dominio(): void
     {
-        $this->get('http://beachcamp.com/resultados?agencia[]=2')->assertOk()->assertDontSee('Salida Montaña')->assertDontSee('class="offer-card"', false);
+        $this->get('http://beachcamp.zarpitravel.com/resultados?agencia[]=2')->assertOk()->assertDontSee('Salida Montaña')->assertDontSee('class="offer-card"', false);
     }
 
     public function test_filtros_siguen_operando_en_la_tienda(): void
     {
         foreach (['destino[]=2', 'categoriasSeleccionadas[]=2', 'precioHasta=49', 'mes='.(now()->addMonths(2)->month)] as $filter) {
-            $this->get('http://beachcamp.com/resultados?'.$filter)->assertOk()->assertDontSee('class="offer-card"', false);
+            $this->get('http://beachcamp.zarpitravel.com/resultados?'.$filter)->assertOk()->assertDontSee('class="offer-card"', false);
         }
-        $this->get('http://beachcamp.com/resultados?destino[]=1&categoriasSeleccionadas[]=1&precioHasta=50&mes='.now()->addMonth()->month)->assertOk()->assertSee('class="offer-card"', false);
+        $this->get('http://beachcamp.zarpitravel.com/resultados?destino[]=1&categoriasSeleccionadas[]=1&precioHasta=50&mes='.now()->addMonth()->month)->assertOk()->assertSee('class="offer-card"', false);
     }
 
     public function test_detalle_selecciona_la_oferta_y_no_el_id_del_paquete(): void
     {
-        $this->get('http://beachcamp.com/programaciones/201?opcion=301')->assertOk()->assertSee('Paquete BeachCamp')->assertSessionHas('url.intended', 'http://beachcamp.com/programaciones/201?opcion=301');
-        $this->get('http://beachcamp.com/programaciones/201?opcion=101')->assertNotFound();
+        $this->get('http://beachcamp.zarpitravel.com/programaciones/201?opcion=301')->assertOk()->assertSee('Paquete BeachCamp')->assertSessionHas('url.intended', 'http://beachcamp.zarpitravel.com/programaciones/201?opcion=301');
+        $this->get('http://beachcamp.zarpitravel.com/programaciones/201?opcion=101')->assertNotFound();
     }
 
     public function test_salidas_ofertas_y_agencias_ajenas_devuelven_404(): void
     {
         foreach (['/programaciones/202?opcion=302', '/programaciones/201?opcion=302', '/agencias/2', '/agencias/2/programaciones/202?opcion=302'] as $path) {
-            $this->get('http://beachcamp.com'.$path)->assertNotFound();
+            $this->get('http://beachcamp.zarpitravel.com'.$path)->assertNotFound();
         }
     }
 
@@ -118,7 +118,7 @@ class TiendaAgenciaTest extends TestCase
     {
         $this->get('http://desconocido.com/resultados')->assertNotFound();
         DB::table('agencias')->where('id', 1)->update(['bloqueada_por_cobranza_at' => now()]);
-        $this->get('http://beachcamp.com/')->assertNotFound();
+        $this->get('http://beachcamp.zarpitravel.com/')->assertNotFound();
     }
 
     public function test_catalogo_general_conserva_ambas_agencias(): void
@@ -132,10 +132,10 @@ class TiendaAgenciaTest extends TestCase
         $this->reserva(1, 1, 1);
         $this->reserva(2, 1, 2);
         $this->reserva(3, 2, 1);
-        $this->get('http://beachcamp.com/cuenta/mis-reservas')->assertOk()->assertSee('RESERVA-1')->assertDontSee('RESERVA-2')->assertDontSee('RESERVA-3');
-        $this->get('http://beachcamp.com/cuenta/mis-reservas/1')->assertOk()->assertSee('RESERVA-1');
-        $this->get('http://beachcamp.com/cuenta/mis-reservas/2')->assertNotFound();
-        $this->get('http://beachcamp.com/cuenta/mis-reservas/3')->assertNotFound();
+        $this->get('http://beachcamp.zarpitravel.com/cuenta/mis-reservas')->assertOk()->assertSee('RESERVA-1')->assertDontSee('RESERVA-2')->assertDontSee('RESERVA-3');
+        $this->get('http://beachcamp.zarpitravel.com/cuenta/mis-reservas/1')->assertOk()->assertSee('RESERVA-1');
+        $this->get('http://beachcamp.zarpitravel.com/cuenta/mis-reservas/2')->assertNotFound();
+        $this->get('http://beachcamp.zarpitravel.com/cuenta/mis-reservas/3')->assertNotFound();
     }
 
     public function test_viajeros_exigen_usuario_y_asociacion_de_agencia(): void
@@ -145,7 +145,7 @@ class TiendaAgenciaTest extends TestCase
             Viajero::create(['id' => $id, 'usuario_id' => $user, 'nombre' => 'Viajero'.$id, 'apellido' => 'Prueba', 'estatus' => 1]);
             DB::table('agencia_viajero')->insert(['viajero_id' => $id, 'agencia_id' => $agency]);
         }
-        $page = $this->get('http://beachcamp.com/cuenta/mis-viajeros')->assertOk()->assertSee('Viajero1')->assertDontSee('Viajero2')->assertDontSee('Viajero3');
+        $page = $this->get('http://beachcamp.zarpitravel.com/cuenta/mis-viajeros')->assertOk()->assertSee('Viajero1')->assertDontSee('Viajero2')->assertDontSee('Viajero3');
         $this->update($page, [['method' => 'guardarPasajero', 'params' => [['nombre' => 'Intruso', 'apellido' => 'Prueba', 'tipo' => 'nino', 'fechaNacimiento' => '2020-01-01'], 2]]])->assertNotFound();
         $this->assertDatabaseHas('viajeros', ['id' => 2, 'nombre' => 'Viajero2']);
     }
@@ -153,7 +153,7 @@ class TiendaAgenciaTest extends TestCase
     public function test_nuevo_viajero_queda_asociado_a_la_tienda(): void
     {
         $this->actingAs($this->usuario());
-        $page = $this->get('http://beachcamp.com/cuenta/mis-viajeros')->assertOk();
+        $page = $this->get('http://beachcamp.zarpitravel.com/cuenta/mis-viajeros')->assertOk();
         $this->update($page, [['method' => 'guardarPasajero', 'params' => [['nombre' => 'Nuevo', 'apellido' => 'Viajero', 'tipo' => 'nino', 'fechaNacimiento' => '2020-01-01']]]])->assertOk();
         $this->assertDatabaseHas('agencia_viajero', ['agencia_id' => 1, 'viajero_id' => Viajero::where('nombre', 'Nuevo')->value('id')]);
     }
@@ -164,34 +164,34 @@ class TiendaAgenciaTest extends TestCase
         $viajero = Viajero::create(['usuario_id' => 1, 'nombre' => 'Historico', 'apellido' => 'Prueba', 'estatus' => 1]);
         $this->reserva(1, 1, 1);
         DB::table('pasajes')->insert(['viajero_id' => $viajero->id, 'reserva_id' => 1]);
-        $this->get('http://beachcamp.com/cuenta/mis-viajeros')->assertOk()->assertSee('Historico');
+        $this->get('http://beachcamp.zarpitravel.com/cuenta/mis-viajeros')->assertOk()->assertSee('Historico');
     }
 
     public function test_login_retorna_a_la_salida_y_oferta_de_origen(): void
     {
         $this->usuario();
-        $this->get('http://beachcamp.com/programaciones/201?opcion=301')->assertOk();
-        $page = $this->get('http://beachcamp.com/iniciar-sesion')->assertOk()->assertSee('BeachCamp')->assertDontSee('Navegación de la agencia');
+        $this->get('http://beachcamp.zarpitravel.com/programaciones/201?opcion=301')->assertOk();
+        $page = $this->get('http://beachcamp.zarpitravel.com/iniciar-sesion')->assertOk()->assertSee('BeachCamp')->assertDontSee('Navegación de la agencia');
         $this->update($page, [['method' => 'submit', 'params' => []]], ['email' => 'usuario1@example.com', 'password' => 'Password123'])
-            ->assertOk()->assertJsonPath('components.0.effects.redirect', 'http://beachcamp.com/programaciones/201?opcion=301');
+            ->assertOk()->assertJsonPath('components.0.effects.redirect', 'http://beachcamp.zarpitravel.com/programaciones/201?opcion=301');
         $this->assertAuthenticatedAs(User::find(1));
     }
 
     public function test_registro_retorna_a_la_salida_y_oferta_de_origen(): void
     {
-        $this->get('http://beachcamp.com/programaciones/201?opcion=301')->assertOk();
-        $page = $this->get('http://beachcamp.com/registrarse')->assertOk();
+        $this->get('http://beachcamp.zarpitravel.com/programaciones/201?opcion=301')->assertOk();
+        $page = $this->get('http://beachcamp.zarpitravel.com/registrarse')->assertOk();
         $this->update($page, [['method' => 'submit', 'params' => []]], ['name' => 'Nuevo', 'lastname' => 'Usuario', 'email' => 'nuevo@example.com', 'password' => 'Password123', 'password_confirmation' => 'Password123', 'terms' => true])
-            ->assertOk()->assertJsonPath('components.0.effects.redirect', 'http://beachcamp.com/programaciones/201?opcion=301');
+            ->assertOk()->assertJsonPath('components.0.effects.redirect', 'http://beachcamp.zarpitravel.com/programaciones/201?opcion=301');
         $this->assertAuthenticated();
     }
 
     public function test_livewire_mantiene_filtros_y_no_admite_reutilizar_componentes_en_otro_dominio(): void
     {
-        $page = $this->get('http://beachcamp.com/resultados')->assertOk();
+        $page = $this->get('http://beachcamp.zarpitravel.com/resultados')->assertOk();
         $response = $this->update($page, [], ['destinosSeleccionados' => [2]])->assertOk();
         $this->assertStringNotContainsString('class="offer-card"', $response->json('components.0.effects.html'));
         $this->update($page, [], [], 'montana.com')->assertNotFound();
-        $this->postJson('http://beachcamp.com'.app('livewire')->getUpdateUri(), [], ['Origin' => 'http://montana.com'])->assertForbidden();
+        $this->postJson('http://beachcamp.zarpitravel.com'.app('livewire')->getUpdateUri(), [], ['Origin' => 'http://montana.com'])->assertForbidden();
     }
 }

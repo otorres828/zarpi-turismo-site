@@ -35,7 +35,7 @@
             @if ($agencia)
                 <nav class="home-footer-group" aria-label="Información de la agencia">
                     <h2>{{ $agencia['nombre'] ?? 'Agencia' }}</h2>
-                    <a href="{{ route('home') }}" wire:navigate>Volver a Zarpi Travel</a>
+                    <a href="https://zarpitravel.com" wire:navigate>Volver a Zarpi Travel</a>
                 </nav>
             @else
                 <nav class="home-footer-group" aria-label="Información de Zarpi Travel">
