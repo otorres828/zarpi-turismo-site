@@ -2,6 +2,7 @@
 
 namespace App\Livewire;
 
+use App\Http\Resources\DetalleViajeResource;
 use App\Models\PaqueteCategoria;
 use App\Services\CotizacionService;
 use App\Services\HomeService;
@@ -31,12 +32,11 @@ class Home extends Component
 
         $programaciones = $servicio->obtenerProgramaciones();
 
-        $salidas = array_map($servicio->prepararDetalle(...), $programaciones);
-        
-        $this->programaciones = ProgramacionCatalogo::ofertas($salidas);
-
         $this->catalogoDisponible = count($programaciones) > 0;
-        
+
+        $salidas = DetalleViajeResource::collection($programaciones)->resolve();     
+
+        $this->programaciones = ProgramacionCatalogo::ofertas($salidas);
 
         try {
             $this->destinos = $home->destinos(12);
