@@ -38,11 +38,9 @@
     <div class="flex min-h-screen flex-col">
 
         <div class="zarpi-home" style="padding-bottom: 0;">
-            @hasSection('home-header')
-                @yield('home-header')
-            @else
-                <x-home.header />
-            @endif
+            
+            <x-home.header />
+           
         </div>
 
         <x-layout.content>
