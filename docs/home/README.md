@@ -1,36 +1,24 @@
-# Home de Zarpi Travel — turismo
+# Home de Zarpi Travel
 
-Las rutas `/` y `/home` renderizan `App\Livewire\Home` con `layouts.home`. El Home general usa contenido de muestra local y no consulta la API general del CRM ni su base de datos.
+La ruta `/` usa `App\Livewire\Home` y `layouts.home`. En el dominio general consulta categorías, ofertas, destinos y agencias reales. En una tienda carga `HomeService::agencia()` y muestra `livewire.agencias.home-agencia`. Ya no existe el alias `/home`.
 
-## Secciones
+## Secciones actuales del home general
 
-1. [Header y navegación móvil](header.md).
+1. [Header](header.md), servido por el layout.
 2. [Hero y autocompletado](hero.md).
-3. [Destinos](destinos.md).
+3. [Próximas ofertas](programaciones.md), cuando existen.
 4. [Categorías](categorias.md).
-5. [Próximas programaciones](programaciones.md).
-6. [Cómo elegir una experiencia](banner.md).
+5. [Destinos](destinos.md).
+6. [Orientación para elegir una experiencia](banner.md).
 7. [Agencias](agencias.md).
 8. [Footer](footer.md).
 
-El Home general presenta el hero, el carrusel de destinos, los accesos a categorías y el carrusel de próximas programaciones, en ese orden. Los carruseles usan flechas laterales, teclado y gestos táctiles; la barra de desplazamiento visual queda oculta. Las tarjetas permiten cuatro elementos en escritorio, dos en tablet y una tarjeta con avance parcial en móvil.
+`Home::mount()` obtiene hasta 12 ofertas, 12 destinos y 20 agencias; prepara las sugerencias del buscador. Las categorías proceden de `PaqueteCategoria::searchHome()`. No utiliza los datos de muestra que permanecen en `config/home-turismo.php` ni llama a un endpoint HTTP general.
 
-La búsqueda del hero muestra hasta seis sugerencias de destinos, programaciones y agencias. Escribir no filtra ni oculta secciones. Elegir una sugerencia navega a su ancla o al Home de la agencia. Elegir una categoría abre su propia página de salidas y no altera el carrusel general.
+## Home de agencia
 
-## Agencia y API existente
+`/agencias/{agencia_id}` usa `HomeAgencia`; dentro de una tienda solo acepta el ID de esa agencia. El home de su dominio utiliza los mismos datos de identidad, banners, próximas salidas y destinos valorados. El servicio consulta SQL, no `GET /v1/agencias/{id}/home`.
 
-`/agencias/{agencia_id}` permanece separado en `App\Livewire\Agencias\HomeAgencia` y consume exclusivamente `GET /api/v1/agencias/{id}/home` mediante `HomeService`. No se modificó el CRM ni se añadió `GET /api/v1/home`.
+Los enlaces de ofertas apuntan al detalle único `/programaciones/{id-o-slug}?opcion={oferta_id}` en el dominio actual. Abrirlo o añadir una selección no crea una reserva. Ver [Dominios](../logica/dominios.md) y [Detalle de programación](../modulos/viajes/detalle-programacion.md).
 
-`CMS_URL` conserva la URL indicada por Oliver: `https://crm.zarpitravel.com/api/`. El contrato actual de agencia tiene `banner_home`, `proximos_viajes`, `banner_destacado` y `destinos_destacados`. No contiene identidad pública de agencia; se muestra el título genérico cuando falta.
-
-Los destinos, categorías, agencias y programaciones del Home general siguen siendo datos de muestra definidos en `config/home-turismo.php`. Los identificadores de enlaces son de muestra; el sitio no confirma disponibilidad ni crea reservas.
-
-## Verificación
-
-- `php vendor/bin/phpunit --filter "HomeTurismoTest|ExampleTest" --do-not-cache-result`
-- `node tests/Frontend/home-turismo.cjs`
-- `npm run build`
-
-Las pruebas del Home general bloquean solicitudes HTTP inesperadas. Las de agencia simulan el contrato actual sin datos de producción. La revisión visual cubre escritorio y móvil.
-
-Fotografías y fuentes: [Créditos](creditos.md).
+La verificación funcional vigente está en `tests/Feature/TiendaAgenciaTest.php`. Los créditos de imágenes estáticas se conservan en [Créditos](creditos.md).

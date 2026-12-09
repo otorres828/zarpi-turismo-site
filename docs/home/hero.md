@@ -1,7 +1,9 @@
 # Hero y autocompletado
 
-`home.hero` conserva la estructura de presentación del proyecto de referencia y utiliza imágenes turísticas. El Home general presenta un hero editorial con Canaima y una vista de Mochima.
+`resources/views/components/home/hero.blade.php` tiene dos variantes según `$agencia`.
 
-El formulario usa Alpine y el componente compartido `home.filtro-script`. Al escribir, propone hasta seis coincidencias de destinos, próximas salidas y agencias. No filtra ni oculta tarjetas del Home. Las sugerencias enlazan a la tarjeta correspondiente o al Home de la agencia. La búsqueda utiliza los datos locales de muestra y no consulta la API.
+En Zarpi muestra la presentación editorial y las fotografías estáticas, con un formulario GET a `resultados` que envía `busqueda`. `Home::armarSugerencias()` entrega destinos, ofertas y agencias reales ya consultados; Alpine normaliza el texto y muestra hasta seis coincidencias sin consultar en cada pulsación. Los destinos enlazan a resultados, las ofertas al detalle y las agencias a su home.
 
-En el Home de agencia se reutiliza la presentación con su banner de API y la búsqueda existente por paquete o programación.
+En una agencia utiliza `$banner` y `$agencia`, preparados por `HomeService`. El texto de búsqueda filtra sus tarjetas localmente y el formulario desplaza a `#proximos-viajes`. No busca terminales, fecha ni asientos de autobús.
+
+Los métodos de Alpine están en `components/home/filtro-script.blade.php`. Ver [Lógica del buscador](../logica/home-search.md) y [Créditos](creditos.md).

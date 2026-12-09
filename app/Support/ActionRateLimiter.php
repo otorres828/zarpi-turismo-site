@@ -5,6 +5,7 @@ namespace App\Support;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\RateLimiter;
 
+/** Comparte la identidad usada por los límites de solicitudes: cuenta autenticada o IP de invitado. */
 class ActionRateLimiter
 {
     public static function validarRateLimit(): void
@@ -15,6 +16,7 @@ class ActionRateLimiter
 
     public static function ensure(string $action, int $maxAttempts, int $decaySeconds): void
     {
+        // Separa el contador por acción e identidad; no es una comprobación de permisos ni de agencia.
         $key = 'action:'.$action.':'.self::identity();
 
         if (RateLimiter::tooManyAttempts($key, $maxAttempts)) {

@@ -2,6 +2,7 @@
 
 namespace App\Support;
 
+/** Normaliza datos personales y genera hashes de búsqueda; el cifrado de los valores lo hacen los modelos. */
 class PersonalData
 {
     public static function hashDocumento(?string $documento): ?string
@@ -38,6 +39,7 @@ class PersonalData
             return null;
         }
 
+        // La misma clave PII y el mismo valor normalizado producen un hash estable para comparar identidades.
         return hash_hmac('sha256', $valor, (string) config('app.pii_hash_key'));
     }
 }

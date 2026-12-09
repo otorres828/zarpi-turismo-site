@@ -12,6 +12,8 @@ class OfertaPublica extends Model
 {
     protected $table = 'programacion_paquetes';
 
+    // Catálogo publicado común a home, resultados y detalle. El filtro de dominio se aplica en esta base.
+    // Las comparaciones de agencia entre paquetes y destino evitan mezclar ofertas de distintas agencias.
     public static function publicadas(): Builder
     {
         return self::query()->toBase()->from('programacion_paquetes as oferta')

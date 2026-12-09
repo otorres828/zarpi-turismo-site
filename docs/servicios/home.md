@@ -1,9 +1,19 @@
 # HomeService
 
-HomeService consume únicamente el Home de agencia disponible en el CRM: GET {CMS_URL}/v1/agencias/{id}/home. No consulta un endpoint para el Home general mientras esté en maquetación.
+Archivo: [HomeService.php](../../app/Services/HomeService.php). Consulta directamente la base de datos del entorno; ya no consume `GET /v1/agencias/{id}/home`.
 
-La consulta usa HTTP JSON, conexión de cinco segundos y espera máxima de quince segundos. La respuesta debe contener las cuatro secciones del contrato actual; la identidad de la agencia no es obligatoria. Valida la estructura, normaliza URLs relativas de imágenes respecto al CRM y descarta esquemas activos.
+## Métodos
 
-HomeAgencia consulta en mount y al reintentar; render no realiza solicitudes. Los errores de conexión, servidor o estructura muestran un mensaje recuperable sin inventar paquetes. Una respuesta HTTP 404 del CRM se conserva como 404. El endpoint actual puede devolver el banner predeterminado sin indicar existencia de agencia: no se deduce una validación que el CRM no proporciona.
+| Método | Resultado |
+| --- | --- |
+| `agenciasPublicas()` privado | Base de agencias activas, sin bloqueo por cobranza y restringida al dominio cuando hay tienda |
+| `agencias($limite)` | ID, nombre y URL de logo, ordenados por nombre e ID |
+| `destinos($limite)` | Destinos activos unidos a agencias permitidas, con estado e imagen |
+| `agencia($agenciaId)` | Identidad, banner, destacado, próximas salidas y destinos valorados de una agencia |
+| `proximosViajes($agenciaId)` privado | Ofertas de hasta tres próximas programaciones con capacidad para el paquete |
 
-No se envía JWT ni se consulta la base de datos del CRM. Las pruebas utilizan Http::fake y bloquean solicitudes inesperadas.
+`agencia()` comprueba el contexto con `TiendaAgencia::comprobar()` y responde 404 si la agencia no está publicada. Los banners proceden de `banner_tops` y `banners_destacados`, con `principal = 1` y estado activo. Un destacado asociado a una oferta exige que esta siga publicada. Los enlaces externos se conservan solo con HTTP/HTTPS válido.
+
+Los destinos valorados se calculan con `valoraciones`, se ordenan por promedio, cantidad e ID y se limitan a cuatro. Las próximas salidas utilizan `OfertaPublica::cuposRetenidos()`; esta consulta no crea ni bloquea reservas. `ImagenCatalogo` prepara las URLs; el banner tiene un respaldo relativo al origen configurado del CRM cuando no hay imagen.
+
+`Home` usa este servicio para el catálogo general o, en el dominio de una agencia, para su portada. `HomeAgencia` lo usa en `/agencias/{agencia_id}` y en su reintento. [Ejemplo detallado de destinos](../logica/dominios.md).

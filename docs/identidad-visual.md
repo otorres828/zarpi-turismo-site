@@ -1,13 +1,18 @@
-# Colores de Rodando
+# Identidad visual del sitio Zarpi Travel
 
-Fuente: Manual de Identidad de Marca Rodando, versión 1.0, página 2.
-Paleta oficial: marino #091C3B, cian #0091FF, naranja #FF6F00 y blanco #FFFFFF.
+La referencia vigente es el CSS del sitio, no los layouts administrativos de la documentación anterior. `resources/css/app.css` importa `home.css`, `cabecera.css`, `footer.css` y `tarjeta-paquete.css`.
 
-La configuración compartida vive en public/css/rodando-theme.css. El include components/layout/admin-lte/styles la carga después de AdminLTE y Flatpickr, antes de los estilos propios. Así se aplica a home, auth de admin, auth de empresas y CRM, sin editar los CSS de terceros.
+| Uso | Color |
+| --- | --- |
+| Marino, texto principal | `#091C3B` |
+| Cian, acentos y foco | `#0091FF` |
+| Naranja, acciones principales | `#FF6F00` |
+| Superficies | Blanco y fondos claros |
 
-Blanco y superficies claras predominan en contenido; marino organiza texto y navegación. Naranja identifica acciones principales; cian identifica acentos y foco. Para enlaces pequeños sobre blanco se usa la variante #006BB8; los botones naranjas usan texto blanco por preferencia visual del propietario. Los colores semánticos de éxito, error y advertencia no se sustituyen por colores de marca.
+`.zarpi-home` define variables de color y la tipografía Plus Jakarta Sans. Los estilos de cabecera, tarjetas, resultados, perfil y detalle viven en sus archivos correspondientes. Los estados de error o éxito conservan su significado visual.
 
-Los ajustes específicos siguen en public/css/home.css, public/css/login-empresa.css y resources/css/custom (layout, botones, navegación, loaders y SweetAlert). Los layouts de autenticación de empresas y admin permanecen separados.
+`layouts.home` imprime el header general o el de agencia según el contexto. `layouts.auth` usa una cabecera independiente de solo logo. Las clases y límites explícitos de ancho de las imágenes deben mantenerse para no mostrar el logo a tamaño original.
 
-Verificación: compilación Vite y Blade correctas; revisión visual de home y ambos logins en navegador. Los estilos internos del CRM se verificaron mediante sus imports y selectores; no se inició sesión para revisar pantallas privadas.
-En el home predominan marino y cian; el naranja se reserva al CTA principal del hero. Los demás botones del home usan marino con texto blanco.
+Las imágenes públicas de presentación y sus créditos están en [Créditos](home/creditos.md). Las portadas y logos del catálogo se obtienen de sus registros mediante `ImagenCatalogo` y `catalogo.media_url`.
+
+No se atribuye una revisión visual de todas las pantallas a esta actualización de documentación. Para cambios de estilos, ejecutar el build y revisar las pantallas afectadas en sus tamaños correspondientes.

@@ -1,5 +1,7 @@
 # Categorías de experiencias
 
-El Home muestra siete accesos: Playa, Montaña, Cultural, Gastronómico, De negocios, Deportivo y Urbano. No son botones de filtro del carrusel general.
+`PaqueteCategoria::searchHome()` consulta `paquete_categorias`, selecciona ID, nombre e icono y ordena por `orden`. El home recibe ese catálogo en `$categorias`; no tiene una lista fija de siete categorías tomada de la maqueta.
 
-Cada acceso abre `/categorias/{categoria}` mediante `CategoriaExperiencias`. Esa página presenta las próximas programaciones locales de muestra de la categoría. Un identificador desconocido responde 404. Las salidas siguen siendo datos de muestra hasta que exista un endpoint general del CRM.
+`resources/views/components/home/categorias.blade.php` genera cada enlace a `resultados` con `categoriasSeleccionadas[] = id`. La categoría filtra las ofertas en servidor al abrir resultados; no altera localmente el carrusel del home.
+
+La clase heredada `CategoriaExperiencias` y su vista permanecen, pero `/categorias/{categoria}` no está registrada. El catálogo de categorías usado por filtros no se limita por sí mismo a categorías con ofertas de la tienda; las ofertas consultadas sí respetan el dominio.

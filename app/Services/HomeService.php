@@ -11,6 +11,8 @@ use Illuminate\Support\Facades\DB;
 
 class HomeService
 {
+    // Base común de agencias y destinos: Zarpi consulta todas las publicadas; una tienda solo su agencia.
+    // TiendaAgencia::id() lee la petición y no realiza otra consulta SQL.
     private function agenciasPublicas(): Builder
     {
         return DB::table('agencias')
@@ -32,6 +34,7 @@ class HomeService
 
     public function destinos(?int $limite = null): array
     {
+        // El join traslada la restricción de agencias.id a destinos.agencia_id; además exigimos destino activo.
         $consulta = $this->agenciasPublicas()->join('destinos', 'destinos.agencia_id', '=', 'agencias.id')
             ->where('destinos.estatus', 1)->orderBy('destinos.nombre')->orderBy('destinos.id');
         if ($limite !== null) {

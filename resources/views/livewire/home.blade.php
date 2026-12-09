@@ -1,6 +1,6 @@
 {{--
-    HOME GENERAL — MAQUETA DE ZARPI TRAVEL
-    Presenta destinos y agencias con datos locales de muestra. Su API queda pendiente.
+    HOME GENERAL — CATÁLOGO DE ZARPI TRAVEL
+    Presenta destinos, agencias y ofertas publicados consultados desde la base de datos.
 
     Componentes utilizados:
     - <x-home.hero />: Presentación y autocompletado local.

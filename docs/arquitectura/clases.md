@@ -1,104 +1,59 @@
-# Clases de parada-site
+# Clases y rutas del sitio turístico
 
-Referencia del código vigente del sitio público. Revisada el 15/10/2026.
-Describe las piezas del flujo actual; las reglas de negocio de reservas y precios
-se ejecutan en el CRM a través de su API.
+Revisado el 9 de diciembre de 2026. El registro efectivo está en [web.php](../../routes/web.php) y [agencias.php](../../routes/agencias.php), cargado desde el primero bajo middleware web.
 
-## Pantallas y componentes Livewire
+## Pantallas conectadas
 
-| Clase | Responsabilidad | Vista |
+| Clase en app/Livewire | Ruta / propósito | Vista |
 | --- | --- | --- |
-| [Home](../../app/Livewire/Home.php) | Inicio y acceso al buscador. | livewire.home |
-| [Components\SearchForm](../../app/Livewire/Components/SearchForm.php) | Buscar terminales, seleccionar origen/destino y enviar la fecha a resultados. | livewire.components.search-form |
-| [Viajes\Resultados](../../app/Livewire/Viajes/Resultados.php) | Consultar resultados del CRM y actualizar el listado al cambiar fecha. | livewire.viajes.resultados |
-| [Viajes\DetalleModal](../../app/Livewire/Viajes/DetalleModal.php) | Procesar la selección desde resultados y continuar tras autenticación. El detalle visual usa cotizar desde Alpine. | livewire.viajes.detalle-modal |
-| [Viajes\DetalleViaje](../../app/Livewire/Viajes/DetalleViaje.php) | Página compartible del viaje, cotización individual y aplicación de reserva. | livewire.viajes.detalle-viaje |
-| [Checkout\PasajerosReserva](../../app/Livewire/Checkout/PasajerosReserva.php) | Comprobar propiedad y vigencia; mantener el resumen y coordinar pasajeros, cupones y regreso a resultados. | livewire.checkout.pasajeros-reserva |
-| [Components\PasajerosLista](../../app/Livewire/Components/PasajerosLista.php) | Catálogo de viajeros del usuario, guardar/editar/desactivar y comunicar selección o deselección al checkout. | livewire.components.pasajeros-lista |
-| [Auth\Login](../../app/Livewire/Auth/Login.php) | Inicio de sesión local. | livewire.auth.login |
-| [Auth\LoginModal](../../app/Livewire/Auth/LoginModal.php) | Autenticación durante la selección del viaje. | livewire.auth.login-modal |
-| [Auth\Register](../../app/Livewire/Auth/Register.php) | Registro local de clientes. | livewire.auth.register |
-| [Perfil\CuentaMenu](../../app/Livewire/Perfil/CuentaMenu.php) | Menú de cuenta y cierre de sesión. | livewire.perfil.cuenta-menu |
-| [Components\Navigation](../../app/Livewire/Components/Navigation.php) | Cabecera compartida según la pantalla actual. | livewire.components.navigation |
+| `Home` | `/`: catálogo general o home de tienda según dominio | `livewire.home` o `livewire.agencias.home-agencia` |
+| `Agencias\HomeAgencia` | `/agencias/{agencia_id}`: home de una agencia permitida | `livewire.agencias.home-agencia` |
+| `Catalogos\Agencias` | `/agencias`: catálogo de agencias publicadas | `livewire.catalogos.agencias` |
+| `Catalogos\Destinos` | `/destinos`: destinos activos del contexto | `livewire.catalogos.destinos` |
+| `Viajes\Resultados` | `/resultados`: ofertas publicadas y filtros | `livewire.viajes.resultados` |
+| `Viajes\DetalleViaje` | `/programaciones/{programacion_id}`: detalle y selección de ofertas | `livewire.viajes.detalle` |
+| `Auth\Login`, `Auth\Register` | `/iniciar-sesion`, `/registrarse` | `livewire.auth.login`, `livewire.auth.register` |
+| `Perfil\Inicio` | `/cuenta`: menú de cuenta | `livewire.perfil.inicio` |
+| `Perfil\Perfil` | `/cuenta/mi-perfil`: datos personales | `livewire.perfil.perfil` |
+| `Perfil\Credenciales` | `/cuenta/mi-perfil/correo` y `/clave` | `livewire.perfil.credenciales` |
+| `Perfil\MisViajeros` | `/cuenta/mis-viajeros`: catálogo privado por contexto | `livewire.perfil.mis-viajeros` |
+| `Perfil\MisReservas` | `/cuenta/mis-reservas`: historial privado | `livewire.perfil.mis-reservas` |
+| `Perfil\DetalleReserva` | `/cuenta/mis-reservas/{reserva}`: comprobante privado | `livewire.perfil.detalle-reserva` |
+| `ComoElegirViaje` | `/como-elegir-tu-viaje` | `livewire.como-elegir-viaje` |
+| `Legales\PaginaLegal` | `/sobre-nosotros`, `/terminos-condiciones`, `/politicas-privacidad` | `livewire.legales.pagina` |
 
-Las rutas principales se definen en [web.php](../../routes/web.php).
-Continuar desde pasajeros abre la preparación de pago. El reporte envía el pago al CRM y muestra estado pendiente de verificación; no confirma aprobación.
+`Auth\CerrarSesion` se inserta dentro de la navegación de cuenta y ejecuta una acción Livewire, sin ruta de cierre propia. `Auth\LoginModal`, `Perfil\CuentaMenu` y `Components\Navigation` permanecen como componentes auxiliares; no son nuevas rutas de página.
 
-## Contenido público
+## Servicios y recursos vigentes
 
-[Page](../../app/Livewire/Page.php) es la base de páginas informativas y usa
-JSON de resources/data. Las pantallas de ayuda son [Help](../../app/Livewire/Help.php),
-[HelpAlternative](../../app/Livewire/HelpAlternative.php),
-[Categories](../../app/Livewire/Categories.php), [Category](../../app/Livewire/Category.php)
-y [Article](../../app/Livewire/Article.php). [Promotions](../../app/Livewire/Promotions.php)
-presenta promociones. Su existencia no implica una consulta de preguntas frecuentes
-contra la base de datos: las vistas actuales usan el contenido configurado para esas páginas.
+- [HomeService](../../app/Services/HomeService.php): consulta catálogo y home de agencia mediante SQL.
+- [CotizacionService](../../app/Services/CotizacionService.php): obtiene el detalle publicado mediante `OfertaPublica`; no consume el antiguo endpoint de tarifas.
+- [AutenticacionService](../../app/Services/AutenticacionService.php): autenticación local y salida.
+- [OfertaCardResource](../../app/Http/Resources/OfertaCardResource.php), [SalidaCollection](../../app/Http/Resources/SalidaCollection.php) y [DetalleViajeResource](../../app/Http/Resources/DetalleViajeResource.php): formato de tarjetas, salidas y detalle.
 
-## Servicios
+[ResultadosService](../../app/Services/ResultadosService.php), [ReservaService](../../app/Services/ReservaService.php), [PasajeroService](../../app/Services/PasajeroService.php), [CuponService](../../app/Services/CuponService.php) y [JwtClienteService](../../app/Services/JwtClienteService.php) existen como integración HTTP heredada. No conforman el checkout turístico conectado: ver [Servicios](../servicios/README.md).
 
-| Clase | Operaciones actuales |
-| --- | --- |
-| [AutenticacionService](../../app/Services/AutenticacionService.php) | ingresar: validación, límite de intentos y autenticación de cuentas locales activas. |
-| [JwtClienteService](../../app/Services/JwtClienteService.php) | generar: JWT del usuario mediante tymon/jwt-auth, con vigencia de cinco minutos. |
-| [ResultadosService](../../app/Services/ResultadosService.php) | obtenerResultados, prepararResultado y consultaValida: petición HTTP y adaptación de cotizar a las tarjetas. |
-| [CotizacionService](../../app/Services/CotizacionService.php) | obtenerDetalleViaje y prepararDetalle: cotización y presentación de la página individual. |
-| [ReservaService](../../app/Services/ReservaService.php) | aplicar, obtenerResumen y vaciar: operaciones del CRM para la reserva actual. |
-| [PasajeroService](../../app/Services/PasajeroService.php) | agregarViajero y removerViajero: selección de viajeros y recepción del resumen actualizado. |
-| [CuponService](../../app/Services/CuponService.php) | aplicar y remover: código del cupón, JWT, control de concurrencia y resumen confirmado por el CRM. |
+## Modelos usados en catálogo y cuenta
 
-Los servicios privados usan el cliente HTTP de Laravel, Bearer y Accept JSON,
-con límites de conexión y respuesta. No envían usuario_id para identificar
-al comprador ni calculan los importes de la reserva en el navegador.
+- `OfertaPublica`: consulta de ofertas, salidas, paquetes, categorías, destinos y agencias; no requiere un modelo individual para cada tabla unida.
+- `PaqueteCategoria`: catálogo de categorías.
+- `User`, `Viajero`: cuentas, relaciones y datos personales.
+- `Reserva`, `ReservaPaquete`, `Pasaje`, `PagoReserva`, `TipoCambio`: lectura del historial y comprobantes existentes.
+- `ModelHelper`: base y constantes compartidas.
 
-## Modelos conservados
+Otros modelos y utilidades heredados permanecen en `app/Models`; este documento no los presenta como funcionalidades conectadas. No existe una limpieza de tablas implícita en el inventario.
 
-| Modelo | Uso o responsabilidad |
-| --- | --- |
-| [User](../../app/Models/User.php) | Autenticación, registro, relaciones de cliente y contrato JWT. |
-| [Viajero](../../app/Models/Viajero.php) | Datos de los viajeros del usuario; cifrado y hash de documento. |
-| [Reserva](../../app/Models/Reserva.php) | searchReserva y relaciones: pertenencia al usuario, tramo y vigencia de la reserva. |
-| [ProgramacionTramoPrecio](../../app/Models/ProgramacionTramoPrecio.php) | Consultas locales del buscador de terminales y filtro de salidas vigentes. |
-| [Terminal](../../app/Models/Terminal.php) | Terminales de origen/destino y relación con el estado. |
-| [Estado](../../app/Models/Estado.php) | Nombre del estado en el buscador y búsqueda por ubicación. |
-| [Transporte](../../app/Models/Transporte.php) | getTiposTransporte, constantes de servicios y relaciones. |
-| [Programacion](../../app/Models/Programacion.php) | Relaciones de programación, viaje, transporte y tramos. |
-| [Viaje](../../app/Models/Viaje.php) | Relaciones del viaje con empresa y terminales. |
-| [Empresa](../../app/Models/Empresa.php) | Entidad relacionada con viajes y transportes. |
-| [Pasaje](../../app/Models/Pasaje.php) | Relaciones y casts de pasajes; no ejecuta la selección ni los cálculos del CRM. |
-| [PagoReserva](../../app/Models/PagoReserva.php) | Modelo conservado para el paso de pago pendiente. |
-| [PreguntaFrecuente](../../app/Models/PreguntaFrecuente.php) | Entidad de ayuda conservada para el sitio. |
-| [CategoriaPreguntaFrecuente](../../app/Models/CategoriaPreguntaFrecuente.php) | Agrupación de preguntas frecuentes. |
-| [ModelHelper](../../app/Models/ModelHelper.php) | Base Eloquent con constantes comunes de estado. |
+## Soporte, middleware y estado
 
-Se mantienen casts, relaciones y hooks automáticos. Las escrituras del flujo
-actual del sitio corresponden a usuarios y viajeros; las operaciones de reserva
-se solicitan al CRM.
+- `ResolveAgenciaDomain`, `TiendaAgencia` y `ConTienda`: contexto por dominio y protección de estado Livewire.
+- `VerifyLivewireOrigin`: origen permitido para actualizaciones.
+- `ImagenCatalogo`, `SeleccionSalida`, `PersonalData`, `ActionRateLimiter`: imágenes, selección provisional, hashes e identidad del limitador.
+- `AppServiceProvider`, `UpdateSessionOnAuth`: endpoint Livewire, limitadores y asociación de sesiones de autenticación.
 
-## Traits, soporte y arranque
+El funcionamiento de cada pieza está en [Dominios](../logica/dominios.md) y [Soporte y entidades](soporte-y-entidades.md).
 
-- [TraitReserva](../../app/Traits/TraitReserva.php): getToken, formularioVacio,
-  cargarViajeros y resumenCuponValido. Esta validación recibe los IDs por parámetro.
-- [AuthenticatesModel](../../app/Traits/AuthenticatesModel.php): contratos y
-  comportamiento de autenticación del usuario.
-- [TraitGeneral](../../app/Traits/TraitGeneral.php): utilidades de fechas
-  compartidas presentes en los modelos.
-- [PersonalData](../../app/Support/PersonalData.php): normalización y hashes de
-  datos personales; participa en los hooks de usuarios y viajeros.
-- [ActionRateLimiter](../../app/Support/ActionRateLimiter.php): identidad para
-  límites de solicitudes por cliente o invitado.
-- [AppServiceProvider](../../app/Providers/AppServiceProvider.php): límites
-  registrados de solicitudes y listeners de autenticación.
-- [UpdateSessionOnAuth](../../app/Listeners/UpdateSessionOnAuth.php): asociación
-  de la sesión con la cuenta cuando se usa el driver database y las columnas existen.
+## Archivos heredados sin ruta actual
 
-La distribución de responsabilidades y las llamadas HTTP se describen en
-[Soporte y entidades](soporte-y-entidades.md).
-## Página de pago
+`CategoriaExperiencias`, `PoliticasEmpresa` y `Viajes\ConsultarViaje` conservan clases, pero no tienen rutas de página en los archivos actuales. Las clases `Checkout\PasajerosReserva`, `Checkout\PagoReserva`, `Checkout\PendienteReserva`, `Components\SearchForm`, `Components\PasajerosLista` y `Viajes\DetalleModal` del flujo documentado anteriormente ya no existen.
 
-[PagoReserva](../../app/Livewire/Checkout/PagoReserva.php) consulta las cuentas bancarias mediante ReservaService::obtenerPago y muestra el resumen recibido. La ruta checkout.payment recibe tarifa y reserva; el reporte del pago está integrado y presenta la confirmación pendiente de verificación. Véase [documentación de pago](../modulos/viajes/pago-reserva.md).
-
-DetalleViaje, PasajerosReserva y PagoReserva utilizan layouts.checkout, separado de layouts.app. Conserva cabecera, recursos y loader; omite el footer e incluye robots noindex/nofollow y viewport con zoom deshabilitado. El desplazamiento vertical permanece disponible.
-
-[Checkout/PendienteReserva](../../app/Livewire/Checkout/PendienteReserva.php) presenta la confirmación en checkout/pendiente/{reserva_id}, separada de PagoReserva. Consume la sesión al montar y, si se recarga, vuelve provisionalmente a lookup hasta implementar el detalle de reserva en el perfil. No consulta la API ni inicia contador.
-
-[Viajes/ConsultarViaje](../../app/Livewire/Viajes/ConsultarViaje.php) sustituye Lookup en /consultar-viaje (nombre de ruta lookup), con vista livewire.viajes.consultar-viaje y layout app. La conexión de consulta a la API está pendiente del endpoint que proporcionará el propietario.
+También quedan vistas de demostración de ayuda, pago y pasajes. Su existencia no registra rutas ni completa una compra. No existe la ruta `trip`, el alias `/home` ni el detalle antiguo bajo `/agencias/{agencia_id}/programaciones/...`.

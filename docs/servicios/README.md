@@ -1,12 +1,16 @@
 # Servicios del sitio
 
-Esta carpeta documenta los servicios que utiliza parada-site. Las reglas comerciales y los cálculos de reservas se ejecutan en la API del CRM.
+## Consultas y acciones conectadas
 
-- [Resultados](servicio-resultados.md): búsqueda mediante API y preparación de las tarjetas.
-- [Detalle y cotización](servicio-cotizacion.md): consulta pública del viaje y presentación de su cotización.
-- [Reservas](servicio-reserva.md): creación, resumen, pasajeros y vaciado mediante API autenticada.
-- [Cupones](servicio-cupon.md): aplicación y eliminación mediante API.
+- [HomeService](home.md): catálogo general y home de agencia mediante consultas SQL.
+- [Resultados turísticos](servicio-resultados.md): `Resultados` y `OfertaPublica`; no usan el `ResultadosService` heredado.
+- [CotizacionService](servicio-cotizacion.md): detalle público de una programación y sus ofertas desde la base.
+- [AutenticacionService](../../app/Services/AutenticacionService.php): login local y cierre de sesión.
 
-La autenticación local utiliza [AutenticacionService](../../app/Services/AutenticacionService.php). [JwtClienteService](../../app/Services/JwtClienteService.php) genera el token que el servidor envía al CRM. [PasajeroService](../../app/Services/PasajeroService.php) agrega y remueve pasajeros de la reserva.
+`TiendaAgencia::id()` aporta el contexto leído de la petición. Cada base de consulta aplica su propia restricción de agencia; ver [Dominios](../logica/dominios.md).
 
-La [arquitectura](../arquitectura/clases.md) describe las clases actuales del sitio. La documentación de servicios internos del CRM pertenece a parada-cms.
+## Integración HTTP conservada
+
+[ReservaService](servicio-reserva.md), `PasajeroService`, [CuponService](servicio-cupon.md), `JwtClienteService` y `ResultadosService` siguen en el código como integración anterior con el CRM. Sus clases existentes no equivalen a un checkout turístico conectado.
+
+Las rutas actuales no registran pasajeros, pago ni confirmación de checkout. Tampoco existe la ruta `trip` que usa parte del código heredado. Antes de conectar esos servicios hay que adaptar y verificar sus contratos a programaciones y ofertas turísticas y a la propiedad por agencia; no se presupone que la integración anterior ya cubra esas reglas.

@@ -1,9 +1,8 @@
 # Lógica de negocio
 
-Documentar aquí origen de datos, consultas, validaciones, cambios de estado y límites actuales. Actualizar las reglas junto con el código y distinguir funcionalidades pendientes.
+- [Dominios](dominios.md): cómo `$host` se convierte en `tienda_agencia`, qué devuelve `TiendaAgencia::id()` y ejemplo completo de `/destinos`.
+- [Buscador del home](home-search.md): sugerencias preparadas en servidor y búsqueda local con Alpine.
+- [Resultados](resultados.md): ofertas publicadas, filtros, querystring y paginación.
+- [Fechas en formularios](fechas-formularios.md): formatos internos y presentación mediante Flatpickr.
 
-- [Buscador del home](home-search.md): obtención y selección de orígenes y destinos, fecha y envío.
-- [Fechas en formularios](fechas-formularios.md): Flatpickr, formatos y navegación Livewire.
-- [Resultados](resultados.md): consulta de tramos, filtros y querystring.
-
-La presentación se mantiene en [home](../home/README.md).
+La presentación se documenta en [Home](../home/README.md). La propiedad de viajeros y reservas está en [Cuenta](../modulos/perfil/cuenta.md). El [detalle de programación](../modulos/viajes/detalle-programacion.md) explica la selección provisional y el límite actual de la compra.

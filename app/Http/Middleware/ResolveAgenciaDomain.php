@@ -8,22 +8,34 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Symfony\Component\HttpFoundation\Response;
 
+/**
+ * Identifica la tienda por el dominio recibido, sin cambiar la URL del navegador.
+ * Se ejecuta en el grupo web: páginas y solicitudes de actualización de Livewire.
+ */
 class ResolveAgenciaDomain
 {
     public function handle(Request $request, Closure $next): Response
     {
+        // $host contiene solo el dominio, sin protocolo, puerto ni ruta; normalizamos su escritura.
         $host = strtolower(rtrim($request->getHost(), '.'));
+        // El contexto pertenece a esta petición; nunca debe conservar la agencia de otra petición.
         $request->attributes->remove('tienda_agencia');
 
+        // APP_URL y PLATFORM_HOSTS identifican Zarpi general: sin agencia, id() devuelve null.
         if (in_array($host, config('tiendas.platform_hosts'), true)) {
             return $next($request);
         }
 
+        // Los dominios de tiendas se registran en agencias.dominio, no en PLATFORM_HOSTS.
+        // Exigimos una coincidencia y una agencia activa sin bloqueo por cobranza; de lo contrario, 404.
         $agencia = DB::table('agencias')->where('dominio', $host)
-            ->where('estatus', 1)->whereNull('bloqueada_por_cobranza_at')
-            ->first(['id', 'nombre', 'logo', 'telefono_publico']);
+                                      ->where('estatus', 1)
+                                      ->whereNull('bloqueada_por_cobranza_at')
+                                      ->first(['id', 'nombre', 'logo', 'telefono_publico']);
         abort_unless($agencia, 404);
 
+        // 'tienda_agencia' es un atributo interno del servidor; no es un parámetro del navegador.
+        // TiendaAgencia::datos() e id() lo leen sin volver a consultar la base de datos.
         $request->attributes->set('tienda_agencia', [
             'id' => (int) $agencia->id,
             'nombre' => $agencia->nombre,

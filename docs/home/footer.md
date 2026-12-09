@@ -1,7 +1,9 @@
 # Footer
 
-El footer general presenta la marca, la navegación de viajes y las páginas de información legal. La franja inferior reúne el copyright y el correo de contacto. En móvil, la marca ocupa la primera fila y los dos grupos de enlaces se distribuyen debajo.
+La vista compartida es `resources/views/components/home/footer.blade.php`; sus estilos están en `resources/css/footer.css`.
 
-El footer de agencia conserva el acceso a sus próximas salidas, el regreso a Zarpi y el teléfono público cuando está configurado. Las rutas internas usan `wire:navigate`.
+La identidad general es Zarpi Travel. Presenta destinos, agencias, guía y páginas informativas o legales, además del copyright y correo de contacto. Las rutas internas usan `wire:navigate`.
 
-La vista está en `resources/views/components/home/footer.blade.php` y sus estilos en `resources/css/footer.css`.
+El componente acepta `$agencia`. Cuando se le pasa, muestra el nombre de agencia, acceso a próximas salidas, enlace de regreso y teléfono público, si existe. El home de agencia lo pasa explícitamente; no debe suponerse que todos los footers de una tienda reciben automáticamente ese arreglo.
+
+La navegación por dominio no convierte este footer en un servicio de reservas ni en una redirección automática al sitio general.

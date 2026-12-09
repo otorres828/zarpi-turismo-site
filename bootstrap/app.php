@@ -13,6 +13,7 @@ return Application::configure(basePath: dirname(__DIR__))
         health: '/up',
     )
     ->withMiddleware(function (Middleware $middleware): void {
+        // Resuelve la agencia en cada petición web, incluido el endpoint de actualización de Livewire.
         $middleware->web(append: [ResolveAgenciaDomain::class]);
     })
     ->withExceptions(function (Exceptions $exceptions): void {

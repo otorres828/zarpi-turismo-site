@@ -1,40 +1,24 @@
-# Reservas mediante API
+# Servicios de reserva conservados
 
-[ReservaService](../../app/Services/ReservaService.php) realiza las peticiones desde Laravel. La base se obtiene de `services.api.base_url`, configurada mediante `CMS_URL`.
+[ReservaService.php](../../app/Services/ReservaService.php) conserva una integración HTTP anterior con el CRM. **No hay una ruta de checkout turístico conectada que ejecute estos pasos desde la selección actual.**
 
-## Autenticación
+## Operaciones existentes en el servicio
 
-El usuario inicia sesión localmente con el guard web. `TraitReserva::getToken()` obtiene el usuario autenticado y utiliza `JwtClienteService::generar()` para crear un JWT con vigencia de cinco minutos. La firma requiere la configuración JWT compartida con el CRM. El token se envía únicamente desde el servidor como Bearer; no se entrega al navegador.
+| Método | Operación relativa a `services.api.base_url` |
+| --- | --- |
+| `aplicar($tarifaId)` | POST `/v1/reservas/aplicar` con `tarifa_id` |
+| `obtenerResumen($reservaId)` | GET `/v1/reservas/{id}/resumen` |
+| `obtenerPago($reservaId)` | GET `/v1/reservas/{id}/pago` |
+| `reportarPago(...)` | POST `/v1/reservas/{id}/pago/reportar` |
+| `vaciar($reservaId, $tarifaId)` | POST `/v1/reservas/{id}/vaciar` |
+| `consultarViaje($codigoReferencia)` | Consulta heredada de una reserva por referencia |
 
-## Operaciones
+`TraitReserva::getToken()` usa `JwtClienteService` y el usuario autenticado para preparar Bearer en servidor. Los métodos mantienen límites de conexión y respuesta, bloqueos donde están implementados y mensajes de error. Esos contratos no deben darse por adaptados a ofertas turísticas o aislamiento de tiendas sin revisar sus consumidores y el backend.
 
-| Método del servicio | Petición | Datos enviados |
-| --- | --- | --- |
-| `aplicar($tarifaId)` | `POST /v1/reservas/aplicar` | `tarifa_id` |
-| `obtenerResumen($reservaId)` | `GET /v1/reservas/{id}/resumen` | Sin body |
-| `vaciar($reservaId, $tarifaId)` | `POST /v1/reservas/{id}/vaciar` | Sin body |
+`PasajeroService` conserva agregar viajeros y remover pasajes con el mismo mecanismo HTTP. Las antiguas clases de checkout de pasajeros, pago y confirmación ya no están en `app/Livewire`, y sus rutas no están registradas.
 
-Las peticiones aceptan JSON y utilizan límites de conexión de cinco segundos y respuesta de diez segundos. No se envía `usuario_id` ni se calculan precios localmente. La aplicación de una reserva utiliza un bloqueo y una confirmación temporal para evitar duplicaciones. Vaciar libera su contenido y permite volver a resultados.
+## Función de reservas disponible hoy
 
-## Pasajeros y resumen
+La cuenta sí permite consultar reservas ya existentes mediante `Perfil\MisReservas` y `Perfil\DetalleReserva`, con relaciones Eloquent del usuario y filtro por dominio. Ese historial no consume `ReservaService` ni crea una reserva nueva. Ver [Cuenta](../modulos/perfil/cuenta.md).
 
-[PasajeroService](../../app/Services/PasajeroService.php) utiliza el mismo mecanismo de autenticación:
-
-- `agregarViajero`: `POST /v1/reservas/pasajero/{reservaId}/{viajeroId}/agregar`, con `con_asiento` booleano.
-- `removerViajero`: `DELETE /v1/reservas/pasajero/{reservaId}/{pasajeId}/remover`, sin body.
-
-El checkout actualiza pasajeros y resumen con `response.data`. Los importes de `precios` incluyen `usd` y `bs`: `monto_pasajes`, `descuento_aplicado`, `tasa_servicio` y `monto_total`. No se realiza otra consulta de resumen tras una modificación exitosa. Los [cupones](servicio-cupon.md) siguen ese mismo contrato.
-
-El correo de entrega se muestra desde el usuario autenticado en el servidor. No se envían datos editables de contacto de reserva ni se modifica el perfil. La vigencia y los pasajeros siguen siendo requisitos del checkout; el reporte del pago está integrado y su aprobación corresponde a la empresa en el CRM.
-
-## Errores
-
-Los servicios devuelven estado, datos y mensajes públicos. La interfaz conserva el resumen anterior cuando falla una modificación. Los errores de autenticación, autorización, reserva inexistente y validación siguen el manejo del checkout sin cerrar la sesión local automáticamente. La API valida propiedad, vigencia, disponibilidad e importes.
-
-## Datos para pagar
-
-obtenerPago realiza GET /v1/reservas/{reservaId}/pago con Bearer y sin body ni query params. Devuelve el resumen y pago.datos_bancarios. Consulta la [página de pago](../modulos/viajes/pago-reserva.md) para selección de cuentas y alcance pendiente.
-
-## Reporte del pago
-
-reportarPago envía POST /v1/reservas/{reservaId}/pago/reportar desde Laravel, con JWT y JSON que contiene únicamente metodo_pago_id, fecha_pago y referencia_pago. Devuelve una confirmación mínima con estado_pago=3 que se conserva separada del resumen. No reintenta automáticamente ni recalcula montos. Preserva los errores por campo de 422 y Retry-After de 429. El contrato y la confirmación están documentados en [Pago y reporte de la reserva](../modulos/viajes/pago-reserva.md).
+Las cantidades guardadas por `DetalleViaje::agregar()` son una selección en sesión, no una reserva persistida. El reporte de pago y la compra turística completa siguen pendientes de integración y verificación.

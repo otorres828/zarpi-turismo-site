@@ -1,0 +1,31 @@
+# Detalle de programación y selección provisional
+
+Clase: [DetalleViaje](../../../app/Livewire/Viajes/DetalleViaje.php). Vista: [livewire/viajes/detalle.blade.php](../../../resources/views/livewire/viajes/detalle.blade.php). Layout: `layouts.home`.
+
+## Ruta única
+
+`/programaciones/{programacion_id}?opcion={oferta_id}`, nombre `programaciones.show`, en `routes/agencias.php`. El parámetro admite ID numérico o slug terminado en ID, que el servicio verifica. Funciona en Zarpi y en tiendas. El detalle largo bajo `/agencias/{agencia_id}/programaciones/...` se eliminó.
+
+## Carga y opciones
+
+`mount()` conserva `$programacionId` y lee `$paqueteId`, vinculado a `opcion`. La compatibilidad con el parámetro anterior `paquete` permanece en `$paqueteAnterior`. `cargarCotizacion()` consulta `CotizacionService::obtenerDetalleViaje()` y adapta los datos con `DetalleViajeResource`.
+
+`$detalle['paquetes']` se indexa por el ID de oferta (`programacion_paquetes.id`). Sin opción se elige la de menor precio. Una oferta no incluida o una salida ajena al dominio devuelve 404. `ConTienda` evita reutilizar estado en otro contexto de dominio.
+
+Galería, pestañas, condiciones, servicios y resumen son componentes Blade. `seleccionarPaquete()` comprueba la opción, actualiza el origen de regreso y reinicia la cantidad. `recordarOrigen()` guarda `url.intended` cuando no hay usuario autenticado.
+
+## Selección en sesión
+
+`agregar()` valida un entero de 1 a 99 y el máximo acumulado por oferta. Guarda cantidades en `turismo.selecciones.{programacionId}`. `quitar()` elimina una oferta y su estado de viajeros asociado. `SeleccionSalida` conserva solo ofertas incluidas en el detalle y prepara el resumen con sus precios del servidor.
+
+Esta selección no crea una fila en `reservas`, no retiene cupos, no genera pasajes y no realiza cobros. Una disponibilidad mostrada no confirma inventario hasta implementar el paso de compra correspondiente.
+
+## Límite actual
+
+El botón Continuar con los viajeros está comentado en `components/programaciones/resumen.blade.php`. Aunque la clase conserva `continuar()` y estado de login/viajeros, la rama de la vista referencia `programaciones.viajeros`, componente que no existe. No hay rutas de checkout turístico de pasajeros, pago o confirmación.
+
+Los servicios HTTP de reserva, pasajeros y cupón permanecen como código heredado, sin esa integración completa. Su adaptación y pruebas son trabajo pendiente, no una compra disponible.
+
+## Pruebas
+
+`TiendaAgenciaTest` comprueba selección por ID de oferta, opciones ajenas, salida inexistente, slug incorrecto, enlaces únicos desde Zarpi y tienda y regreso al detalle tras autenticarse. Ver [Dominios](../../logica/dominios.md).

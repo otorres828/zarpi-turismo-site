@@ -1,123 +1,49 @@
-# Arquitectura del sitio: soporte y entidades
+# Arquitectura: soporte, datos y contexto de agencia
 
-Estado vigente de parada-site, revisado el 15/10/2026.
-El inventario de clases está en [Clases](clases.md).
+El sitio es una aplicación compartida entre Zarpi y las tiendas. [Dominios](../logica/dominios.md) explica el recorrido completo de `/destinos`; [Clases](clases.md) enumera las pantallas registradas.
 
 ## Responsabilidades
 
-parada-site presenta la búsqueda y la compra, autentica al usuario localmente
-y administra su catálogo de viajeros. El CRM recibe las operaciones de reserva,
-comprueba sus reglas y devuelve disponibilidad, pasajeros, descuentos, tasas
-e importes USD/Bs. El sitio muestra esa respuesta sin recalcular precios.
+| Pieza | Responsabilidad |
+| --- | --- |
+| DNS y dominio conectado en Cloud | Llevar la petición al entorno correcto y atender HTTPS |
+| `ResolveAgenciaDomain` | Leer `$host`, reconocer Zarpi o consultar `agencias.dominio` y guardar `tienda_agencia` |
+| `TiendaAgencia` | Leer datos e ID de esa petición, y comprobar una agencia explícita |
+| `HomeService` y `OfertaPublica` | Aplicar el contexto a las consultas del catálogo |
+| Relaciones de `User` y `Viajero::deTienda()` | Aplicar propiedad y agencia a datos privados |
+| `ConTienda` | Rechazar estado Livewire reutilizado en un contexto de tienda distinto |
+| `VerifyLivewireOrigin` | Validar el origen HTTP de una acción Livewire |
+| Componentes Livewire | Coordinar carga, validación, acciones y render |
+| Blade y Alpine | Presentar datos, navegación y controles locales |
 
-## Recorrido de compra
+No se selecciona una conexión distinta por agencia. Todas las consultas usan la conexión configurada del entorno. Tampoco hay una redirección oculta de una URL corta a una ruta con ID de agencia.
 
-1. El home usa SearchForm para consultar terminales locales. Origen, destino
-   y fecha se envían a la ruta results.
-2. ResultadosService consulta al CRM. Cada resultado contiene cotizar y el
-   sitio prepara los valores de presentación y un enlace compartible local.
-3. Las tarjetas se imprimen con Blade. Alpine filtra y ordena sin peticiones
-   para precio, horario, servicio y transporte. Cambiar la fecha consulta el CRM.
-4. Pulsar la tarjeta abre un modal Alpine con cotizar, sin otra consulta.
-   Seleccionar ejecuta la aplicación de reserva; si falta autenticación se abre login.
-5. El login de selección conserva la tarifa y permite continuar con la reserva.
-   La página individual del viaje sigue disponible para accesos compartidos y
-   utiliza su consulta de detalle.
-6. PasajerosReserva recibe tarifa y reserva por la ruta, comprueba propiedad y
-   vigencia con Reserva::searchReserva y obtiene el resumen del CRM.
-7. Seleccionar/deseleccionar pasajeros y aplicar/remover cupón actualiza el
-   resumen completo desde data. No se solicita un segundo resumen después
-   de una operación exitosa.
-8. Volver a resultados vacía primero los pasajeros mediante el CRM y conserva
-   origen, destino y fecha de búsqueda.
+## Datos del catálogo
 
-Continuar valida la vigencia de la reserva y que haya pasajeros. La integración
-real del siguiente paso de pago sigue pendiente.
+`Home` consulta categorías, ofertas, destinos y agencias reales en la base. En una tienda, `HomeService::agencia()` arma la identidad, banners, próximas salidas y destinos valorados. `Resultados` usa `OfertaPublica::searchStore()` y el detalle usa `CotizacionService` sobre `OfertaPublica::detalle()`.
 
-## Autenticación y datos personales
+`OfertaPublica::publicadas()` exige estados activos, salida futura y ventas habilitadas. Comprueba que los paquetes principal y ofertado correspondan a la agencia del destino; añade el dominio cuando hay una tienda. La disponibilidad retenida se consulta para el detalle y para próximas salidas de agencia; el listado general de ofertas no equivale a una confirmación de compra.
 
-El guard web usa User. Login y registro son locales, con validación en servidor.
-Las contraseñas usan el cast hashed y el login limita intentos.
-Para consumir operaciones privadas, TraitReserva::getToken usa JwtClienteService,
-que genera el JWT mediante JWTAuth::fromUser con cinco minutos de vigencia.
-El token se usa en Laravel y no se incluye en HTML, URLs ni datos de Alpine.
+`ImagenCatalogo` forma URLs con carpeta, agencia y nombre de archivo. Usa `catalogo.media_url`, permite URLs HTTP/HTTPS completas y descarta nombres que representan rutas arbitrarias.
 
-Viajero cifra documento_identidad y genera su hash mediante PersonalData.
-Los hooks y casts de User y Viajero se conservan para mantener la escritura
-coherente de datos personales. Los errores del CRM no cierran la sesión local.
+## Cuenta y aislamiento
 
-El bloque Contacto de la reserva obtiene el correo del usuario autenticado en
-el servidor. Es informativo: no tiene inputs, island ni validación propia.
-La compra web envía pasajes y QR a usuario.email. comprador_json corresponde
-a ventas de taquilla; el sitio no envía contacto de reserva ni modifica el perfil.
+El guard `web` autentica `User`. Las rutas de cuenta usan `auth:web`. Los viajeros se obtienen desde la relación del usuario y, en una tienda, se filtran por asociación o reserva histórica. Las reservas parten de la relación del usuario y añaden agencia cuando corresponde. El comprobante vuelve a consultar la propiedad en cada render.
 
-## Integración HTTP actual
+`PersonalData` normaliza documento y teléfono y crea hashes HMAC para búsquedas; los casts de los modelos cifran los valores sensibles. Cambiar claves de cifrado o hash no es parte de un cambio de dominio.
 
-La base se obtiene de services.api.base_url. Las rutas siguientes son relativas
-a esa base; la configuración habitual ya incluye /api.
+## Sesión y estado provisional
 
-| Método | Ruta | Uso |
-| --- | --- | --- |
-| GET | /v1/resultados?origen=...&destino=...&fecha=... | Listado con cotizar por viaje. |
-| GET | /v1/viaje/{tarifaId}/detalle | Cotización de la página individual compartible. |
-| POST | /v1/reservas/aplicar | Cuerpo con tarifa_id; crea o reutiliza la reserva según el CRM. |
-| GET | /v1/reservas/{reservaId}/resumen | Resumen de la reserva actual. |
-| POST | /v1/reservas/pasajero/{reservaId}/{viajeroId}/agregar | Cuerpo con con_asiento. |
-| DELETE | /v1/reservas/pasajero/{reservaId}/{pasajeId}/remover | Remover un pasaje seleccionado. |
-| POST | /v1/reservas/{reservaId}/vaciar | Liberar pasajeros antes de volver al listado. |
-| POST | /v1/reservas/{reservaId}/cupon/aplicar | Cuerpo con codigo. |
-| DELETE | /v1/reservas/{reservaId}/cupon/remover | Sin body ni parámetros. |
+`SeleccionSalida` recupera cantidades por programación desde `turismo.selecciones.{id}`, conserva solo ofertas del detalle y prepara líneas de resumen en centavos. No crea reservas, bloquea cupos ni confirma pagos. `url.intended` conserva la salida y oferta para regresar tras autenticarse.
 
-Las operaciones privadas llevan Authorization Bearer y Accept application/json.
-Los errores se muestran mediante validación o SweetAlert siguiendo el servicio.
-Aplicar/remover cupón conserva el resumen anterior ante un rechazo. El estado
-visual se obtiene de reserva.cupon: objeto con codigo y descuento, o null.
-Los servicios de reserva y cupón utilizan bloqueos de concurrencia para evitar
-operaciones duplicadas o simultáneas.
+`TiendaAgencia` lee el contexto de la petición, no la sesión. Las credenciales de usuario pueden ser las mismas entre tiendas, pero eso no significa una sesión compartida automáticamente entre dominios.
 
-## Estado del navegador y componentes
+## Limitadores y autenticación
 
-PasajerosLista mantiene la selección confirmada y el catálogo del usuario.
-Alpine abre, cierra y rellena el formulario de viajeros sin consultar al servidor;
-guardar y desactivar sí son operaciones de backend.
+`ActionRateLimiter::identity()` identifica la cuenta autenticada o la IP de invitado. `AppServiceProvider` utiliza esa identidad para el limitador de Livewire y registra el limitador `web-get`; registrar un limitador no equivale a aplicarlo a todas las rutas. El login y registro mantienen sus propios límites. `UpdateSessionOnAuth` solo asocia sesiones de base de datos cuando su esquema tiene las columnas previstas.
 
-Para infantes, la elección con/sin asiento se realiza solo en el listado. Se
-inicializa desde pasajeros.con_asiento y se envía como booleano al seleccionar.
-Adultos y niños siempre llevan asiento. Un pasajero seleccionado oculta Editar;
-los infantes seleccionados muestran su condición de asiento como etiqueta.
+## Integración heredada y pendiente
 
-Los resúmenes de escritorio y móvil comparten componentes Blade de importes.
-El código de cupón se normaliza a mayúsculas y sin espacios. Si reserva.cupon
-no es null, se oculta el formulario y aparece una insignia azul junto al descuento,
-con acción para removerlo. Los precios de ambos resúmenes proceden de la API.
+Los servicios HTTP de reserva, pasajeros y cupones siguen en el repositorio, pero las rutas de checkout antiguas no están registradas. El botón de continuación del resumen turístico está comentado y la rama de viajeros referencia un componente inexistente. La selección de ofertas funciona como borrador; el pago turístico completo no está implementado.
 
-El loader global x-layout.loader.spin se controla con el store Alpine loader.
-La selección de pasajeros lo mantiene visible hasta completar su sincronización.
-El contador de expiración es local: al llegar a cero conserva Tiempo agotado y
-muestra una alerta bloqueada. Entendido recarga; mount valida y redirige si venció.
-La propiedad y vigencia también se comprueban en las acciones del servidor.
-
-## Persistencia y entidades
-
-Los modelos actuales y sus usos se enumeran en [Clases](clases.md).
-El buscador conserva consultas locales a ProgramacionTramoPrecio, Terminal y Estado.
-La reserva usa una consulta local por tarifa, ID y usuario autenticado para
-comprobar pertenencia. El catálogo de viajeros usa la relación del usuario.
-Los servicios de resultados, cotización, pasajeros y cupones trabajan con HTTP.
-
-PagoReserva permanece disponible para el desarrollo del pago. PreguntaFrecuente
-y CategoriaPreguntaFrecuente son entidades de contenido conservadas; las pantallas
-de ayuda actuales siguen utilizando JSON de resources/data.
-
-No se almacenan borradores del checkout ni importes de reserva en sesión para
-pintar el resumen o autorizar la propiedad. La autenticación web sí usa su sesión
-normal. Cache conserva los bloqueos y confirmaciones que utiliza ReservaService.
-
-## Verificación y mantenimiento
-
-Las pruebas actuales cubren autenticación, registro, terminales, resultados,
-relaciones de modelos, pasajeros y cupones con respuestas HTTP simuladas.
-Las pruebas de Alpine verifican filtros, formularios locales y expiración.
-La referencia funcional del checkout está en
-[Pasajeros y componentes](../modulos/viajes/pasajeros-componentes.md) y la de cupones en
-[Servicio de cupón](../servicios/servicio-cupon.md).
+La suite actual es `tests/Feature/TiendaAgenciaTest.php`. No se conservan las antiguas pruebas de terminales, checkout o cupones que citaba la documentación anterior; no se atribuye cobertura actual a esos nombres.

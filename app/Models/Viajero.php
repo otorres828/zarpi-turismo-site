@@ -58,6 +58,8 @@ class Viajero extends ModelHelper
         ];
     }
 
+    // En una tienda admite asociación explícita o un pasaje de una reserva del mismo usuario y agencia.
+    // El consumidor debe partir de $usuario->viajeros(): este scope añade agencia, no propiedad del usuario.
     public function scopeDeTienda(Builder $query): Builder
     {
         $agenciaId = TiendaAgencia::id();
@@ -70,6 +72,7 @@ class Viajero extends ModelHelper
         }));
     }
 
+    // Al crear un viajero dentro de una tienda registramos la asociación sin duplicar el par agencia/viajero.
     public function asociarTienda(): void
     {
         if (TiendaAgencia::id() !== null) {

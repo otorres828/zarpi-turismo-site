@@ -1,7 +1,11 @@
 # Destinos
 
-`home.destinos-carrusel` presenta en el Home general los destinos de muestra definidos en `config/home-turismo.php`. `home.destinations` mantiene la cuadrícula de destinos mejor valorados del Home de agencia y recibe `destinos_destacados` del endpoint existente.
+El catálogo real se consulta mediante `HomeService::destinos()`, que une `destinos` con `agenciasPublicas()`, exige destino activo y prepara la imagen con `ImagenCatalogo`. La restricción por dominio está en esa base: [recorrido completo](../logica/dominios.md).
 
-El carrusel general muestra portadas cuadradas, destino, región y agencia. Las flechas quedan a los lados y se puede deslizar en pantallas táctiles. Los enlaces llevan a `/agencias/{agencia_id}#proximos-viajes`; en la maqueta general esos identificadores son de muestra.
+- `home.destinos-carrusel` muestra hasta 12 destinos del home general.
+- `livewire.catalogos.destinos` muestra el listado de `/destinos`.
+- `home.destinations` muestra los destinos mejor valorados de una agencia, preparados por `HomeService::agencia()`.
 
-La búsqueda del Home no filtra este carrusel.
+Los enlaces llevan a `resultados` con el ID de destino. No son IDs de muestra ni enlaces a un ancla de una agencia ficticia. Las imágenes proceden del catálogo y los componentes mantienen sus estados vacíos y respaldos.
+
+La búsqueda de sugerencias del home general no vuelve a consultar ni filtra ese carrusel al escribir. La variante de agencia sí dispone del filtro local `coincide()` en sus tarjetas.

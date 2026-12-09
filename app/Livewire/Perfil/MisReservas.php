@@ -37,6 +37,7 @@ class MisReservas extends Component
             ->all();
         $estadoActivo = array_key_exists($this->estado, $estados) ? $this->estado : '';
 
+        // La relación del usuario comprueba propiedad; el when añade la agencia solo dentro de su dominio.
         $reservas = Auth::guard('web')->user()->reservas()
             ->when(TiendaAgencia::id() !== null, fn ($query) => $query->where('agencia_id', TiendaAgencia::id()))
             ->select(['id', 'codigo_referencia', 'snapshot_json', 'estado_pago', 'fecha_compra', 'monto_total'])

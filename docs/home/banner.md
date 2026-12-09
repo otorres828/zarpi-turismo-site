@@ -1,5 +1,7 @@
-# Cómo elegir una experiencia
+# Orientación y banners
 
-home.journey conserva la sección de tres pasos y el banner de llamada a la acción del proyecto de referencia. Su contenido describe descubrir un destino, conocer a la agencia y elegir una experiencia turística.
+`resources/views/components/home/journey.blade.php` presenta los tres pasos para descubrir un destino, conocer una agencia y elegir una experiencia. Su llamada final abre un correo a `contacto@zarpitravel.com` para publicar viajes; no envía una solicitud comercial ni inicia una compra.
 
-No ofrece terminales, selección de asientos ni pasajes de autobús. Tampoco presenta como implementada una compra que todavía no ha sido adaptada. La acción final desplaza a los destinos de la misma página.
+El home de agencia recibe un banner principal desde `banner_tops` y un destacado desde `banners_destacados`, preparados por `HomeService::agencia()`. Cuando el destacado referencia una oferta, el servicio exige que siga publicada para la agencia. El enlace externo se conserva solo si es una URL HTTP/HTTPS válida.
+
+`home.banner-destacado` muestra contenido cuando hay título. Estas secciones presentan información del catálogo; no crean reservas ni verifican pagos. La guía pública está en `/como-elegir-tu-viaje`.

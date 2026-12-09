@@ -1,22 +1,20 @@
-# Documentación de Zarpi Travel — sitio turístico
+# Documentación de Zarpi Travel
 
-- [Home](home/README.md): secciones y presentación de la página de inicio.
-- [Lógica de negocio](logica/README.md): consultas, estados y validaciones.
-- [Identidad visual](identidad-visual.md): referencia existente.
-- [Reglas del backend](servicios/README.md): selección de documentación del CRM; los servicios permanecen en `parada-cms` y el sitio consumirá su API.
-- [Arquitectura](arquitectura/soporte-y-entidades.md): documentación existente pendiente de revisar contra el código del sitio.
+Referencia revisada contra el código el 9 de diciembre de 2026. Describe las rutas y el flujo turístico actuales, diferenciando piezas conectadas de archivos heredados.
 
-Actualizar los documentos junto con cada cambio de implementación. Mantener la presentación en `home/` y las reglas funcionales en `logica/`. Distinguir siempre lo implementado de lo pendiente; los textos promocionales no demuestran que un flujo esté disponible.
+- [Dominios, middleware y ejemplo de destinos](logica/dominios.md): recorrido por archivo, línea y variable.
+- [Lógica de negocio](logica/README.md): búsqueda, filtros, fechas y contexto de agencia.
+- [Home](home/README.md): secciones, datos y presentación.
+- [Cuenta del viajero](modulos/perfil/cuenta.md): inicio Livewire, perfil, viajeros y reservas.
+- [Login](modulos/auth/login.md), [registro](modulos/auth/register.md) y [detalle de programación](modulos/viajes/detalle-programacion.md).
+- [Servicios](servicios/README.md): consultas vigentes y servicios HTTP conservados sin checkout conectado.
+- [Arquitectura](arquitectura/soporte-y-entidades.md) e [inventario de clases](arquitectura/clases.md).
+- [Páginas legales](modulos/publico/paginas-legales.md) e [identidad visual](identidad-visual.md).
 
-- [Login de pasajeros](modulos/auth/login.md)
+## Mantenimiento
 
-- [Registro de viajeros](modulos/auth/register.md)
+Actualizar la documentación con la implementación. Usar `home/` para presentación, `logica/` para reglas y `modulos/` para pantallas. Un método existente sin ruta o consumidor no debe describirse como una función disponible al usuario. Los resultados de pruebas antiguos no acreditan el estado actual.
 
-- [Home de turismo: maqueta general y API de agencia](home/README.md)
-- [Servicio del Home de agencia](servicios/home.md)
+Las vistas Blade explican su propósito mediante un comentario inicial; las páginas componen secciones. Los controles compartidos están en `resources/views/components/form`. Los formularios mantienen su validación obligatoria en el servidor, aunque haya validación de navegador.
 
-## Convenciones de las vistas Blade
-
-Cada vista y componente comienza con un comentario Blade que identifica su propósito. La vista de página compone las secciones y conserva la estructura general. Usa cuatro espacios por nivel y coloca las directivas de bucles y condicionales en líneas propias.
-
-Antes de crear un componente, revisa los existentes. Los controles de formulario compartidos van en `resources/views/components/form`. Los listados, tablas y acordeones propios de una sección van en la carpeta de esa sección. Declara los datos de entrada con `@props` y conserva las acciones y validaciones en el componente Livewire que gestiona el formulario.
+La documentación antigua de checkout por tramos, terminales y pantallas eliminadas fue retirada. El inventario actual señala los servicios y clases heredados que aún existen; no se han borrado código ni datos para hacer esta revisión.

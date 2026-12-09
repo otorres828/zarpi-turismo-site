@@ -27,6 +27,7 @@ class DetalleReserva extends Component
 
     public function render()
     {
+        // La relación del usuario comprueba propiedad; el when añade la agencia solo dentro de su dominio.
         $reserva = Auth::guard('web')->user()->reservas()
             ->when(TiendaAgencia::id() !== null, fn ($query) => $query->where('agencia_id', TiendaAgencia::id()))
             ->where('estado_pago', '!=', Reserva::ESTADO_PAGO_CANCELADO)
