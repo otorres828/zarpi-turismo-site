@@ -22,7 +22,7 @@
 
         <x-home.hero />
 
-        @if ($catalogoDisponible)
+        @if (count($programaciones) > 0)
             <x-home.programaciones :programaciones="$programaciones" />
         @endif
 

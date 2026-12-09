@@ -3,6 +3,8 @@
 namespace App\Livewire;
 
 use App\Http\Resources\DetalleViajeResource;
+use App\Http\Resources\OfertaCardResource;
+use App\Models\OfertaPublica;
 use App\Models\PaqueteCategoria;
 use App\Services\CotizacionService;
 use App\Services\HomeService;
@@ -22,30 +24,32 @@ class Home extends Component
 
     public array $agencias = [];
 
-    public bool $catalogoDisponible = false;
-
     public array $sugerencias = [];
 
-    public function mount(CotizacionService $servicio, HomeService $home): void
+    public function mount(HomeService $home): void
     {
         $this->categorias = PaqueteCategoria::searchHome();
 
-        $ofertas = $servicio->obtenerOfertas();
-
-        $this->catalogoDisponible = count($ofertas) > 0;
-
-        $salidas = DetalleViajeResource::collection($ofertas)->resolve();     
-
-        $this->programaciones = ProgramacionCatalogo::ofertas($salidas);
-
         try {
+
+            $ofertas = OfertaPublica::searchStore(perPage: 12)->items();
+
+            $this->programaciones = OfertaCardResource::collection($ofertas)->resolve();
+            
             $this->destinos = $home->destinos(12);
+
             $this->agencias = $home->agencias(20);
+
         } catch (QueryException $e) {
             report($e);
         }
 
-        $this->sugerencias = [
+        $this->sugerencias = $this->armarSugerencias();
+    }
+
+    private function armarSugerencias(): array
+    {
+        return [
             ...array_map(fn (array $destino) => [
                 'tipo' => 'Destino',
                 'nombre' => $destino['nombre'],
@@ -56,7 +60,11 @@ class Home extends Component
                 'tipo' => 'Próxima salida',
                 'nombre' => $programacion['nombre'].' · '.$programacion['nombre_paquete'],
                 'detalle' => $programacion['destino'].' · '.$programacion['fecha'],
-                'url' => route('agencias.programaciones.show', ['agencia_id' => $programacion['agencia_id'], 'programacion_id' => $programacion['slug'] ?? $programacion['id'], 'opcion' => $programacion['paquete_id']]),
+                'url' => route('agencias.programaciones.show', [
+                    'agencia_id' => $programacion['agencia_id'],
+                    'programacion_id' => $programacion['slug'] ?? $programacion['id'],
+                    'opcion' => $programacion['paquete_id'],
+                ]),
             ], $this->programaciones),
             ...array_map(fn (array $agencia) => [
                 'tipo' => 'Agencia',
