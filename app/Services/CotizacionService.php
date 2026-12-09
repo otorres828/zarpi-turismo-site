@@ -19,7 +19,7 @@ class CotizacionService
         return SalidaCollection::make($paginador->items())->resolve();
     }
 
-    public function obtenerDetalleViaje(int $agenciaId, string $programacion): array
+    public function obtenerDetalleViaje(string $programacion): array
     {
         $id = Str::afterLast($programacion, '-');
 
@@ -28,7 +28,7 @@ class CotizacionService
         }
 
         try {
-            $filas = OfertaPublica::detalle($agenciaId, $id)->get();
+            $filas = OfertaPublica::detalle($id)->get();
 
             if ($filas->isEmpty()) {
                 return $this->error(404);

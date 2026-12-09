@@ -125,11 +125,10 @@ class OfertaPublica extends Model
         return compact('destinos', 'agencias');
     }
 
-    public static function detalle(int $agenciaId, int|string $salidaId): Builder
+    public static function detalle(int|string $salidaId): Builder
     {
         return self::publicadas()
             ->where('salida.id', $salidaId)
-            ->where('agencias.id', $agenciaId)
             ->select([
                 'salida.id', 'salida.nombre', 'salida.salida_at', 'salida.fin_at',
                 'salida.capacidad_personas', 'salida.encuentro_json', 'salida.instrucciones',

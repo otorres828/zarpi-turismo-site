@@ -22,7 +22,6 @@ use App\Livewire\Perfil\MisViajeros;
 use App\Livewire\Perfil\Perfil;
 /* ------------------------------Viajes------------------------------------ */
 use App\Livewire\Viajes\Resultados;
-use App\Services\AutenticacionService;
 use Illuminate\Support\Facades\Route;
 
 /*
@@ -36,12 +35,6 @@ Route::livewire('iniciar-sesion', Login::class)->name('login');
 Route::livewire('registrarse', Register::class)->name('register');
 
 Route::middleware('auth:web')->group(function () {
-
-    Route::post('/cerrar-sesion', function (AutenticacionService $servicio) {
-        $servicio->salir();
-
-        return redirect()->route('home');
-    })->name('cuenta.salir');
 
     Route::group(['prefix' => 'cuenta'], function () {
 

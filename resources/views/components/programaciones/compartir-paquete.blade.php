@@ -1,9 +1,10 @@
 {{-- Comparte el enlace público de la opción seleccionada en esta salida. --}}
 @props(['programacion', 'paquete'])
 @php
-    $url = \App\Support\TiendaAgencia::programacion(
-        $programacion['agencia_id'], $programacion['slug'] ?? $programacion['id'], $paquete['id']
-    );
+    $url = route('programaciones.show', [
+        'programacion_id' => $programacion['slug'] ?? $programacion['id'],
+        'opcion' => $paquete['id'],
+    ]);
     $titulo = $programacion['nombre'].' · '.$paquete['nombre'];
     $enlace = rawurlencode($url);
     $canales = [

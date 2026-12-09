@@ -22,9 +22,6 @@
                 @endif
             </a>
         @endforeach
-        <form action="{{ route('cuenta.salir') }}" method="POST">
-            @csrf
-            <button type="submit"><span class="material-symbols-outlined" aria-hidden="true">logout</span>Cerrar sesión</button>
-        </form>
+        <livewire:auth.cerrar-sesion />
     </nav>
 </aside>

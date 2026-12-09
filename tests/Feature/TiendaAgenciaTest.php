@@ -194,4 +194,22 @@ class TiendaAgenciaTest extends TestCase
         $this->update($page, [], [], 'montana.com')->assertNotFound();
         $this->postJson('http://beachcamp.zarpitravel.com'.app('livewire')->getUpdateUri(), [], ['Origin' => 'http://montana.com'])->assertForbidden();
     }
+    public function test_cierre_de_sesion_livewire_invalida_la_sesion_y_regresa_al_home_del_dominio(): void
+    {
+        config(['security.livewire_allowed_origins' => 'http://localhost']);
+
+        foreach (['localhost', 'beachcamp.zarpitravel.com'] as $host) {
+            $this->actingAs($this->usuario());
+            $this->withSession(['dato_privado' => 'seleccion-anterior']);
+            $page = $this->get('http://'.$host.'/cuenta')->assertOk()->assertSee('wire:submit="salir"', false);
+            $tokenAnterior = session()->token();
+            $this->update($page, [['method' => 'salir', 'params' => []]], [], $host)
+                ->assertOk()->assertJsonPath('components.0.effects.redirect', 'http://'.$host)
+                ->assertSessionMissing('dato_privado');
+            $this->assertGuest('web');
+            $this->assertNotSame($tokenAnterior, session()->token());
+            $this->get('http://'.$host.'/cuenta')->assertRedirect('http://'.$host.'/iniciar-sesion');
+        }
+    }
+
 }

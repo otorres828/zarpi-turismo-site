@@ -61,7 +61,7 @@
                         <div class="home-trip-bottom">
 
                             <p class="home-trip-price">USD {{ number_format((float) $viaje['precio'], 2) }}<span>por paquete</span></p>
-                            <a class="home-text-link" href="{{ \App\Support\TiendaAgencia::programacion($agencia['id'], $viaje['programacion_id'], $viaje['id']) }}" wire:navigate>Ver paquete</a>
+                            <a class="home-text-link" href="{{ route('programaciones.show', ['programacion_id' => $viaje['programacion_id'], 'opcion' => $viaje['id']]) }}" wire:navigate>Ver paquete</a>
                             @if ($agencia['telefono_publico'] ?? null)
                                 <a class="home-text-link" href="tel:{{ preg_replace('/[^+0-9]/', '', $agencia['telefono_publico']) }}">Consultar con la agencia ↗</a>
                             @endif

@@ -6,7 +6,6 @@ use App\Http\Resources\DetalleViajeResource;
 use App\Livewire\Concerns\ConTienda;
 use App\Services\CotizacionService;
 use App\Support\SeleccionSalida;
-use App\Support\TiendaAgencia;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Validation\ValidationException;
 use Livewire\Attributes\Layout;
@@ -19,9 +18,6 @@ use Livewire\Component;
 class DetalleViaje extends Component
 {
     use ConTienda;
-
-    #[Locked]
-    public int $agencia_id;
 
     #[Locked]
     public string $programacionId;
@@ -50,13 +46,8 @@ class DetalleViaje extends Component
 
     public $cantidad = 1;
 
-    public function mount(string $programacion_id, ?int $agencia_id = null): void
+    public function mount(string $programacion_id): void
     {
-        $agencia_id ??= TiendaAgencia::id();
-        abort_unless($agencia_id, 404);
-        TiendaAgencia::comprobar($agencia_id);
-        $this->agencia_id = $agencia_id;
-
         $this->programacionId = $programacion_id;
 
         $opcion = $this->paqueteId ?? $this->paqueteAnterior ?? '';
@@ -69,23 +60,17 @@ class DetalleViaje extends Component
         $this->recordarOrigen();
     }
 
-    public function hydrate(): void
-    {
-        TiendaAgencia::comprobar($this->agencia_id);
-    }
-
     private function recordarOrigen(): void
     {
         if (! Auth::guard('web')->check()) {
-            session()->put('url.intended', TiendaAgencia::programacion($this->agencia_id, $this->programacionId, $this->paqueteId));
+            session()->put('url.intended', route('programaciones.show', ['programacion_id' => $this->programacionId, 'opcion' => $this->paqueteId]));
         }
     }
 
     public function cargarCotizacion(): void
     {
-        TiendaAgencia::comprobar($this->agencia_id);
         $servicio = app(CotizacionService::class);
-        $respuesta = $servicio->obtenerDetalleViaje($this->agencia_id, $this->programacionId);
+        $respuesta = $servicio->obtenerDetalleViaje($this->programacionId);
 
         abort_if($respuesta['estado'] === 404, 404);
 
