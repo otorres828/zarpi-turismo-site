@@ -2,6 +2,7 @@
 
 namespace App\Services;
 
+use App\Http\Resources\SalidaCollection;
 use App\Models\OfertaPublica;
 use App\Support\ImagenCatalogo;
 use Carbon\CarbonImmutable;
@@ -28,7 +29,9 @@ class CotizacionService
 
     public function obtenerProgramaciones(): array
     {
-        return $this->salidas($this->tarjetas()->limit(12)->get());
+        $filas = $this->tarjetas()->limit(12)->get();
+
+        return SalidaCollection::make($filas)->resolve();
     }
 
     public function obtenerResultados(array $filtros): array
@@ -44,7 +47,7 @@ class CotizacionService
             $pagina = min(max(1, (int) ($filtros['pagina'] ?? 1)), max(1, (int) ceil($total / $porPagina)));
 
             return $this->exito([
-                'salidas' => $this->salidas($ofertas->forPage($pagina, $porPagina)->get()),
+                'salidas' => SalidaCollection::make(($ofertas->forPage($pagina, $porPagina)->get()))->resolve(),
                 'destinos' => $destinos, 'agencias' => $agencias,
                 'total' => $total, 'por_pagina' => $porPagina, 'pagina' => $pagina,
             ]);
@@ -106,7 +109,7 @@ class CotizacionService
                 return $this->error(404);
             }
 
-            $salida = $this->salidas($filas)[0];
+            $salida = SalidaCollection::make($filas)->resolve()[0];
 
             if ($programacion !== (string) $salida['id'] && $programacion !== $salida['slug']) {
                 return $this->error(404);
@@ -142,40 +145,6 @@ class CotizacionService
             report($e);
             return $this->error(503);
         }
-    }
-
-    private function salidas(iterable $filas): array
-    {
-        $salidas = [];
-        foreach ($filas as $fila) {
-            if (! isset($salidas[$fila->id])) {
-                $banners = [];
-                for ($i = 2; $i <= 8; $i++) {
-                    if ($url = ImagenCatalogo::url('destinos', $fila->agencia_id, $fila->{'foto_'.$i} ?? null)) {
-                        $banners[] = $url;
-                    }
-                }
-                $salidas[$fila->id] = [
-                    'id' => $fila->id, 'slug' => (Str::slug($fila->nombre) ?: 'salida').'-'.$fila->id, 'nombre' => $fila->nombre,
-                    'salida_at' => $fila->salida_at, 'fin_at' => $fila->fin_at,
-                    'agencia' => ['id' => $fila->agencia_id, 'nombre' => $fila->agencia],
-                    'destino' => ['id' => $fila->destino_id, 'nombre' => $fila->destino, 'banners' => $banners,
-                        'portada' => ImagenCatalogo::url('destinos', $fila->agencia_id, $fila->foto_1)],
-                    'paquetes' => [],
-                ];
-            }
-            $destino = $salidas[$fila->id]['destino'];
-            $card = ImagenCatalogo::url('programaciones', $fila->agencia_id, $fila->imagen)
-                ?? $destino['banners'][$destino['portada'] ? 0 : 1] ?? $destino['portada'];
-            $salidas[$fila->id]['paquetes'][] = [
-                'id' => $fila->opcion, 'paquete_id' => $fila->paquete_id, 'nombre' => $fila->paquete, 'precio' => $fila->precio,
-                'personas_incluidas' => $fila->personas_incluidas, 'dias' => $fila->dias, 'noches' => $fila->noches,
-                'categoria' => $fila->categoria, 'categoria_nombre' => $fila->categoria_nombre,
-                'imagen_card_url' => $card, 'imagen_banner_url' => ImagenCatalogo::url('programaciones', $fila->agencia_id, $fila->imagen_banner) ?? $card,
-            ];
-        }
-
-        return array_values($salidas);
     }
 
     private function exito(array $datos): array
