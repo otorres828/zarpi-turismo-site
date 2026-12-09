@@ -176,6 +176,8 @@ Archivo: [resources/views/livewire/catalogos/destinos.blade.php:15](../../resour
 ```blade
 @forelse ($destinos as $destino)
     {{ $destino['nombre'] }}
+@empty
+    <p>No hay destinos disponibles.</p>
 @endforelse
 ```
 
