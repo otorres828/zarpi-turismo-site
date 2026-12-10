@@ -30,4 +30,4 @@
     </div>
 </header>
 
-<x-agencias.mobile-nav />
+<x-home.mobile-nav />

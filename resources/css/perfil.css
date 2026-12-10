@@ -180,12 +180,12 @@
 .reservas-filtro {
     display: flex;
     flex-wrap: wrap;
-    gap: 6px;
+    gap: 3px;
     margin: 0 0 18px;
 }
 .reservas-filtro button {
     min-height: 44px;
-    padding: 8px 14px;
+    padding: 4px 14px;
     border: 1px solid #dce6ef;
     border-radius: 999px;
     background: #fff;
