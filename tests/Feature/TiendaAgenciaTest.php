@@ -6,6 +6,8 @@ use App\Livewire\Auth\CerrarSesion;
 use App\Livewire\Perfil\Inicio;
 use App\Models\BannerDestacado;
 use App\Models\Pasaje;
+use App\Models\Programacion;
+use App\Models\Reserva;
 use App\Models\User;
 use App\Models\Viajero;
 use App\Services\HomeService;
@@ -30,7 +32,7 @@ class TiendaAgenciaTest extends TestCase
             'destinos' => 'agencia_id nombre estado estatus foto_1 foto_2 foto_3 foto_4 foto_5 foto_6 foto_7 foto_8',
             'paquete_categorias' => 'nombre slug icono orden',
             'paquetes' => 'agencia_id nombre paquete_categoria_id estatus personas_incluidas dias noches descripcion requisitos recomendaciones politicas edad_minima_meses edad_maxima_meses permite_ninos permite_infantes permite_infante_gratis edad_maxima_infante_meses edad_maxima_nino_meses edad_maxima_gratis_meses max_infantes_gratis condiciones_infantes extras_json duracion_minutos',
-            'programaciones' => 'nombre destino_id paquete_id estatus salida_at fin_at capacidad_personas encuentro_json instrucciones',
+            'programaciones' => 'nombre destino_id paquete_id estatus salida_at fin_at capacidad_personas encuentro_json instrucciones habilitar_comentarios',
             'programacion_paquetes' => 'programacion_id paquete_id precio imagen imagen_banner estatus habilitar_ventas minimo_reserva',
             'paquete_servicios' => 'paquete_id nombre orden',
             'reservas' => 'usuario_id agencia_id programacion_id codigo_referencia snapshot_json estado_pago fecha_compra monto_total fecha_expiracion cupos_retenidos tipos_cambios_id tipo_cambio comprador_json fecha_pagado personas_incluidas',
@@ -43,7 +45,10 @@ class TiendaAgenciaTest extends TestCase
             'tipos_cambios' => 'valor_usd valor_eur valor_bnb',
             'banner_tops' => 'agencia_id principal estatus titulo subtitulo imagen',
             'banners_destacados' => 'agencia_id principal estatus programacion_paquete_id titulo_resaltado color_titulo_resaltado titulo subtitulo precio titulo_boton link imagen',
-            'valoraciones' => 'programacion_id usuario_id puntuacion comentario_general',
+            'valoraciones' => 'programacion_id reserva_id usuario_id puntuacion comentario_general incomodidades mejoras',
+            'usuarios_agencia' => 'agencia_id nombre',
+            'programacion_guias' => 'programacion_id usuario_agencia_id',
+            'valoraciones_guias' => 'valoracion_id usuario_agencia_id puntuacion sentimiento comentario',
             'paginas_legales' => 'slug contenido',
         ] as $name => $columns) {
             Schema::create($name, function (Blueprint $table) use ($columns) {
@@ -95,6 +100,120 @@ class TiendaAgenciaTest extends TestCase
         return $this->postJson('http://'.$host.app('livewire')->getUpdateUri(), ['components' => [[
             'snapshot' => $snapshot, 'calls' => $calls, 'updates' => $updates,
         ]]], ['Origin' => 'http://'.$host, 'X-Livewire' => 'true']);
+    }
+
+    public function test_titular_califica_su_reserva_pagada_una_sola_vez(): void
+    {
+        $this->actingAs($this->usuario());
+        $this->reserva(1, 1, 1);
+        DB::table('reservas')->where('id', 1)->update(['programacion_id' => 201]);
+        DB::table('programaciones')->where('id', 201)->update([
+            'estatus' => Programacion::ESTADO_FINALIZADO, 'habilitar_comentarios' => 1,
+        ]);
+
+        DB::table('usuarios_agencia')->insert([
+            ['id' => 11, 'agencia_id' => 1, 'nombre' => 'Daniela Rivas'],
+            ['id' => 12, 'agencia_id' => 1, 'nombre' => 'José Salcedo'],
+            ['id' => 13, 'agencia_id' => 1, 'nombre' => 'Guía no asignado'],
+            ['id' => 14, 'agencia_id' => 2, 'nombre' => 'Guía de otra agencia'],
+        ]);
+        DB::table('programacion_guias')->insert([
+            ['programacion_id' => 201, 'usuario_agencia_id' => 11],
+            ['programacion_id' => 201, 'usuario_agencia_id' => 12],
+            ['programacion_id' => 201, 'usuario_agencia_id' => 14],
+        ]);
+
+        $url = 'http://beachcamp.zarpitravel.com/cuenta/mis-reservas/1';
+        $pagina = $this->get($url)->assertOk()->assertSee('Calificar viaje')
+            ->assertSee('<dialog id="calificacion-reserva"', false)
+            ->assertSee('Comentario general')->assertSee('Incomodidades')->assertSee('Qué podemos mejorar')
+            ->assertSee('Daniela Rivas')->assertSee('José Salcedo')->assertDontSee('Guía no asignado')
+            ->assertDontSee('Guía de otra agencia');
+        $accion = [['method' => 'guardarCalificacion', 'params' => []]];
+        $invalida = $this->update($pagina, $accion, ['puntuacion' => '6'], componentName: 'perfil.detalle-reserva')->assertOk();
+        $this->assertStringContainsString('Elige una puntuación', $invalida->json('components.0.effects.html'));
+        $this->assertDatabaseCount('valoraciones', 0);
+
+        $guiaInvalido = $this->update($pagina, $accion, [
+            'puntuacion' => '5',
+            'guias.11.puntuacion' => '4',
+        ], componentName: 'perfil.detalle-reserva')->assertOk();
+        $htmlInvalido = $guiaInvalido->json('components.0.effects.html');
+        $this->assertStringContainsString('Indica si tu opinión es positiva o negativa.', $htmlInvalido);
+        $this->assertStringContainsString('Escribe un comentario para este guía.', $htmlInvalido);
+
+        foreach ([13, 14] as $guiaId) {
+            $ajeno = $this->update($pagina, $accion, [
+                'puntuacion' => '5',
+                'guias' => [$guiaId => ['puntuacion' => '2', 'sentimiento' => 'negativo', 'comentario' => 'Guía ajeno.']],
+            ], componentName: 'perfil.detalle-reserva')->assertOk();
+            $this->assertStringContainsString('Solo puedes calificar a los guías asignados', $ajeno->json('components.0.effects.html'));
+        }
+        $this->assertDatabaseCount('valoraciones', 0);
+        $this->assertDatabaseCount('valoraciones_guias', 0);
+
+        $respuesta = $this->update($pagina, $accion, [
+            'puntuacion' => '5',
+            'comentarioGeneral' => '   Excelente viaje.   ',
+            'incomodidades' => 'Poco tiempo en la parada.',
+            'mejoras' => 'Una pausa más larga.',
+            'guias' => [
+                11 => ['puntuacion' => '4', 'sentimiento' => 'positivo', 'comentario' => 'Buena orientación.'],
+                12 => ['sentimiento' => 'negativo', 'comentario' => 'Faltó explicar los horarios.'],
+            ],
+        ], componentName: 'perfil.detalle-reserva')->assertOk();
+        $this->assertStringContainsString('Gracias por calificar tu viaje.', $respuesta->json('components.0.effects.html'));
+        $this->assertDatabaseHas('valoraciones', [
+            'reserva_id' => 1, 'usuario_id' => 1, 'programacion_id' => 201, 'puntuacion' => 5,
+            'comentario_general' => 'Excelente viaje.', 'incomodidades' => 'Poco tiempo en la parada.', 'mejoras' => 'Una pausa más larga.',
+        ]);
+        $valoracionId = DB::table('valoraciones')->where('reserva_id', 1)->value('id');
+        $this->assertDatabaseCount('valoraciones_guias', 2);
+        $this->assertDatabaseHas('valoraciones_guias', [
+            'valoracion_id' => $valoracionId, 'usuario_agencia_id' => 11, 'puntuacion' => 4,
+            'sentimiento' => 'positivo', 'comentario' => 'Buena orientación.',
+        ]);
+        $this->assertDatabaseHas('valoraciones_guias', [
+            'valoracion_id' => $valoracionId, 'usuario_agencia_id' => 12, 'puntuacion' => null,
+            'sentimiento' => 'negativo', 'comentario' => 'Faltó explicar los horarios.',
+        ]);
+        $this->get($url)->assertOk()->assertDontSee('Calificar viaje');
+
+        $repetida = $this->update($pagina, $accion, ['puntuacion' => '1'], componentName: 'perfil.detalle-reserva')->assertOk();
+        $this->assertStringContainsString('ya no está disponible para calificar', $repetida->json('components.0.effects.html'));
+        $this->assertDatabaseCount('valoraciones', 1);
+        $this->assertDatabaseHas('valoraciones', ['reserva_id' => 1, 'puntuacion' => 5]);
+    }
+
+    public function test_calificacion_respeta_estado_de_reserva_programacion_y_tienda(): void
+    {
+        $this->actingAs($this->usuario());
+        $this->reserva(1, 1, 1);
+        DB::table('reservas')->where('id', 1)->update(['programacion_id' => 201]);
+        $programacion = DB::table('programaciones')->where('id', 201);
+        $programacion->update(['habilitar_comentarios' => 1]);
+
+        $url = 'http://beachcamp.zarpitravel.com/cuenta/mis-reservas/1';
+        $this->get($url)->assertOk()->assertDontSee('Calificar viaje');
+        $programacion->update(['estatus' => Programacion::ESTADO_FINALIZADO]);
+
+        $reserva = DB::table('reservas')->where('id', 1);
+        $reserva->update(['estado_pago' => Reserva::ESTADO_PAGO_PENDIENTE]);
+        $this->get($url)->assertOk()->assertDontSee('Calificar viaje');
+        $reserva->update(['estado_pago' => Reserva::ESTADO_PAGO_PAGADO]);
+
+        $pagina = $this->get($url)->assertSee('Calificar viaje');
+        $accion = [['method' => 'guardarCalificacion', 'params' => []]];
+        $this->update($pagina, $accion, ['puntuacion' => '5'], 'montana.com', 'perfil.detalle-reserva')->assertNotFound();
+        $this->actingAs($this->usuario(2));
+        $this->update($pagina, $accion, ['puntuacion' => '5'], componentName: 'perfil.detalle-reserva')->assertNotFound();
+        $this->actingAs($this->usuario());
+
+        $programacion->update(['habilitar_comentarios' => 0]);
+        $this->get($url)->assertOk()->assertDontSee('Calificar viaje');
+        $respuesta = $this->update($pagina, $accion, ['puntuacion' => '5'], componentName: 'perfil.detalle-reserva')->assertOk();
+        $this->assertStringContainsString('ya no está disponible para calificar', $respuesta->json('components.0.effects.html'));
+        $this->assertDatabaseCount('valoraciones', 0);
     }
 
     public function test_home_del_dominio_es_la_agencia(): void
@@ -619,5 +738,21 @@ class TiendaAgenciaTest extends TestCase
             ->assertSee('Paquete de prueba')->assertSee('$95.00', false)->assertSee('Bs. 9.500,00')
             ->assertSee('PAGO-PRUEBA')->assertSee('100,00 Bs/USD')->assertSee('Ana Prueba')
             ->assertSee('Boleto QR de Ana Prueba')->assertSee('data:image/svg+xml;base64,', false);
+    }
+
+    public function test_carrusel_solo_publica_puntuaciones_generales_de_tres_a_cinco(): void
+    {
+        foreach ([1, 2, 2.9, 3, 4, 5, 5.1] as $indice => $puntuacion) {
+            DB::table('valoraciones')->insert([
+                'id' => $indice + 1, 'programacion_id' => 201,
+                'puntuacion' => $puntuacion, 'comentario_general' => 'General '.$puntuacion,
+            ]);
+        }
+        $valoraciones = app(HomeService::class)->agencia(1)['valoraciones'];
+        $this->assertSame([5.0, 4.0, 3.0], array_column($valoraciones, 'puntuacion'));
+        foreach (['http://localhost/agencias/beachcamp', 'http://beachcamp.zarpitravel.com/'] as $url) {
+            $this->get($url)->assertOk()->assertSee('General 3')->assertSee('General 4')->assertSee('General 5')
+                ->assertDontSee('General 1')->assertDontSee('General 2')->assertDontSee('General 5.1');
+        }
     }
 }

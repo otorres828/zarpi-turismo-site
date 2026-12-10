@@ -4,6 +4,7 @@ namespace App\Models;
 
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Database\Eloquent\Relations\HasOne;
 
 class Reserva extends ModelHelper
 {
@@ -84,6 +85,23 @@ class Reserva extends ModelHelper
     public function getEtiquetaEstadoAttribute(): string
     {
         return self::ETIQUETAS_ESTADO[$this->estado_pago] ?? 'Estado por confirmar';
+    }
+
+    public function programacion(): BelongsTo
+    {
+        return $this->belongsTo(Programacion::class);
+    }
+
+    public function valoracion(): HasOne
+    {
+        return $this->hasOne(Valoracion::class);
+    }
+
+    public function puedeCalificarse(): bool
+    {
+        return $this->estado_pago === self::ESTADO_PAGO_PAGADO
+            && $this->programacion?->permiteValoraciones()
+            && ! $this->valoracion()->exists();
     }
 
     public function unidadesCompradas(): HasMany

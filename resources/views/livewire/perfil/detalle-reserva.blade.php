@@ -1,4 +1,4 @@
-{{-- Comprobante privado de la compra con sus pasajeros, boletos y paquetes. --}}
+{{-- Comprobante privado de la compra con sus pasajeros, boletos, paquetes y calificación. --}}
 @use('Illuminate\Support\Carbon')
 @use('App\Models\Reserva')
 
@@ -99,6 +99,18 @@
         </dl>
 
     </section>
+
+    @if (session('calificacion-guardada-'.$reserva->id))
+        <p role="status" tabindex="-1" x-data x-init="$el.focus()" class="cuenta-confirmacion">Gracias por calificar tu viaje.</p>
+    @endif
+
+    @error('valoracion')
+        <p role="alert" class="mb-4 text-sm text-red-700">{{ $message }}</p>
+    @enderror
+
+    @if ($puedeCalificar)
+        <x-perfil.calificar-reserva :guias="$guiasDeLaReserva" :viaje="$viaje['nombre'] ?? null" />
+    @endif
 
     <x-perfil.pasajeros 
         :pasajes="$reserva->pasajes" 

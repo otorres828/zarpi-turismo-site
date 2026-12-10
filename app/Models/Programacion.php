@@ -2,6 +2,8 @@
 
 namespace App\Models;
 
+use Illuminate\Database\Eloquent\Relations\BelongsToMany;
+
 class Programacion extends ModelHelper
 {
     public const ESTADO_ELIMINADO = 0;
@@ -23,6 +25,16 @@ class Programacion extends ModelHelper
 
     protected function casts(): array
     {
-        return ['asientos_totales' => 'integer', 'estatus' => 'integer'];
+        return ['asientos_totales' => 'integer', 'estatus' => 'integer', 'habilitar_comentarios' => 'boolean'];
+    }
+
+    public function guias(): BelongsToMany
+    {
+        return $this->belongsToMany(UsuarioAgencia::class, 'programacion_guias', 'programacion_id', 'usuario_agencia_id');
+    }
+
+    public function permiteValoraciones(): bool
+    {
+        return $this->estatus === self::ESTADO_FINALIZADO && $this->habilitar_comentarios;
     }
 }

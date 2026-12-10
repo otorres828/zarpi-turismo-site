@@ -2,7 +2,7 @@
 
 `home.valoraciones` aparece debajo de destinos en el home de agencia, tanto en `/agencias/{agencia_slug}` como en la raíz de su dominio. El home general no lo muestra. Sin valoraciones, la sección no se imprime.
 
-`HomeService::mejoresValoraciones()` consulta `valoraciones` mediante su programación y destino, limita por la agencia solicitada y admite puntuaciones entre 1 y 5. Ordena por `puntuacion` descendente, luego `created_at` y finalmente ID descendente. Devuelve como máximo diez registros.
+`HomeService::mejoresValoraciones()` consulta `valoraciones` mediante su programación y destino, limita por la agencia solicitada y admite únicamente puntuaciones generales entre 3 y 5 (ambos incluidos), mediante `valoraciones.puntuacion`; no utiliza las puntuaciones de guías. Ordena por `puntuacion` descendente, luego `created_at` y finalmente ID descendente. Devuelve como máximo diez registros.
 
 Cada tarjeta muestra puntuación, `comentario_general`, nombre de la programación y primer nombre del autor, o Viajero si no existe. Los comentarios se imprimen escapados; no se publican correo, apellido, datos de reserva ni los campos `incomodidades` y `mejoras`. Si falta comentario, se indica que solo dejó puntuación.
 

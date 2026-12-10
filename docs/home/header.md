@@ -3,7 +3,7 @@
 `resources/views/layouts/home.blade.php` selecciona el header usando `$agenciaDominio`, preparado por `HomeLayoutComposer` a partir de `TiendaAgencia::datos()`:
 
 - Sin tienda: `<x-home.header />`, con logo Zarpi, enlaces Destinos, Agencias, guía y reservas, y accesos de cuenta.
-- Con tienda: `<x-agencias.header :agencia="..." />`, con identidad de agencia y enlaces a salidas, destinos, reservas y cuenta.
+- Con tienda: `<x-agencias.header :agencia="..." />`, con identidad de agencia y enlaces a salidas, destinos, Cómo elegir tu viaje, reservas y cuenta.
 
 La cabecera se imprime en el layout, no repetida en cada página. Ambas cabeceras usan el mismo componente `<x-home.mobile-nav />`: Inicio, Destinos, Mi reserva/Mis reservas, Ayuda y Cuenta. Comparten diseño, iconos y estado activo. Los enlaces mantienen el dominio de la petición; ya no hay un menú móvil independiente para agencias. Los enlaces usan rutas y `wire:navigate`.
 

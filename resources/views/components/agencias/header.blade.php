@@ -14,6 +14,7 @@
         <nav class="home-links" aria-label="Navegación de la agencia">
             <a href="{{ route('resultados') }}" wire:navigate @if (request()->routeIs('resultados')) aria-current="page" @endif>Próximas salidas</a>
             <a href="{{ route('destinos.index') }}" wire:navigate @if (request()->routeIs('destinos.index')) aria-current="page" @endif>Destinos</a>
+            <a href="{{ route('guia.viaje') }}" wire:navigate @if (request()->routeIs('guia.viaje')) aria-current="page" @endif>Cómo elegir tu viaje</a>
             <a href="{{ route('mis-reservas.index') }}" wire:navigate @if (request()->routeIs('mis-reservas.*')) aria-current="page" @endif>@auth Mis reservas @else Mi reserva @endauth</a>
         </nav>
 
