@@ -45,7 +45,7 @@ El DNS y el dominio conectado en Cloud deben coincidir con el hostname guardado 
 | `/resultados` | `resultados` | `Viajes\Resultados` |
 | `/programaciones/{programacion_id}?opcion={oferta_id}` | `programaciones.show` | `Viajes\DetalleViaje` |
 | `/agencias` | `agencias.index` | `Catalogos\Agencias` |
-| `/agencias/{agencia_id}` | `agencias.show` | `Agencias\HomeAgencia` |
+| `/agencias/{agencia_slug}` | `agencias.show` | `Agencias\HomeAgencia` |
 | `/iniciar-sesion` y `/registrarse` | `login` y `register` | `Auth\Login` y `Auth\Register` |
 | `/cuenta` | `cuenta.index` | `Perfil\Inicio` |
 | `/cuenta/mi-perfil` | `perfil` | `Perfil\Perfil` |

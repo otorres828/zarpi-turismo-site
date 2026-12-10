@@ -121,7 +121,7 @@ public static function id(): ?int
 
 ### 7. Cargar la ruta y el componente Destinos
 
-Archivo: [routes/web.php:60](../../routes/web.php#L60).
+Archivo: [routes/web.php:62](../../routes/web.php#L62).
 
 ```php
 Route::livewire('/destinos', Destinos::class)->name('destinos.index');
@@ -204,6 +204,8 @@ No existe un scope global para todos los modelos. Una consulta nueva debe usar l
 ## Rutas y navegación
 
 `routes/web.php` incluye `routes/agencias.php` dentro del grupo web. El archivo separado no añade un prefijo por sí mismo.
+
+La portada de agencia usa `/agencias/{agencia_slug}`, por ejemplo `/agencias/beachcamp`. `HomeAgencia` recibe `$agencia_slug` y `HomeService::idPorSlug()` lo busca en `agencias.slug`, dentro de la consulta de agencias publicadas y del contexto permitido. El ID resuelto sigue usándose internamente en las relaciones; el slug solo identifica la URL pública. Un slug desconocido o de otra agencia en una tienda devuelve 404. Las antiguas URLs numéricas como `/agencias/1` ya no se resuelven por ID.
 
 Hay una sola ruta de detalle: `/programaciones/{programacion_id}?opcion={oferta_id}`, nombre `programaciones.show`, compartida entre Zarpi y tiendas. La antigua ruta `/agencias/{agencia_id}/programaciones/...` se eliminó y no redirige a la nueva.
 

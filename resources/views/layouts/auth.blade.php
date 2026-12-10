@@ -4,7 +4,7 @@
 
     Componentes utilizados:
     - <x-auth.header />: Logo con enlace al inicio.
-    - <x-layout.content />: Contenedor del formulario.
+    El contenedor flex permite que el formulario y la imagen llenen el espacio restante bajo el header.
 --}}
 
 <!DOCTYPE html>
@@ -41,11 +41,11 @@
             <x-auth.header />
         </div>
 
-        <x-layout.content>
+        <div class="flex flex-1 flex-col">
 
             {{ $slot }}
 
-        </x-layout.content>
+        </div>
 
     </div>
 

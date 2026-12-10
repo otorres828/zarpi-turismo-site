@@ -10,6 +10,7 @@
     'movil' => false,
 ])
 
+@use('App\Support\TiendaAgencia')
 <div>
 
     @php
@@ -22,6 +23,30 @@
         $contexto = $movil ? 'movil' : 'escritorio';
     @endphp
     
+    @if (TiendaAgencia::id() === null)
+        {{-- Filtro: Agencias --}}
+        <details
+            class="home-filter-accordion"
+            wire:key="filtro-{{ $contexto }}-agenciasSeleccionadas"
+            wire:ignore.self
+            @if (!empty($selecciones['agenciasSeleccionadas'])) open @endif
+        >
+            <summary>Agencias</summary>
+
+            <div class="home-filter-options" role="group" aria-label="Agencias">
+
+                <x-results.opciones-catalogo 
+                    :opciones="$agencias" 
+                    modelo="agenciasSeleccionadas" 
+                    :movil="$movil" 
+                />
+
+            </div>
+            
+        </details>
+    
+    @endif
+
     {{-- Filtro: Destinos --}}
     <details
         class="home-filter-accordion"
@@ -30,34 +55,35 @@
         @if (!empty($selecciones['destinosSeleccionados'])) open @endif
     >
         <summary>Destinos</summary>
+
         <div class="home-filter-options" role="group" aria-label="Destinos">
-            <x-results.opciones-catalogo :opciones="$destinos" modelo="destinosSeleccionados" :movil="$movil" />
+
+            <x-results.opciones-catalogo 
+            :opciones="$destinos" 
+            modelo="destinosSeleccionados" 
+            :movil="$movil" 
+            />
+
         </div>
+
     </details>
-    
-    @if (\App\Support\TiendaAgencia::id() === null)
-    {{-- Filtro: Agencias --}}
-    <details
-        class="home-filter-accordion"
-        wire:key="filtro-{{ $contexto }}-agenciasSeleccionadas"
-        wire:ignore.self
-        @if (!empty($selecciones['agenciasSeleccionadas'])) open @endif
-    >
-        <summary>Agencias</summary>
-        <div class="home-filter-options" role="group" aria-label="Agencias">
-            <x-results.opciones-catalogo :opciones="$agencias" modelo="agenciasSeleccionadas" :movil="$movil" />
-        </div>
-    </details>
-    
-    @endif
 
     {{-- Filtro: Categorías (fieldset fijo en escritorio, acordeón desplegable en móvil) --}}
     @if (!$movil)
+
         <fieldset class="home-results-category-filter">
+
             <legend>Categorías</legend>
-            <x-results.opciones-catalogo :opciones="$categorias" modelo="categoriasSeleccionadas" :movil="$movil" />
+
+            <x-results.opciones-catalogo 
+            :opciones="$categorias" 
+            modelo="categoriasSeleccionadas" 
+            :movil="$movil" 
+            />
         </fieldset>
+
     @else
+
         <details
             class="home-filter-accordion"
             wire:key="filtro-movil-categoriasSeleccionadas"
@@ -65,10 +91,19 @@
             @if (!empty($selecciones['categoriasSeleccionadas'])) open @endif
         >
             <summary>Categorías</summary>
+
             <div class="home-filter-options" role="group" aria-label="Categorías">
-                <x-results.opciones-catalogo :opciones="$categorias" modelo="categoriasSeleccionadas" :movil="$movil" />
+
+                <x-results.opciones-catalogo 
+                    :opciones="$categorias" 
+                    modelo="categoriasSeleccionadas" 
+                    :movil="$movil" 
+                />
+
             </div>
+
         </details>
+
     @endif
     
     {{-- Filtro: Fecha (mes de salida) --}}

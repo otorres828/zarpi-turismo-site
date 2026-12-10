@@ -12,7 +12,7 @@
 
 @section('title', 'Iniciar sesión')
 
-<div x-data="login" class="grid min-h-[calc(100vh-80px)] font-display text-[#091C3B] lg:grid-cols-2">
+<div x-data="login" class="grid flex-1 font-display text-[#091C3B] lg:grid-cols-2">
 
     <x-login.hero />
 

@@ -27,8 +27,8 @@ class HomeService
             $consulta->limit($limite);
         }
 
-        return $consulta->get(['id', 'nombre', 'logo'])->map(fn ($a) => [
-            'id' => $a->id, 'nombre' => $a->nombre, 'logo_url' => ImagenCatalogo::url('logos', $a->id, $a->logo),
+        return $consulta->get(['id', 'nombre', 'slug', 'logo'])->map(fn ($a) => [
+            'id' => $a->id, 'nombre' => $a->nombre, 'slug' => $a->slug, 'logo_url' => ImagenCatalogo::url('logos', $a->id, $a->logo),
         ])->all();
     }
 
@@ -46,6 +46,16 @@ class HomeService
                 'id' => $d->id, 'nombre' => $d->nombre, 'estado' => $d->estado, 'agencia' => $d->agencia,
                 'imagen_url' => ImagenCatalogo::url('destinos', $d->agencia_id, $d->foto_1) ?? asset('assets/img/misc/placeholder-image.png'),
             ])->all();
+    }
+
+    // La URL pública usa el slug persistido; las relaciones internas conservan el ID.
+    // agenciasPublicas() limita también esta búsqueda al dominio actual si estamos en una tienda.
+    public function idPorSlug(string $slug): int
+    {
+        $id = $this->agenciasPublicas()->where('slug', $slug)->value('id');
+        abort_if($id === null, 404);
+
+        return (int) $id;
     }
 
     public function agencia(int $agenciaId): array

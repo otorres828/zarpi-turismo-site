@@ -7,7 +7,7 @@ Revisado el 9 de diciembre de 2026. El registro efectivo está en [web.php](../.
 | Clase en app/Livewire | Ruta / propósito | Vista |
 | --- | --- | --- |
 | `Home` | `/`: catálogo general o home de tienda según dominio | `livewire.home` o `livewire.agencias.home-agencia` |
-| `Agencias\HomeAgencia` | `/agencias/{agencia_id}`: home de una agencia permitida | `livewire.agencias.home-agencia` |
+| `Agencias\HomeAgencia` | `/agencias/{agencia_slug}`: home de una agencia permitida | `livewire.agencias.home-agencia` |
 | `Catalogos\Agencias` | `/agencias`: catálogo de agencias publicadas | `livewire.catalogos.agencias` |
 | `Catalogos\Destinos` | `/destinos`: destinos activos del contexto | `livewire.catalogos.destinos` |
 | `Viajes\Resultados` | `/resultados`: ofertas publicadas y filtros | `livewire.viajes.resultados` |

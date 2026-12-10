@@ -2,12 +2,15 @@
 
 namespace Tests\Feature;
 
+use App\Livewire\Auth\CerrarSesion;
+use App\Livewire\Perfil\Inicio;
 use App\Models\User;
 use App\Models\Viajero;
 use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Schema;
+use Illuminate\Support\Str;
 use Illuminate\Testing\TestResponse;
 use Tests\TestCase;
 
@@ -19,7 +22,7 @@ class TiendaAgenciaTest extends TestCase
         $this->withoutVite();
         config(['tiendas.platform_hosts' => ['localhost'], 'session.driver' => 'array']);
         foreach ([
-            'agencias' => 'nombre dominio logo telefono_publico estatus bloqueada_por_cobranza_at politicas',
+            'agencias' => 'nombre slug dominio logo telefono_publico estatus bloqueada_por_cobranza_at politicas',
             'destinos' => 'agencia_id nombre estado estatus foto_1 foto_2 foto_3 foto_4 foto_5 foto_6 foto_7 foto_8',
             'paquete_categorias' => 'nombre slug icono orden',
             'paquetes' => 'agencia_id nombre paquete_categoria_id estatus personas_incluidas dias noches descripcion requisitos recomendaciones politicas edad_minima_meses edad_maxima_meses permite_ninos permite_infantes permite_infante_gratis edad_maxima_infante_meses edad_maxima_nino_meses edad_maxima_gratis_meses max_infantes_gratis condiciones_infantes extras_json duracion_minutos',
@@ -48,7 +51,7 @@ class TiendaAgenciaTest extends TestCase
         }
         (require database_path('migrations/2026_12_09_000001_create_agencia_viajero_table.php'))->up();
         foreach ([1 => ['BeachCamp', 'beachcamp.zarpitravel.com'], 2 => ['Montaña', 'montana.com']] as $id => [$name, $host]) {
-            DB::table('agencias')->insert(['id' => $id, 'nombre' => $name, 'dominio' => $host, 'estatus' => 1]);
+            DB::table('agencias')->insert(['id' => $id, 'nombre' => $name, 'slug' => Str::slug($name), 'dominio' => $host, 'estatus' => 1]);
             DB::table('destinos')->insert(['id' => $id, 'agencia_id' => $id, 'nombre' => 'Destino '.$name, 'estatus' => 1]);
             DB::table('paquete_categorias')->insert(['id' => $id, 'nombre' => 'Categoría '.$name, 'slug' => 'categoria-'.$id]);
             DB::table('paquetes')->insert(['id' => 100 + $id, 'agencia_id' => $id, 'nombre' => 'Paquete '.$name, 'paquete_categoria_id' => $id, 'estatus' => 1, 'personas_incluidas' => 1]);
@@ -111,7 +114,7 @@ class TiendaAgenciaTest extends TestCase
 
     public function test_salidas_ofertas_y_agencias_ajenas_devuelven_404(): void
     {
-        foreach (['/programaciones/202?opcion=302', '/programaciones/201?opcion=302', '/agencias/2', '/agencias/2/programaciones/202?opcion=302'] as $path) {
+        foreach (['/programaciones/202?opcion=302', '/programaciones/201?opcion=302', '/agencias/montana', '/agencias/2/programaciones/202?opcion=302'] as $path) {
             $this->get('http://beachcamp.zarpitravel.com'.$path)->assertNotFound();
         }
     }
@@ -196,6 +199,7 @@ class TiendaAgenciaTest extends TestCase
         $this->update($page, [], [], 'montana.com')->assertNotFound();
         $this->postJson('http://beachcamp.zarpitravel.com'.app('livewire')->getUpdateUri(), [], ['Origin' => 'http://montana.com'])->assertForbidden();
     }
+
     public function test_cierre_de_sesion_livewire_invalida_la_sesion_y_regresa_al_home_del_dominio(): void
     {
         config(['security.livewire_allowed_origins' => 'http://localhost']);
@@ -236,10 +240,27 @@ class TiendaAgenciaTest extends TestCase
         $this->actingAs($this->usuario());
         foreach (['localhost', 'beachcamp.zarpitravel.com'] as $host) {
             $this->get('http://'.$host.'/cuenta')->assertOk()
-                ->assertSeeLivewire(\App\Livewire\Perfil\Inicio::class)
-                ->assertSeeLivewire(\App\Livewire\Auth\CerrarSesion::class)
+                ->assertSeeLivewire(Inicio::class)
+                ->assertSeeLivewire(CerrarSesion::class)
                 ->assertSee('Mi cuenta')->assertSee('Mis viajeros')->assertSee('Mis reservas');
         }
     }
 
+    public function test_agencias_usan_el_slug_guardado_en_sus_enlaces_y_portadas(): void
+    {
+        DB::table('agencias')->where('id', 2)->update(['slug' => 'rutas-de-montana']);
+        $this->get('http://localhost/agencias')->assertOk()->assertSee('/agencias/beachcamp', false)->assertSee('/agencias/rutas-de-montana', false);
+        $this->get('http://localhost/')->assertOk()->assertSee('/agencias/beachcamp', false)->assertSee('/agencias/rutas-de-montana', false);
+        $this->get('http://localhost/agencias/beachcamp')->assertOk()->assertSee('Salida BeachCamp');
+        $this->get('http://localhost/agencias/rutas-de-montana')->assertOk()->assertSee('Salida Montaña');
+        $this->get('http://localhost/agencias/montana')->assertNotFound();
+        $this->get('http://localhost/agencias/inexistente')->assertNotFound();
+        $this->get('http://localhost/agencias/1')->assertNotFound();
+        $this->get('http://beachcamp.zarpitravel.com/agencias/beachcamp')->assertOk();
+        $this->get('http://beachcamp.zarpitravel.com/agencias/rutas-de-montana')->assertNotFound();
+        DB::table('agencias')->where('id', 1)->update(['estatus' => 2]);
+        $this->get('http://localhost/agencias/beachcamp')->assertNotFound();
+        DB::table('agencias')->where('id', 1)->update(['estatus' => 1, 'bloqueada_por_cobranza_at' => now()]);
+        $this->get('http://localhost/agencias/beachcamp')->assertNotFound();
+    }
 }

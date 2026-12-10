@@ -2,7 +2,9 @@
 @push('styles')
     @vite('resources/css/resultados.css')
 @endpush
+
 @section('title', $titulo.' | Zarpi Travel')
+
 <div class="zarpi-home">
     <main class="home-results">
         <div class="home-container">
@@ -16,6 +18,7 @@
                 <p role="status">{{ $errorCatalogo }}</p>
             @else
             <div class="home-results-layout">
+
                 <x-results.filtros-catalogo
                     :destinos="$destinos"
                     :agencias="$agencias"

@@ -10,7 +10,7 @@
 
 @section('title', 'Crear cuenta')
 
-<div x-data="registro" class="grid min-h-[calc(100vh-80px)] font-display text-[#091C3B] lg:grid-cols-2">
+<div x-data="registro" class="grid flex-1 font-display text-[#091C3B] lg:grid-cols-2">
 
     <x-login.hero />
 

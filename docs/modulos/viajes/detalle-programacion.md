@@ -4,7 +4,7 @@ Clase: [DetalleViaje](../../../app/Livewire/Viajes/DetalleViaje.php). Vista: [li
 
 ## Ruta única
 
-`/programaciones/{programacion_id}?opcion={oferta_id}`, nombre `programaciones.show`, en `routes/agencias.php`. El parámetro admite ID numérico o slug terminado en ID, que el servicio verifica. Funciona en Zarpi y en tiendas. El detalle largo bajo `/agencias/{agencia_id}/programaciones/...` se eliminó.
+`/programaciones/{programacion_id}?opcion={oferta_id}`, nombre `programaciones.show`, en `routes/web.php`. El parámetro admite ID numérico o slug terminado en ID, que el servicio verifica. Funciona en Zarpi y en tiendas. El detalle largo bajo `/agencias/{agencia_id}/programaciones/...` se eliminó.
 
 ## Carga y opciones
 

@@ -21,6 +21,7 @@ use App\Livewire\Perfil\Inicio;
 use App\Livewire\Perfil\MisReservas;
 use App\Livewire\Perfil\MisViajeros;
 use App\Livewire\Perfil\Perfil;
+use App\Livewire\Viajes\DetalleViaje;
 /* ------------------------------Viajes------------------------------------ */
 use App\Livewire\Viajes\Resultados;
 use Illuminate\Support\Facades\Route;
@@ -35,6 +36,7 @@ use Illuminate\Support\Facades\Route;
 Route::livewire('iniciar-sesion', Login::class)->name('login');
 Route::livewire('registrarse', Register::class)->name('register');
 
+/* ------------------------------Cuenta------------------------------------------- */
 Route::middleware('auth:web')->group(function () {
 
     Route::group(['prefix' => 'cuenta'], function () {
@@ -59,6 +61,7 @@ Route::livewire('/como-elegir-tu-viaje', ComoElegirViaje::class)->name('guia.via
 /* ------------------------------Viajes------------------------------------------- */
 Route::livewire('/destinos', Destinos::class)->name('destinos.index');
 Route::livewire('/resultados', Resultados::class)->name('resultados');
+Route::livewire('/programaciones/{programacion_id}', DetalleViaje::class)->where('programacion_id', '(?:[a-z0-9]+-)*[1-9][0-9]*')->name('programaciones.show');
 
 /* ------------------------------Legales------------------------------------------ */
 Route::livewire('/sobre-nosotros', PaginaLegal::class)->name('sobre-nosotros');

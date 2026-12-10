@@ -36,12 +36,9 @@ class HomeAgencia extends Component
     #[Locked]
     public string $errorCarga = '';
 
-    public function mount(?int $agencia_id = null): void
+    public function mount(string $agencia_slug, HomeService $catalogo): void
     {
-        $agencia_id ??= TiendaAgencia::id();
-        abort_unless($agencia_id, 404);
-        TiendaAgencia::comprobar($agencia_id);
-        $this->agencia_id = $agencia_id;
+        $this->agencia_id = $catalogo->idPorSlug($agencia_slug);
         $this->cargar();
     }
 

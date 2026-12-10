@@ -10,7 +10,7 @@ Cada sugerencia contiene `tipo`, `nombre`, `detalle` y `url`:
 | --- | --- |
 | Destino | `resultados` con `destino[]` |
 | Próxima salida | `programaciones.show` con ID o slug y `opcion = oferta_id` |
-| Agencia | `agencias.show` con el ID de agencia |
+| Agencia | `agencias.show` con `agencia_slug`, tomado de `agencias.slug` |
 
 ## Interacción en Zarpi
 

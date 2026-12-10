@@ -80,7 +80,7 @@ class Home extends Component
                 'tipo' => 'Agencia',
                 'nombre' => $agencia['nombre'],
                 'detalle' => 'Agencia de turismo',
-                'url' => route('agencias.show', $agencia['id']),
+                'url' => route('agencias.show', ['agencia_slug' => $agencia['slug']]),
             ], $this->agencias),
         ];
     }
