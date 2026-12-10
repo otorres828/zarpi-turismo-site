@@ -20,7 +20,7 @@
 
     <x-layout.header.favicon />
 
-    <title>Zarpi Travel | @yield('title', 'Viaja por Venezuela')</title>
+    <title>@if ($agenciaDominio)Zarpi Travel |@endif @yield('title', 'Viaja por Venezuela')</title>
 
     @include('components.layout.header.styles')
 
