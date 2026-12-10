@@ -10,7 +10,7 @@
             <div class="home-footer-identity">
                 <a href="{{ route('home') }}" wire:navigate aria-label="{{ $agencia['nombre'] }}, inicio">
                     @if ($agencia['logo_footer_url'] ?? null)
-                        <img src="{{ $agencia['logo_footer_url'] }}" alt="{{ $agencia['nombre'] }}" width="154" height="104" loading="lazy">
+                        <img src="{{ $agencia['logo_footer_url'] }}" alt="{{ $agencia['nombre'] }}" width="254" height="204" loading="lazy">
                     @else
                         <span class="home-footer-agency-name">{{ $agencia['nombre'] }}</span>
                     @endif
