@@ -47,3 +47,5 @@ El correo se muestra como dato de solo lectura en el perfil. No existe la ruta `
 ## Colores por dominio
 
 El layout hereda del contexto de agencia las variables CSS `--cuenta-fondo`, `--cuenta-texto`, `--cuenta-activo` y `--cuenta-texto-activo`, usando `colores_sidebar` del CRM. El saludo y las tarjetas conservan el degradado a 112 grados, desde una variante un 24 % más oscura del fondo hasta el fondo configurado. Textos, bordes y botones acompañan la paleta. La opción activa del menú comparte con Zarpi un fondo azul muy suave y texto oscuro, sin franja naranja ni fondo activo intenso del CRM. Los campos conservan fondo blanco y texto oscuro. En Zarpi no se inyecta esta paleta y se mantiene el diseño original. No hay consultas adicionales para obtener el tema.
+
+En Mis reservas, el filtro de estado seleccionado comparte el degradado y color de texto del saludo de la agencia. Los filtros no seleccionados conservan fondo blanco; en Zarpi se mantiene su estilo predeterminado.

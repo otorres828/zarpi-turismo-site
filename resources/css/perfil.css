@@ -275,7 +275,7 @@
 }
 
 /* Las páginas de cuenta heredan la paleta ya resuelta del dominio, sin otra consulta. */
-.home-layout[data-agencia] :is(.cuenta-saludo, .cuenta-ficha) {
+.home-layout[data-agencia] :is(.cuenta-saludo, .cuenta-ficha, .reservas-filtro button[aria-pressed="true"]) {
     color: var(--cuenta-texto);
     background: linear-gradient(112deg, color-mix(in srgb, var(--cuenta-fondo) 76%, #000), var(--cuenta-fondo));
 }
@@ -296,3 +296,5 @@
     color: var(--cuenta-texto-activo);
     background: var(--cuenta-activo);
 }
+
+.home-layout[data-agencia] .reservas-filtro button[aria-pressed="true"] { border-color: transparent; }
