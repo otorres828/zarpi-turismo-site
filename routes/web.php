@@ -43,7 +43,6 @@ Route::middleware('auth:web')->group(function () {
 
         Route::livewire('/', Inicio::class)->name('cuenta.index');
         Route::livewire('/mi-perfil', Perfil::class)->name('perfil');
-        Route::livewire('/mi-perfil/correo', Credenciales::class)->name('perfil.correo');
         Route::livewire('/mi-perfil/clave', Credenciales::class)->name('perfil.clave');
 
         Route::livewire('/mis-viajeros', MisViajeros::class)->name('mis-viajeros.index');

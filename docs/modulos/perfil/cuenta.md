@@ -6,7 +6,7 @@ Todas las rutas de `/cuenta` están bajo `auth:web` y utilizan componentes Livew
 | --- | --- | --- |
 | `/cuenta` | `Perfil\Inicio` | Menú principal de cuenta |
 | `/cuenta/mi-perfil` | `Perfil\Perfil` | Nombre y apellido |
-| `/cuenta/mi-perfil/correo` y `/clave` | `Perfil\Credenciales` | Credenciales de la cuenta |
+| `/cuenta/mi-perfil/clave` | `Perfil\Credenciales` | Cambio de contraseña |
 | `/cuenta/mis-viajeros` | `Perfil\MisViajeros` | Agenda privada de viajeros |
 | `/cuenta/mis-reservas` | `Perfil\MisReservas` | Historial privado |
 | `/cuenta/mis-reservas/{reserva}` | `Perfil\DetalleReserva` | Detalle privado de la reserva |
@@ -41,3 +41,5 @@ No se consultan reservas ajenas por conocer su ID. La lectura del historial no c
 `Inicio`, `MisViajeros`, `MisReservas` y `DetalleReserva` usan `ConTienda` para proteger el contexto del estado Livewire. El dominio es resuelto de nuevo por el middleware en cada actualización.
 
 `TiendaAgenciaTest` cubre autenticación obligatoria, inicio Livewire, pertenencia de reservas, aislamiento y creación de viajeros, aislamiento por origen aunque existan reservas previas y cierre de sesión en Zarpi y tienda. Ver [Dominios](../../logica/dominios.md).
+
+El correo se muestra como dato de solo lectura en el perfil. No existe la ruta `/cuenta/mi-perfil/correo` ni la acción Livewire `actualizarCorreo`; `Credenciales` permite únicamente cambiar la contraseña.

@@ -15,7 +15,7 @@ Revisado el 9 de diciembre de 2026. El registro efectivo está en [web.php](../.
 | `Auth\Login`, `Auth\Register` | `/iniciar-sesion`, `/registrarse` | `livewire.auth.login`, `livewire.auth.register` |
 | `Perfil\Inicio` | `/cuenta`: menú de cuenta | `livewire.perfil.inicio` |
 | `Perfil\Perfil` | `/cuenta/mi-perfil`: datos personales | `livewire.perfil.perfil` |
-| `Perfil\Credenciales` | `/cuenta/mi-perfil/correo` y `/clave` | `livewire.perfil.credenciales` |
+| `Perfil\Credenciales` | `/cuenta/mi-perfil/clave` | `livewire.perfil.credenciales` |
 | `Perfil\MisViajeros` | `/cuenta/mis-viajeros`: catálogo privado por contexto | `livewire.perfil.mis-viajeros` |
 | `Perfil\MisReservas` | `/cuenta/mis-reservas`: historial privado | `livewire.perfil.mis-reservas` |
 | `Perfil\DetalleReserva` | `/cuenta/mis-reservas/{reserva}`: comprobante privado | `livewire.perfil.detalle-reserva` |
