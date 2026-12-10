@@ -6,7 +6,7 @@
     - <x-agencias.header />: Identidad de la agencia y navegación en el layout.
     - <x-home.hero />: Banner de la agencia y búsqueda local.
     - <x-home.estado-carga />: Error de consulta y reintento.
-    - <x-home.proximos-viajes />: Paquetes de las próximas salidas disponibles.
+    - <x-home.programaciones />: Carrusel y tarjetas compartidos con el home general.
     - <x-home.banner-destacado />: Promoción configurada en la agencia.
     - <x-home.destinations />: Destinos mejor valorados de la agencia.
     - <x-home.footer />: Contacto y regreso al catálogo general.
@@ -25,9 +25,12 @@
                 :banner="$banner"
             />
 
-            <x-home.proximos-viajes
-                :viajes="$viajes"
-                :agencia="$agencia"
+            <x-home.programaciones
+                :programaciones="$viajes"
+                id="proximos-viajes"
+                titulo="Próximas salidas."
+                :filtrar="true"
+                :filtros="['agencia' => [$agencia['id']]]"
             />
 
             <x-home.banner-destacado :destacado="$destacado" />

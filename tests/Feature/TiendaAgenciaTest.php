@@ -6,6 +6,7 @@ use App\Livewire\Auth\CerrarSesion;
 use App\Livewire\Perfil\Inicio;
 use App\Models\User;
 use App\Models\Viajero;
+use App\Services\HomeService;
 use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
@@ -84,7 +85,7 @@ class TiendaAgenciaTest extends TestCase
 
     public function test_home_del_dominio_es_la_agencia(): void
     {
-        $this->get('http://beachcamp.zarpitravel.com/')->assertOk()->assertSee('BeachCamp')->assertSee('Salida BeachCamp')->assertDontSee('Salida Montaña')->assertSee('/programaciones/201?opcion=301', false);
+        $this->get('http://beachcamp.zarpitravel.com/')->assertOk()->assertSee('BeachCamp')->assertSee('Salida BeachCamp')->assertDontSee('Salida Montaña')->assertSee('/programaciones/salida-beachcamp-201?opcion=301', false);
     }
 
     public function test_destinos_y_resultados_no_mezclan_agencias(): void
@@ -262,5 +263,32 @@ class TiendaAgenciaTest extends TestCase
         $this->get('http://localhost/agencias/beachcamp')->assertNotFound();
         DB::table('agencias')->where('id', 1)->update(['estatus' => 1, 'bloqueada_por_cobranza_at' => now()]);
         $this->get('http://localhost/agencias/beachcamp')->assertNotFound();
+    }
+
+    public function test_los_homes_comparten_carrusel_y_tarjetas_de_ofertas(): void
+    {
+        foreach (['http://localhost/', 'http://localhost/agencias/beachcamp', 'http://beachcamp.zarpitravel.com/'] as $url) {
+            $this->get($url)->assertOk()->assertSee('class="home-programacion-carousel"', false)
+                ->assertSee('class="offer-card"', false)->assertSee('Ver programaciones siguientes')
+                ->assertSee('/programaciones/salida-beachcamp-201?opcion=301', false)
+                ->assertDontSee('class="home-trip-grid"', false);
+        }
+        $this->get('http://localhost/agencias/beachcamp')->assertOk()->assertDontSee('Salida Montaña')
+            ->assertSee('id="proximos-viajes"', false)->assertSee('agencia%5B0%5D=1', false)
+            ->assertSee('No encontramos paquetes o salidas con ese nombre.');
+    }
+
+    public function test_proximas_salidas_conserva_tres_programaciones_distintas_con_cupos(): void
+    {
+        DB::table('paquetes')->insert(['id' => 103, 'agencia_id' => 1, 'nombre' => 'Otra opción', 'paquete_categoria_id' => 1, 'estatus' => 1, 'personas_incluidas' => 2]);
+        DB::table('programacion_paquetes')->insert(['id' => 313, 'programacion_id' => 201, 'paquete_id' => 103, 'precio' => 80, 'estatus' => 1, 'habilitar_ventas' => 1]);
+        foreach ([203, 204, 205, 206] as $id) {
+            DB::table('programaciones')->insert(['id' => $id, 'nombre' => 'Salida '.$id, 'destino_id' => 1, 'paquete_id' => 101, 'estatus' => 1, 'salida_at' => now()->addMonth()->addDays($id - 200), 'fin_at' => now()->addMonth()->addDays($id - 199), 'capacidad_personas' => $id === 203 ? 0 : 50]);
+            DB::table('programacion_paquetes')->insert(['id' => $id + 100, 'programacion_id' => $id, 'paquete_id' => 101, 'precio' => 50, 'estatus' => 1, 'habilitar_ventas' => 1]);
+        }
+        $ofertas = app(HomeService::class)->agencia(1)['proximos_viajes'];
+        $this->assertSame([201, 201, 204, 205], array_column($ofertas, 'id'));
+        $this->assertSame([301, 313, 304, 305], array_column($ofertas, 'oferta_id'));
+        $this->assertSame('Otra opción', $ofertas[1]['nombre_paquete']);
     }
 }

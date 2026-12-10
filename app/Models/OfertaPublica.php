@@ -36,9 +36,10 @@ class OfertaPublica extends Model
             ->where('oferta.habilitar_ventas', true);
     }
 
-    public static function searchStore(string $search = '', array $filters = [], int $perPage = 6, int $page = 1): LengthAwarePaginator
+    // Campos compartidos por tarjetas de home, agencia y resultados; el recurso formatea una sola vez.
+    public static function tarjetas(): Builder
     {
-        $query = self::publicadas()
+        return self::publicadas()
             ->select([
                 'salida.id',
                 'salida.nombre',
@@ -67,6 +68,11 @@ class OfertaPublica extends Model
                 'categoria.slug as categoria',
                 'categoria.nombre as categoria_nombre',
             ]);
+    }
+
+    public static function searchStore(string $search = '', array $filters = [], int $perPage = 6, int $page = 1): LengthAwarePaginator
+    {
+        $query = self::tarjetas();
 
         if (trim($search) !== '') {
             $texto = '%'.strtr(trim($search), ['!' => '!!', '%' => '!%', '_' => '!_']).'%';

@@ -28,7 +28,7 @@
                 if (!carrusel) return;
                 const maximo = Math.max(0, carrusel.scrollWidth - carrusel.clientWidth);
                 if (maximo <= 2) return;
-                const primerSlide = carrusel.querySelector(':scope > li');
+                const primerSlide = Array.from(carrusel.children).find(slide => slide.getBoundingClientRect().width > 0);
                 const espacio = parseFloat(getComputedStyle(carrusel).columnGap) || 0;
                 const paso = (primerSlide?.getBoundingClientRect().width || carrusel.clientWidth) + espacio;
                 const destino = direccion > 0 && carrusel.scrollLeft >= maximo - 2

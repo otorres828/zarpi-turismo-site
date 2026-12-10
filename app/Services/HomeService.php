@@ -2,11 +2,11 @@
 
 namespace App\Services;
 
+use App\Http\Resources\OfertaCardResource;
 use App\Models\OfertaPublica;
 use App\Support\ImagenCatalogo;
 use App\Support\TiendaAgencia;
 use Illuminate\Database\Query\Builder;
-use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\DB;
 
 class HomeService
@@ -120,22 +120,16 @@ class HomeService
     private function proximosViajes(int $agenciaId): array
     {
         $cupos = OfertaPublica::cuposRetenidos();
-        $consulta = OfertaPublica::publicadas()->where('agencias.id', $agenciaId)
+        $consulta = OfertaPublica::tarjetas()->where('agencias.id', $agenciaId)
             ->whereRaw('paquetes.personas_incluidas <= salida.capacidad_personas - ('.$cupos->toSql().')', $cupos->getBindings())
             ->orderBy('salida.salida_at')->orderBy('salida.id');
-        $salidas = (clone $consulta)->distinct()->limit(3)->get(['salida.salida_at', 'salida.id'])->pluck('id');
 
-        return $consulta->whereIn('salida.id', $salidas)->orderBy('oferta.id')->get([
-            'oferta.id', 'oferta.precio', 'oferta.imagen', 'destinos.foto_1', 'destinos.foto_2', 'destinos.foto_3', 'destinos.foto_4',
-            'destinos.foto_5', 'destinos.foto_6', 'destinos.foto_7', 'destinos.foto_8', 'paquetes.nombre as paquete',
-            'paquetes.descripcion', 'paquetes.personas_incluidas', 'salida.id as programacion_id', 'salida.nombre as programacion', 'salida.salida_at', 'salida.fin_at',
-        ])->map(fn ($v) => [
-            'id' => $v->id, 'programacion_id' => $v->programacion_id, 'programacion' => $v->programacion,
-            'paquete' => $v->paquete, 'descripcion' => $v->descripcion, 'precio' => $v->precio, 'personas_incluidas' => $v->personas_incluidas,
-            'salida_at' => Carbon::parse($v->salida_at)->format('d-m-Y'), 'fin_at' => Carbon::parse($v->fin_at)->format('d-m-Y'),
-            'imagen_url' => ImagenCatalogo::url('programaciones', $agenciaId, $v->imagen) ?? ImagenCatalogo::url('destinos', $agenciaId, array_values(array_filter([
-                $v->foto_1, $v->foto_2, $v->foto_3, $v->foto_4, $v->foto_5, $v->foto_6, $v->foto_7, $v->foto_8,
-            ]))[1] ?? null),
-        ])->all();
+        // La selección es de tres salidas distintas, no de tres ofertas de una misma salida.
+        $salidas = (clone $consulta)->select('salida.salida_at', 'salida.id')
+            ->distinct()->limit(3)->get()->pluck('id');
+        $ofertas = $consulta->whereIn('salida.id', $salidas)->orderBy('oferta.id')->get();
+
+        // El mismo recurso alimenta la misma tarjeta del home general de Zarpi.
+        return OfertaCardResource::collection($ofertas)->resolve();
     }
 }

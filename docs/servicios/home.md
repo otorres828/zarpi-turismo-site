@@ -18,3 +18,5 @@ Archivo: [HomeService.php](../../app/Services/HomeService.php). Consulta directa
 Los destinos valorados se calculan con `valoraciones`, se ordenan por promedio, cantidad e ID y se limitan a cuatro. Las próximas salidas utilizan `OfertaPublica::cuposRetenidos()`; esta consulta no crea ni bloquea reservas. `ImagenCatalogo` prepara las URLs; el banner tiene un respaldo relativo al origen configurado del CRM cuando no hay imagen.
 
 `Home` usa este servicio para el catálogo general o, en el dominio de una agencia, para su portada. `HomeAgencia` lo usa en `/agencias/{agencia_slug}` y en su reintento. [Ejemplo detallado de destinos](../logica/dominios.md).
+
+`proximos_viajes` usa el mismo arreglo de tarjetas de `OfertaCardResource` que el home general: `id` identifica la programación y `oferta_id` la oferta. La consulta `OfertaPublica::tarjetas()` comparte los campos; conserva la selección de tres programaciones distintas y sus ofertas con cupos suficientes. Ya no se entrega un formato visual específico para la cuadrícula antigua de agencia.
