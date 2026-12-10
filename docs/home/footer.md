@@ -11,7 +11,9 @@ Las vistas de home, agencia, catálogo, detalle, resultados, legales y perfil no
 
 ## Datos de la agencia
 
-`HomeAgencia::render()` usa `layoutData(['agenciaFooter' => $this->agencia])` para conservar los datos al visitar `/agencias/{agencia_slug}` desde Zarpi. Si `$agenciaFooter` está vacío, el layout lo obtiene de `TiendaAgencia::datos()`: en el dominio propio, el middleware aporta el contexto también en destinos, resultados y cuenta.
+`AppServiceProvider::boot()` registra `HomeLayoutComposer` para `layouts.home`. El composer está en `app/View/Composers/HomeLayoutComposer.php` y entrega `$agenciaDominio` para la cabecera y `$agenciaFooter` para el pie. El layout solo usa estas variables en sus condiciones y componentes, sin bloques `@php` ni llamadas a `TiendaAgencia`. El composer lee el contexto de la petición; no realiza consultas adicionales.
+
+`HomeAgencia::render()` usa `layoutData(['agenciaFooter' => $this->agencia])` para conservar los datos al visitar `/agencias/{agencia_slug}` desde Zarpi. Si `$agenciaFooter` está vacío, `HomeLayoutComposer::compose()` lo obtiene de `TiendaAgencia::datos()`: en el dominio propio, el middleware aporta el contexto también en destinos, resultados y cuenta.
 
 El footer de agencias muestra su nombre y teléfono público. Próximas salidas utiliza el ancla del home o un enlace a resultados filtrados en las demás páginas. El footer general muestra los enlaces institucionales y el correo de Zarpi.
 

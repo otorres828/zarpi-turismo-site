@@ -38,8 +38,8 @@
 
     <div class="zarpi-home home-layout flex min-h-screen flex-col">
 
-        @if (\App\Support\TiendaAgencia::datos())
-            <x-agencias.header :agencia="\App\Support\TiendaAgencia::datos()" />
+        @if ($agenciaDominio)
+            <x-agencias.header :agencia="$agenciaDominio" />
         @else
             <x-home.header />
         @endif
@@ -49,13 +49,6 @@
             {{ $slot }}
 
         </x-layout.content>
-
-        @php
-            // La página de agencia aporta sus datos; el dominio cubre el resto de su tienda.
-            if (empty($agenciaFooter)) {
-                $agenciaFooter = \App\Support\TiendaAgencia::datos();
-            }
-        @endphp
 
         @if (empty($agenciaFooter))
             <x-home.footer />

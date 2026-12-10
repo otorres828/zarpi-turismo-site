@@ -5,6 +5,7 @@ namespace App\Providers;
 use App\Http\Middleware\VerifyLivewireOrigin;
 use App\Listeners\UpdateSessionOnAuth;
 use App\Support\ActionRateLimiter;
+use App\View\Composers\HomeLayoutComposer;
 use Illuminate\Auth\Events\Login;
 use Illuminate\Auth\Events\Logout;
 use Illuminate\Cache\RateLimiting\Limit;
@@ -12,6 +13,7 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Event;
 use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Support\Facades\Route;
+use Illuminate\Support\Facades\View;
 use Illuminate\Support\ServiceProvider;
 use Livewire\Livewire;
 
@@ -30,6 +32,9 @@ class AppServiceProvider extends ServiceProvider
      */
     public function boot(): void
     {
+        // Prepara el contexto de cabecera y footer únicamente para el layout público.
+        View::composer('layouts.home', HomeLayoutComposer::class);
+
         // Protege globalmente las rutas GET web con 300 solicitudes por minuto por usuario autenticado o invitado.
         RateLimiter::for('web-get', function (Request $request) {
             if (! $request->isMethod('GET')) {
