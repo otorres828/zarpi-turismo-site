@@ -14,7 +14,7 @@
 
         <div class="home-account home-desktop-cta">
             @auth
-                <a class="home-login zarpi-perfil" href="{{ route('perfil') }}" wire:navigate
+                <a class="home-login header-profile" href="{{ route('perfil') }}" wire:navigate
                     @if (request()->routeIs('perfil')) aria-current="page" @elseif (request()->routeIs('perfil.*', 'mis-viajeros.index')) aria-current="location" @endif>
                     <span class="material-symbols-outlined" aria-hidden="true">account_circle</span>
                     Mi perfil

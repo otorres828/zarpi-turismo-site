@@ -1,10 +1,10 @@
-/* Cabecera de la plataforma Zarpi. */
-.zarpi-header { background: #fff; border-bottom: 1px solid #dde6ef; }
-.zarpi-header .home-nav { min-height: 76px; gap: clamp(14px, 2vw, 30px); }
-.zarpi-header .home-brand { flex-shrink: 0; }
-.zarpi-header .home-logo { width: 150px; }
-.zarpi-header .home-links { margin-inline-start: auto; gap: clamp(4px, 1vw, 16px); }
-.zarpi-header .home-links a {
+/* Cabeceras públicas de Zarpi y agencias: misma alineación y navegación. */
+:is(.zarpi-header, .agency-header) { background: #fff; border-bottom: 1px solid #dde6ef; }
+:is(.zarpi-header, .agency-header) .home-nav { min-height: 76px; gap: clamp(14px, 2vw, 30px); }
+:is(.zarpi-header, .agency-header) .home-brand { flex-shrink: 0; }
+:is(.zarpi-header, .agency-header) .home-logo { width: 150px; }
+:is(.zarpi-header, .agency-header) .home-links { margin-inline-start: auto; gap: clamp(4px, 1vw, 16px); }
+:is(.zarpi-header, .agency-header) .home-links a {
     position: relative;
     display: inline-flex;
     align-items: center;
@@ -15,9 +15,9 @@
     font-weight: 650;
     white-space: nowrap;
 }
-.zarpi-header .home-links a:hover { color: #075ea6; background: #f3f8fc; }
-.zarpi-header .home-links a[aria-current] { color: #075ea6; }
-.zarpi-header .home-links a[aria-current]::after {
+:is(.zarpi-header, .agency-header) .home-links a:hover { color: #075ea6; background: #f3f8fc; }
+:is(.zarpi-header, .agency-header) .home-links a[aria-current] { color: #075ea6; }
+:is(.zarpi-header, .agency-header) .home-links a[aria-current]::after {
     content: "";
     position: absolute;
     inset: auto 9px 2px;
@@ -25,9 +25,9 @@
     border-radius: 3px;
     background: var(--orange);
 }
-.zarpi-header .home-account { gap: 16px; padding-inline-start: 20px; border-inline-start: 1px solid #dce5ef; }
-.zarpi-header .home-login { display: inline-flex; align-items: center; min-height: 44px; white-space: nowrap; }
-.zarpi-header .zarpi-perfil {
+:is(.zarpi-header, .agency-header) .home-account { gap: 16px; padding-inline-start: 20px; border-inline-start: 1px solid #dce5ef; }
+:is(.zarpi-header, .agency-header) .home-login { display: inline-flex; align-items: center; min-height: 44px; white-space: nowrap; }
+:is(.zarpi-header, .agency-header) .header-profile {
     gap: 8px;
     padding-inline: 14px;
     border: 1px solid #cfdfee;
@@ -35,23 +35,29 @@
     background: #f4f8fd;
     color: #173e68;
 }
-.zarpi-header .zarpi-perfil:is(:hover, [aria-current]) { border-color: #89b7dd; background: #e8f3ff; color: #075ea6; }
-.zarpi-perfil .material-symbols-outlined { font-size: 20px; }
+:is(.zarpi-header, .agency-header) .header-profile:is(:hover, [aria-current]) { border-color: #89b7dd; background: #e8f3ff; color: #075ea6; }
+.header-profile .material-symbols-outlined { font-size: 20px; }
 
 @media (min-width: 641px) {
-    .zarpi-header .home-account { display: flex; }
+    :is(.zarpi-header, .agency-header) .home-account { display: flex; }
 }
 @media (min-width: 641px) and (max-width: 1023px) {
-    .zarpi-header .home-nav {
+    :is(.zarpi-header, .agency-header) .home-nav {
         display: grid;
         grid-template-columns: 1fr auto;
         gap: 0 16px;
         padding-top: 8px;
     }
-    .zarpi-header .home-links { grid-column: 1 / -1; grid-row: 2; margin: 0; justify-content: center; }
-    .zarpi-header .home-account { grid-column: 2; grid-row: 1; border: 0; padding: 0; }
+    :is(.zarpi-header, .agency-header) .home-links { grid-column: 1 / -1; grid-row: 2; margin: 0; justify-content: center; }
+    :is(.zarpi-header, .agency-header) .home-account { grid-column: 2; grid-row: 1; border: 0; padding: 0; }
 }
 @media (max-width: 640px) {
-    .zarpi-header .home-nav { min-height: 60px; padding-block: 8px; }
-    .zarpi-header .home-logo { width: 126px; }
+    :is(.zarpi-header, .agency-header) .home-nav { min-height: 60px; padding-block: 8px; }
+    :is(.zarpi-header, .agency-header) .home-logo { width: 126px; }
+}
+
+/* El logo propio conserva su proporción dentro de la misma altura de cabecera. */
+.agency-header .home-agency-brand { width: 190px; max-height: 64px; object-position: left center; }
+@media (max-width: 640px) {
+    .agency-header .home-agency-brand { width: 150px; max-height: 50px; }
 }
