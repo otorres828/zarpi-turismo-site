@@ -3,19 +3,27 @@
 namespace App\View\Composers;
 
 use App\Support\TiendaAgencia;
+use Illuminate\Support\Facades\DB;
 use Illuminate\View\View;
 
 class HomeLayoutComposer
 {
     public function compose(View $view): void
     {
-        // El middleware ya resolvió el dominio; aquí solo leemos su contexto, sin consultar la base.
+        // El middleware ya resolvió la agencia del dominio actual.
         $agenciaDominio = TiendaAgencia::datos();
-        $agenciaFooter = $view->getData()['agenciaFooter'] ?? null;
+        $agenciaFooter = $agenciaDominio;
 
-        // HomeAgencia aporta su agencia también cuando se visita desde el dominio de Zarpi.
-        if (empty($agenciaFooter)) {
-            $agenciaFooter = $agenciaDominio;
+        // Desde Zarpi, la ruta por slug necesita el contacto de la agencia visitada.
+        // Consultamos solo sus datos públicos, sin cargar otra vez el catálogo completo.
+        if ($agenciaFooter === null && request()->routeIs('agencias.show')) {
+            $agencia = DB::table('agencias')
+                ->where('slug', request()->route('agencia_slug'))
+                ->where('estatus', 1)
+                ->whereNull('bloqueada_por_cobranza_at')
+                ->first(['id', 'nombre', 'telefono_publico']);
+
+            $agenciaFooter = $agencia ? (array) $agencia : null;
         }
 
         $view->with([
