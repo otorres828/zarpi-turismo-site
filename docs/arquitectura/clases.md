@@ -58,3 +58,5 @@ El funcionamiento de cada pieza está en [Dominios](../logica/dominios.md) y [So
 `CategoriaExperiencias`, `PoliticasEmpresa` y `Viajes\ConsultarViaje` conservan clases, pero no tienen rutas de página en los archivos actuales. Las clases `Checkout\PasajerosReserva`, `Checkout\PagoReserva`, `Checkout\PendienteReserva`, `Components\SearchForm`, `Components\PasajerosLista` y `Viajes\DetalleModal` del flujo documentado anteriormente ya no existen.
 
 También quedan vistas de demostración de ayuda, pago y pasajes. Su existencia no registra rutas ni completa una compra. No existe la ruta `trip`, el alias `/home` ni el detalle antiguo bajo `/agencias/{agencia_id}/programaciones/...`.
+
+La revisión de métodos de los 18 modelos, incluidas las llamadas implícitas de Laravel, está en [Limpieza de modelos](limpieza-modelos.md).

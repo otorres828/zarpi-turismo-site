@@ -28,7 +28,7 @@ No se selecciona una conexión distinta por agencia. Todas las consultas usan la
 
 ## Cuenta y aislamiento
 
-El guard `web` autentica `User`. Las rutas de cuenta usan `auth:web`. Los viajeros se obtienen desde la relación del usuario y, en una tienda, se filtran por asociación o reserva histórica. Las reservas parten de la relación del usuario y añaden agencia cuando corresponde. El comprobante vuelve a consultar la propiedad en cada render.
+El guard `web` autentica `User`. Las rutas de cuenta usan `auth:web`. Los viajeros se obtienen desde la relación del usuario y se filtran por su origen: `agencia_id` nulo en Zarpi o el ID de la tienda actual. Una reserva histórica no cambia ese origen. Las reservas parten de la relación del usuario y añaden agencia cuando corresponde. El comprobante vuelve a consultar la propiedad en cada render.
 
 `PersonalData` normaliza documento y teléfono y crea hashes HMAC para búsquedas; los casts de los modelos cifran los valores sensibles. Cambiar claves de cifrado o hash no es parte de un cambio de dominio.
 
@@ -47,3 +47,5 @@ El guard `web` autentica `User`. Las rutas de cuenta usan `auth:web`. Los viajer
 Los servicios HTTP de reserva, pasajeros y cupones siguen en el repositorio, pero las rutas de checkout antiguas no están registradas. El botón de continuación del resumen turístico está comentado y la rama de viajeros referencia un componente inexistente. La selección de ofertas funciona como borrador; el pago turístico completo no está implementado.
 
 La suite actual es `tests/Feature/TiendaAgenciaTest.php`. No se conservan las antiguas pruebas de terminales, checkout o cupones que citaba la documentación anterior; no se atribuye cobertura actual a esos nombres.
+
+La [revisión de métodos de modelos](limpieza-modelos.md) documenta los métodos sin consumidores eliminados y las relaciones, accesores y hooks que siguen siendo necesarios.

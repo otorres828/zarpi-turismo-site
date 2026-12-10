@@ -19,7 +19,7 @@
     <meta name="csrf-token" content="{{ csrf_token() }}">
     <meta name="description" content="Compara y reserva viajes en autobús y carro por puesto por Venezuela.">
 
-    <link rel="icon" href="{{ asset('favicon.ico') }}" sizes="64x64">
+    <x-layout.header.favicon />
 
     <title>Rodando | @yield('title', isset($title) ? str($title)->before(' |')->toString() : 'Viaja por Venezuela')</title>
 

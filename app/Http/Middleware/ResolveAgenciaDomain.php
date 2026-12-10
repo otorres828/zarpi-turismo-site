@@ -41,6 +41,7 @@ class ResolveAgenciaDomain
             'logo_url' => $logo,
             'logo_header_url' => ImagenCatalogo::url('logos', $agencia->id, $agencia->logo_header) ?? $logo,
             'logo_footer_url' => ImagenCatalogo::url('logos', $agencia->id, $agencia->logo_footer) ?? $logo,
+            'favicon_url' => ImagenCatalogo::url('logos', $agencia->id, $agencia->favicon),
             'telefono_publico' => $agencia->telefono_publico,
             'colores_sidebar' => $agencia->colores_sidebar,
         ]);

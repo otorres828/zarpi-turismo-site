@@ -26,7 +26,7 @@ class TiendaAgenciaTest extends TestCase
         $this->withoutVite();
         config(['tiendas.platform_hosts' => ['localhost'], 'session.driver' => 'array']);
         foreach ([
-            'agencias' => 'nombre slug dominio logo logo_header logo_footer telefono_publico sidebar_fondo sidebar_texto sidebar_activo sidebar_texto_activo estatus bloqueada_por_cobranza_at politicas terminos',
+            'agencias' => 'nombre slug dominio logo logo_header logo_footer favicon telefono_publico sidebar_fondo sidebar_texto sidebar_activo sidebar_texto_activo estatus bloqueada_por_cobranza_at politicas terminos',
             'destinos' => 'agencia_id nombre estado estatus foto_1 foto_2 foto_3 foto_4 foto_5 foto_6 foto_7 foto_8',
             'paquete_categorias' => 'nombre slug icono orden',
             'paquetes' => 'agencia_id nombre paquete_categoria_id estatus personas_incluidas dias noches descripcion requisitos recomendaciones politicas edad_minima_meses edad_maxima_meses permite_ninos permite_infantes permite_infante_gratis edad_maxima_infante_meses edad_maxima_nino_meses edad_maxima_gratis_meses max_infantes_gratis condiciones_infantes extras_json duracion_minutos',
@@ -400,6 +400,29 @@ class TiendaAgenciaTest extends TestCase
             ->assertSee('--footer-fondo: #142F54;', false)
             ->assertSee('--footer-texto: #DCE8F8;', false)
             ->assertDontSee('--footer-logo-invert:', false);
+    }
+
+    public function test_favicon_personalizado_se_usa_solo_en_su_dominio(): void
+    {
+        $agencia = DB::table('agencias')->where('id', 1);
+        $agencia->update(['favicon' => 'favicon-beachcamp.ico']);
+        DB::table('agencias')->where('id', 2)->update(['favicon' => 'favicon-montana.webp']);
+
+        $tienda = 'http://beachcamp.zarpitravel.com';
+        foreach (['/', '/iniciar-sesion', '/programaciones/201?opcion=301'] as $ruta) {
+            $this->get($tienda.$ruta)->assertOk()
+                ->assertSee('/logos/1/favicon-beachcamp.ico"', false)
+                ->assertDontSee('/favicon.ico"', false)
+                ->assertDontSee('favicon-montana.webp', false);
+        }
+        $this->get('http://montana.com/')->assertOk()
+            ->assertSee('/logos/2/favicon-montana.webp"', false)->assertDontSee('favicon-beachcamp.ico', false);
+        $this->get('http://localhost/agencias/beachcamp')->assertOk()
+            ->assertSee('/favicon.ico"', false)->assertDontSee('favicon-beachcamp.ico', false);
+
+        $agencia->update(['favicon' => null]);
+        $this->get($tienda.'/')->assertOk()
+            ->assertSee('/favicon.ico"', false)->assertDontSee('favicon-beachcamp.ico', false);
     }
 
     public function test_logos_de_agencia_se_muestran_en_su_seccion_y_tienen_respaldo(): void
