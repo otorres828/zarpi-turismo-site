@@ -26,12 +26,14 @@
             </nav>
 
             <nav class="home-footer-group" aria-label="Información de la agencia">
-                <h2>{{ $agencia['nombre'] ?? 'Agencia' }}</h2>
-                <a href="https://zarpitravel.com" wire:navigate>Volver a Zarpi Travel</a>
+                <h2>Información legal</h2>
+                <a href="{{ route('terminos-condiciones') }}" wire:navigate>Términos y condiciones</a>
+                <a href="{{ route('politicas-privacidad') }}" wire:navigate>Política de privacidad</a>
             </nav>
         </div>
 
         <div class="home-footer-base">
+            <a href="https://zarpitravel.com">Volver a Zarpi Travel</a>
             <small>© {{ now()->year }} {{ $agencia['nombre'] }}. Todos los derechos reservados.</small>
             @if ($agencia['telefono_publico'] ?? null)
                 <a href="tel:{{ preg_replace('/[^+0-9]/', '', $agencia['telefono_publico']) }}">

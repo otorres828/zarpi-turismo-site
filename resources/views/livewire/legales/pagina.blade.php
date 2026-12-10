@@ -1,6 +1,6 @@
 {{--
-    INFORMACIÓN INSTITUCIONAL DE ZARPI TRAVEL
-    Muestra el documento publicado por el administrador dentro de la navegación general.
+    INFORMACIÓN PÚBLICA Y LEGAL
+    Muestra el documento de Zarpi o de la agencia según el dominio de entrada.
 --}}
 @section('title', $titulo)
 @push('styles')
@@ -14,6 +14,8 @@
             <h1>{{ $titulo }}</h1>
             @if (filled($contenido))
                 <div class="legal-copy">{!! $contenido !!}</div>
+            @elseif ($esDocumentoAgencia)
+                <p>Este documento aún no está disponible. Contacta con la agencia para solicitar una copia.</p>
             @else
                 <p>No pudimos cargar este documento. Intenta de nuevo o solicita una copia a <a href="mailto:contacto@zarpitravel.com">contacto@zarpitravel.com</a>.</p>
             @endif

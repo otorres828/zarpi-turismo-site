@@ -25,7 +25,7 @@ class TiendaAgenciaTest extends TestCase
         $this->withoutVite();
         config(['tiendas.platform_hosts' => ['localhost'], 'session.driver' => 'array']);
         foreach ([
-            'agencias' => 'nombre slug dominio logo telefono_publico sidebar_fondo sidebar_texto sidebar_activo sidebar_texto_activo estatus bloqueada_por_cobranza_at politicas',
+            'agencias' => 'nombre slug dominio logo telefono_publico sidebar_fondo sidebar_texto sidebar_activo sidebar_texto_activo estatus bloqueada_por_cobranza_at politicas terminos',
             'destinos' => 'agencia_id nombre estado estatus foto_1 foto_2 foto_3 foto_4 foto_5 foto_6 foto_7 foto_8',
             'paquete_categorias' => 'nombre slug icono orden',
             'paquetes' => 'agencia_id nombre paquete_categoria_id estatus personas_incluidas dias noches descripcion requisitos recomendaciones politicas edad_minima_meses edad_maxima_meses permite_ninos permite_infantes permite_infante_gratis edad_maxima_infante_meses edad_maxima_nino_meses edad_maxima_gratis_meses max_infantes_gratis condiciones_infantes extras_json duracion_minutos',
@@ -43,6 +43,7 @@ class TiendaAgenciaTest extends TestCase
             'banner_tops' => 'agencia_id principal estatus titulo subtitulo imagen',
             'banners_destacados' => 'agencia_id principal estatus programacion_paquete_id titulo_resaltado color_titulo_resaltado titulo subtitulo precio titulo_boton link imagen',
             'valoraciones' => 'programacion_id puntuacion',
+            'paginas_legales' => 'slug contenido_publico',
         ] as $name => $columns) {
             Schema::create($name, function (Blueprint $table) use ($columns) {
                 $table->id();
@@ -419,5 +420,31 @@ class TiendaAgenciaTest extends TestCase
                 ->assertDontSee('class="home-destination-grid"', false);
         }
         $this->get('http://localhost/')->assertOk()->assertSee('id="destinos-carrusel"', false);
+    }
+
+    public function test_documentos_legales_seleccionan_contenido_segun_dominio(): void
+    {
+        DB::table('agencias')->where('id', 1)->update(['terminos' => '<p>Términos BeachCamp</p>', 'politicas' => '<p>Políticas BeachCamp</p>']);
+        DB::table('agencias')->where('id', 2)->update(['terminos' => '<p>Términos Montaña</p>', 'politicas' => '<p>Políticas Montaña</p>']);
+        foreach (['terminos-condiciones' => 'Términos', 'politicas-privacidad' => 'Políticas', 'sobre-nosotros' => 'Acerca de'] as $ruta => $texto) {
+            DB::table('paginas_legales')->insert(['slug' => $ruta, 'contenido_publico' => '<p>'.$texto.' Zarpi</p>']);
+            $this->get('http://localhost/'.$ruta)->assertOk()->assertSee('<p>'.$texto.' Zarpi</p>', false)
+                ->assertDontSee('<p>'.$texto.' BeachCamp</p>', false);
+            if ($ruta === 'sobre-nosotros') {
+                $this->get('http://beachcamp.zarpitravel.com/'.$ruta)->assertOk()->assertSee('<p>Acerca de Zarpi</p>', false);
+
+                continue;
+            }
+            foreach (['beachcamp.zarpitravel.com' => 'BeachCamp', 'montana.com' => 'Montaña'] as $host => $agencia) {
+                $this->get('http://'.$host.'/'.$ruta)->assertOk()->assertSee('<p>'.$texto.' '.$agencia.'</p>', false)
+                    ->assertDontSee('<p>'.$texto.' Zarpi</p>', false);
+            }
+        }
+        DB::table('agencias')->where('id', 1)->update(['terminos' => null, 'politicas' => '']);
+        foreach (['terminos-condiciones', 'politicas-privacidad'] as $ruta) {
+            $this->get('http://beachcamp.zarpitravel.com/'.$ruta)->assertOk()
+                ->assertSee('Contacta con la agencia')->assertDontSee('<p>Términos Zarpi</p>', false)
+                ->assertDontSee('<p>Políticas Zarpi</p>', false);
+        }
     }
 }
