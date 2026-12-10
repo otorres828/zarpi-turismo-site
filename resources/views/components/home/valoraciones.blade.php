@@ -18,8 +18,8 @@
                     @foreach ($valoraciones as $valoracion)
                         <li class="home-review" wire:key="valoracion-{{ $valoracion['id'] }}">
                             <div class="home-review-top">
-                                <span class="material-symbols-outlined home-review-quote" aria-hidden="true">format_quote</span>
-                                <span class="home-review-score" aria-label="{{ $valoracion['puntuacion'] }} de 5 estrellas"><span aria-hidden="true">★</span> {{ number_format($valoracion['puntuacion'], 1) }} <small>/ 5</small></span>
+                                <span class="home-review-stars" aria-hidden="true" style="--rating: {{ $valoracion['puntuacion'] * 20 }}%;">★★★★★</span>
+                                <span class="home-review-score" aria-label="{{ $valoracion['puntuacion'] }} de 5 estrellas">{{ number_format($valoracion['puntuacion'], 1) }} <small>/ 5</small></span>
                             </div>
                             @if (filled($valoracion['comentario']))
                                 <blockquote>{{ $valoracion['comentario'] }}</blockquote>
