@@ -112,7 +112,8 @@ class HomeService
         ];
     }
 
-    // Opiniones de esta agencia: primero las mejor puntuadas y, en empates, las más recientes.
+    // Puntuación general de esta agencia (3 a 5), sin utilizar puntuaciones de guías.
+    // Primero las mejor puntuadas y, en empates, las más recientes.
     private function mejoresValoraciones(int $agenciaId): array
     {
         return DB::table('valoraciones')
@@ -120,7 +121,7 @@ class HomeService
             ->join('destinos', 'destinos.id', '=', 'programaciones.destino_id')
             ->leftJoin('users', 'users.id', '=', 'valoraciones.usuario_id')
             ->where('destinos.agencia_id', $agenciaId)
-            ->whereBetween('valoraciones.puntuacion', [1, 5])
+            ->whereBetween('valoraciones.puntuacion', [3, 5])
             ->orderByDesc('valoraciones.puntuacion')
             ->orderByDesc('valoraciones.created_at')
             ->orderByDesc('valoraciones.id')
