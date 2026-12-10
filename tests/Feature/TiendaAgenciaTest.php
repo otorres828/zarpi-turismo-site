@@ -43,7 +43,7 @@ class TiendaAgenciaTest extends TestCase
             'banner_tops' => 'agencia_id principal estatus titulo subtitulo imagen',
             'banners_destacados' => 'agencia_id principal estatus programacion_paquete_id titulo_resaltado color_titulo_resaltado titulo subtitulo precio titulo_boton link imagen',
             'valoraciones' => 'programacion_id puntuacion',
-            'paginas_legales' => 'slug contenido_publico',
+            'paginas_legales' => 'slug contenido',
         ] as $name => $columns) {
             Schema::create($name, function (Blueprint $table) use ($columns) {
                 $table->id();
@@ -427,7 +427,7 @@ class TiendaAgenciaTest extends TestCase
         DB::table('agencias')->where('id', 1)->update(['terminos' => '<p>Términos BeachCamp</p>', 'politicas' => '<p>Políticas BeachCamp</p>']);
         DB::table('agencias')->where('id', 2)->update(['terminos' => '<p>Términos Montaña</p>', 'politicas' => '<p>Políticas Montaña</p>']);
         foreach (['terminos-condiciones' => 'Términos', 'politicas-privacidad' => 'Políticas', 'sobre-nosotros' => 'Acerca de'] as $ruta => $texto) {
-            DB::table('paginas_legales')->insert(['slug' => $ruta, 'contenido_publico' => '<p>'.$texto.' Zarpi</p>']);
+            DB::table('paginas_legales')->insert(['slug' => $ruta, 'contenido' => '<p>'.$texto.' Zarpi</p>']);
             $this->get('http://localhost/'.$ruta)->assertOk()->assertSee('<p>'.$texto.' Zarpi</p>', false)
                 ->assertDontSee('<p>'.$texto.' BeachCamp</p>', false);
             if ($ruta === 'sobre-nosotros') {

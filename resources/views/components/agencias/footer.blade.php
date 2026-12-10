@@ -29,11 +29,11 @@
                 <h2>Información legal</h2>
                 <a href="{{ route('terminos-condiciones') }}" wire:navigate>Términos y condiciones</a>
                 <a href="{{ route('politicas-privacidad') }}" wire:navigate>Política de privacidad</a>
+                <a href="https://zarpitravel.com">Visitar Zarpi Travel</a>
             </nav>
         </div>
 
         <div class="home-footer-base">
-            <a href="https://zarpitravel.com">Volver a Zarpi Travel</a>
             <small>© {{ now()->year }} {{ $agencia['nombre'] }}. Todos los derechos reservados.</small>
             @if ($agencia['telefono_publico'] ?? null)
                 <a href="tel:{{ preg_replace('/[^+0-9]/', '', $agencia['telefono_publico']) }}">

@@ -45,7 +45,7 @@ class PaginaLegal extends Component
             // Un documento vacío de agencia no se sustituye por el de la plataforma.
             $contenido = $esDocumentoAgencia
                 ? Agencia::query()->whereKey(TiendaAgencia::id())->value($campoAgencia)
-                : DB::table('paginas_legales')->where('slug', $this->pagina)->value('contenido_publico');
+                : DB::table('paginas_legales')->where('slug', $this->pagina)->value('contenido');
         } catch (QueryException $exception) {
             report($exception);
             $contenido = null;

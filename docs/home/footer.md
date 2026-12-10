@@ -31,4 +31,4 @@ El contenedor principal del layout tiene las clases `zarpi-home home-layout` y o
 
 El footer general muestra la identidad de Zarpi y el de agencia muestra su propia identidad. Los footers no crean reservas ni cambian el dominio por sí mismos. `TiendaAgenciaTest` comprueba una sola instancia por página, contacto de agencia y ausencia en login y registro.
 
-La columna Información legal reúne Términos y condiciones y Política de privacidad, con la misma estructura de enlaces del footer general. Volver a Zarpi Travel aparece en la franja inferior.
+La columna Información legal reúne Términos y condiciones y Política de privacidad, con la misma estructura de enlaces del footer general. Visitar Zarpi Travel enlaza a `https://zarpitravel.com` debajo de los enlaces legales.
