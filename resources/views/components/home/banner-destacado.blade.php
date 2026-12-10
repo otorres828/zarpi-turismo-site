@@ -21,7 +21,7 @@
                         <p class="home-featured-description">{{ $destacado['subtitulo'] }}</p>
                     @endif
                     @if (isset($destacado['precio']))
-                        <p class="home-featured-price">USD {{ number_format((float) $destacado['precio'], 2) }}</p>
+                        <p class="home-featured-price">{{ $destacado['precio']}}</p>
                     @endif
                     @if ($destacado['link'] ?? null)
                         <a class="home-button" href="{{ $destacado['link'] }}"

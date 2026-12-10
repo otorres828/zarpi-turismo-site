@@ -5,7 +5,7 @@
     Componentes utilizados:
     - <x-home.header /> o <x-agencias.header />: Navegación según el dominio.
     - <x-layout.content />: Contenedor del contenido del home.
-    - <x-home.footer />: Pie compartido con el contacto de la agencia cuando corresponde.
+    - <x-home.footer /> o <x-agencias.footer />: Pie independiente según el contexto.
 --}}
 
 <!DOCTYPE html>
@@ -50,7 +50,18 @@
 
         </x-layout.content>
 
-        <x-home.footer :agencia="$agenciaFooter ?? \App\Support\TiendaAgencia::datos() ?? []" />
+        @php
+            // La página de agencia aporta sus datos; el dominio cubre el resto de su tienda.
+            if (empty($agenciaFooter)) {
+                $agenciaFooter = \App\Support\TiendaAgencia::datos();
+            }
+        @endphp
+
+        @if (empty($agenciaFooter))
+            <x-home.footer />
+        @else
+            <x-agencias.footer :agencia="$agenciaFooter" />
+        @endif
 
     </div>
 
