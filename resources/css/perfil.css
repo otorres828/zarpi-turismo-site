@@ -250,6 +250,19 @@
 .comprobante-condiciones p { white-space: pre-line; }
 
 @media (max-width: 760px) {
+    /* Los filtros se deslizan en una fila sin empujar el listado hacia abajo. */
+    .reservas-filtro {
+        flex-wrap: nowrap;
+        max-width: 100%;
+        overflow-x: auto;
+        overscroll-behavior-x: contain;
+        padding: 2px 2px 6px;
+        scrollbar-width: thin;
+    }
+    .reservas-filtro button {
+        flex: 0 0 auto;
+        white-space: nowrap;
+    }
     .viajero-container { grid-template-columns: minmax(0, 1fr); gap: 24px; }
     .viajero-container > .cuenta-sidebar { display: none; }
 }
