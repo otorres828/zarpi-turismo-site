@@ -20,6 +20,7 @@
         <x-home.estado-carga :mensaje="$errorCarga" />
 
         @if ($agencia && !$errorCarga)
+        
             <x-home.hero
                 :agencia="$agencia"
                 :banner="$banner"

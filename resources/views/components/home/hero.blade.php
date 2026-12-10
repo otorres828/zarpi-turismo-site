@@ -71,7 +71,8 @@
 
     <div class="home-container home-hero-content">
 
-        <p class="home-eyebrow">{{ $agencia['nombre'] ?? 'EXPERIENCIAS PARA RECORDAR' }}</p>
+        <p class="home-eyebrow">EXPERIENCIAS PARA RECORDAR</p>
+        
         @if ($agencia)
             <h1 id="hero-title" class="home-agency-title">{{ $banner['titulo'] ?? 'Tu próxima aventura empieza aquí.' }}</h1>
             <p class="home-hero-description">{{ $banner['subtitulo'] ?? 'Descubre nuestras próximas salidas y elige tu experiencia.' }}</p>
