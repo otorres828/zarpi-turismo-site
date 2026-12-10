@@ -4,6 +4,8 @@ namespace Tests\Feature;
 
 use App\Livewire\Auth\CerrarSesion;
 use App\Livewire\Perfil\Inicio;
+use App\Models\BannerDestacado;
+use App\Models\OfertaPublica;
 use App\Models\User;
 use App\Models\Viajero;
 use App\Services\HomeService;
@@ -59,6 +61,17 @@ class TiendaAgenciaTest extends TestCase
             DB::table('programaciones')->insert(['id' => 200 + $id, 'nombre' => 'Salida '.$name, 'destino_id' => $id, 'paquete_id' => 100 + $id, 'estatus' => 1, 'salida_at' => now()->addMonth(), 'fin_at' => now()->addMonth()->addDay(), 'capacidad_personas' => 50]);
             DB::table('programacion_paquetes')->insert(['id' => 300 + $id, 'programacion_id' => 200 + $id, 'paquete_id' => 100 + $id, 'precio' => 50 * $id, 'estatus' => 1, 'habilitar_ventas' => 1]);
         }
+    }
+
+    private function destacado(array $atributos = []): BannerDestacado
+    {
+        return BannerDestacado::create(array_replace([
+            'agencia_id' => 1, 'principal' => 1, 'estatus' => 1,
+            'titulo_resaltado' => 'OFERTA EXCLUSIVA', 'color_titulo_resaltado' => '#FFD43B',
+            'titulo' => 'Destino destacado de prueba', 'subtitulo' => 'Una experiencia especial.',
+            'precio' => 150, 'titulo_boton' => 'Conocer destino', 'link' => 'https://example.com/destino',
+            'imagen' => 'destacado.webp',
+        ], $atributos));
     }
 
     private function usuario(int $id = 1): User
@@ -290,5 +303,55 @@ class TiendaAgenciaTest extends TestCase
         $this->assertSame([201, 201, 204, 205], array_column($ofertas, 'id'));
         $this->assertSame([301, 313, 304, 305], array_column($ofertas, 'oferta_id'));
         $this->assertSame('Otra opción', $ofertas[1]['nombre_paquete']);
+    }
+
+    public function test_banner_destacado_muestra_los_atributos_sobre_la_imagen_despues_de_salidas(): void
+    {
+        $this->destacado();
+        $this->get('http://localhost/agencias/beachcamp')->assertOk()
+            ->assertSeeInOrder(['id="proximos-viajes"', 'class="home-featured-banner"', 'Destino destacado de prueba', 'id="destinos"'], false)
+            ->assertSee('OFERTA EXCLUSIVA')->assertSee('Una experiencia especial.')->assertSee('USD 150.00')
+            ->assertSee('color: #FFD43B;', false)->assertSee('Conocer destino')
+            ->assertSee('/banners_destacados/1/destacado.webp', false)
+            ->assertSee('href="https://example.com/destino"', false);
+        $this->get('http://beachcamp.zarpitravel.com/')->assertOk()->assertSee('class="home-featured-banner"', false);
+        $this->get('http://localhost/')->assertOk()->assertDontSee('class="home-featured-banner"', false);
+    }
+
+    public function test_banner_con_oferta_usa_nombre_de_programacion_y_enlace_a_su_opcion(): void
+    {
+        $banner = $this->destacado(['titulo' => null, 'programacion_paquete_id' => 301]);
+        $this->assertInstanceOf(OfertaPublica::class, $banner->oferta);
+        $this->assertSame(301, $banner->oferta->getKey());
+        $this->get('http://beachcamp.zarpitravel.com/')->assertOk()
+            ->assertSeeInOrder(['class="home-featured-banner"', '<h2>Salida BeachCamp</h2>', 'id="destinos"'], false)
+            ->assertSee('href="http://beachcamp.zarpitravel.com/programaciones/salida-beachcamp-201?opcion=301"', false)
+            ->assertDontSee('https://example.com/destino');
+    }
+
+    public function test_banner_no_publica_una_oferta_ajena_o_desactivada(): void
+    {
+        $banner = $this->destacado(['programacion_paquete_id' => 302]);
+        $this->get('http://localhost/agencias/beachcamp')->assertOk()->assertDontSee('class="home-featured-banner"', false);
+        $banner->update(['programacion_paquete_id' => 301]);
+        DB::table('programacion_paquetes')->where('id', 301)->update(['habilitar_ventas' => 0]);
+        $this->get('http://localhost/agencias/beachcamp')->assertOk()->assertDontSee('class="home-featured-banner"', false);
+    }
+
+    public function test_banner_exige_agencia_principal_y_estado_activo(): void
+    {
+        $banner = $this->destacado();
+        foreach ([['agencia_id' => 2, 'principal' => 1, 'estatus' => 1], ['agencia_id' => 1, 'principal' => 0, 'estatus' => 1], ['agencia_id' => 1, 'principal' => 1, 'estatus' => 2]] as $estado) {
+            $banner->update($estado);
+            $this->get('http://localhost/agencias/beachcamp')->assertOk()->assertDontSee('class="home-featured-banner"', false);
+        }
+    }
+
+    public function test_banner_descarta_enlaces_y_colores_inseguros_y_escapa_sus_textos(): void
+    {
+        $this->destacado(['link' => 'javascript:alert(1)', 'color_titulo_resaltado' => 'red; background: url(https://example.com)', 'titulo' => '<script>alert(1)</script>']);
+        $page = $this->get('http://localhost/agencias/beachcamp')->assertOk()->assertSee('class="home-featured-banner"', false)
+            ->assertSee('&lt;script&gt;alert(1)&lt;/script&gt;', false)->assertDontSee('href="javascript:', false)
+            ->assertDontSee('style="color: red;', false);
     }
 }

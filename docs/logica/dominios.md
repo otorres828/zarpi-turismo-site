@@ -142,7 +142,7 @@ public function mount(HomeService $catalogo): void
 
 ### 8. Limitar la consulta en HomeService
 
-Archivos: [app/Services/HomeService.php:16](../../app/Services/HomeService.php#L16) y [app/Services/HomeService.php:35](../../app/Services/HomeService.php#L35).
+Archivos: [app/Services/HomeService.php:17](../../app/Services/HomeService.php#L17) y [app/Services/HomeService.php:36](../../app/Services/HomeService.php#L36).
 
 ```php
 return DB::table('agencias')

@@ -37,6 +37,7 @@ Revisado el 9 de diciembre de 2026. El registro efectivo está en [web.php](../.
 
 - `OfertaPublica`: consulta de ofertas, salidas, paquetes, categorías, destinos y agencias; no requiere un modelo individual para cada tabla unida.
 - `PaqueteCategoria`: catálogo de categorías.
+- `BannerDestacado`: promoción principal y activa de una agencia; relación con la oferta publicada y contenido superpuesto a su imagen.
 - `User`, `Viajero`: cuentas, relaciones y datos personales.
 - `Reserva`, `ReservaPaquete`, `Pasaje`, `PagoReserva`, `TipoCambio`: lectura del historial y comprobantes existentes.
 - `ModelHelper`: base y constantes compartidas.

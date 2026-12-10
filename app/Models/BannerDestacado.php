@@ -28,7 +28,6 @@ class BannerDestacado extends ModelHelper
 
     protected $hidden = ['agencia_id', 'created_at', 'updated_at'];
 
-
     protected function casts(): array
     {
         return [
@@ -40,10 +39,14 @@ class BannerDestacado extends ModelHelper
         ];
     }
 
-    public function oferta(): BelongsTo
+    // Solo el banner principal y activo de la agencia solicitada puede aparecer en su home.
+    public function scopePrincipalDeAgencia(Builder $query, int $agenciaId): Builder
     {
-        return $this->belongsTo(ProgramacionPaquete::class, 'programacion_paquete_id');
+        return $query->where(['agencia_id' => $agenciaId, 'principal' => 1, 'estatus' => self::ESTADO_ACTIVE]);
     }
 
-
+    public function oferta(): BelongsTo
+    {
+        return $this->belongsTo(OfertaPublica::class, 'programacion_paquete_id');
+    }
 }

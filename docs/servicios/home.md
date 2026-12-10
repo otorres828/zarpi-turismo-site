@@ -13,7 +13,7 @@ Archivo: [HomeService.php](../../app/Services/HomeService.php). Consulta directa
 | `agencia($agenciaId)` | Identidad, banner, destacado, próximas salidas y destinos valorados de una agencia |
 | `proximosViajes($agenciaId)` privado | Ofertas de hasta tres próximas programaciones con capacidad para el paquete |
 
-`agencia()` comprueba el contexto con `TiendaAgencia::comprobar()` y responde 404 si la agencia no está publicada. Los banners proceden de `banner_tops` y `banners_destacados`, con `principal = 1` y estado activo. Un destacado asociado a una oferta exige que esta siga publicada. Los enlaces externos se conservan solo con HTTP/HTTPS válido.
+`agencia()` comprueba el contexto con `TiendaAgencia::comprobar()` y responde 404 si la agencia no está publicada. El banner principal procede de `banner_tops`; el destacado se consulta mediante el modelo `BannerDestacado` y `bannerDestacado()`, con `principal = 1` y estado activo. Un destacado asociado a una oferta exige que esta siga publicada. En un banner asociado, el título se obtiene del nombre de la programación y el botón enlaza a su oferta en la ruta local. Un banner independiente conserva su enlace solo con HTTP/HTTPS válido. El color de destacado admite únicamente hexadecimal válido.
 
 Los destinos valorados se calculan con `valoraciones`, se ordenan por promedio, cantidad e ID y se limitan a cuatro. Las próximas salidas utilizan `OfertaPublica::cuposRetenidos()`; esta consulta no crea ni bloquea reservas. `ImagenCatalogo` prepara las URLs; el banner tiene un respaldo relativo al origen configurado del CRM cuando no hay imagen.
 

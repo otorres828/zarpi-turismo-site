@@ -3,6 +3,7 @@
 namespace App\Services;
 
 use App\Http\Resources\OfertaCardResource;
+use App\Models\BannerDestacado;
 use App\Models\OfertaPublica;
 use App\Support\ImagenCatalogo;
 use App\Support\TiendaAgencia;
@@ -68,17 +69,7 @@ class HomeService
             ->where(['agencia_id' => $agenciaId, 'principal' => 1, 'estatus' => 1])
             ->first(['titulo', 'subtitulo', 'imagen']);
 
-        $destacado = (array) DB::table('banners_destacados')
-            ->where(['agencia_id' => $agenciaId, 'principal' => 1, 'estatus' => 1])
-            ->where(fn ($query) => $query->whereNull('programacion_paquete_id')
-                ->orWhereIn('programacion_paquete_id', OfertaPublica::publicadas()->where('agencias.id', $agenciaId)->select('oferta.id')))
-            ->first(['titulo_resaltado', 'color_titulo_resaltado', 'titulo', 'subtitulo', 'precio', 'titulo_boton', 'link', 'programacion_paquete_id', 'imagen']);
-
-        if ($destacado) {
-            $destacado['imagen_url'] = ImagenCatalogo::url('banners_destacados', $agenciaId, $destacado['imagen']);
-            $link = $destacado['link'];
-            $destacado['link'] = $link && filter_var($link, FILTER_VALIDATE_URL) && in_array(parse_url($link, PHP_URL_SCHEME), ['http', 'https'], true) ? $link : null;
-        }
+        $destacado = $this->bannerDestacado($agenciaId);
 
         $valorados = DB::table('destinos')
             ->join('programaciones', 'programaciones.destino_id', '=', 'destinos.id')
@@ -115,6 +106,48 @@ class HomeService
                 'imagen_url' => ImagenCatalogo::url('destinos', $agenciaId, $d->foto_1),
             ])->all(),
         ];
+    }
+
+    private function bannerDestacado(int $agenciaId): array
+    {
+        $banner = BannerDestacado::principalDeAgencia($agenciaId)
+            ->where(fn ($query) => $query->whereNull('programacion_paquete_id')
+                ->orWhereIn('programacion_paquete_id', OfertaPublica::publicadas()->where('agencias.id', $agenciaId)->select('oferta.id')))
+            ->orderBy('id')
+            ->first(['titulo_resaltado', 'color_titulo_resaltado', 'titulo', 'subtitulo', 'precio', 'titulo_boton', 'link', 'programacion_paquete_id', 'imagen']);
+
+        if ($banner === null) {
+            return [];
+        }
+
+        $destacado = $banner->toArray();
+        $destacado['imagen_url'] = ImagenCatalogo::url('banners_destacados', $agenciaId, $banner->imagen);
+        $destacado['enlace_interno'] = false;
+
+        // Solo se interpolan colores hexadecimales, nunca CSS arbitrario guardado en el registro.
+        $color = $banner->color_titulo_resaltado ?? '';
+        $destacado['color_titulo_resaltado'] = preg_match('/\A#(?:[0-9a-f]{3}|[0-9a-f]{6})\z/i', $color) ? $color : null;
+
+        if ($banner->programacion_paquete_id !== null) {
+            // Volvemos a comprobar publicación y agencia antes de generar un enlace a una oferta.
+            $oferta = OfertaPublica::tarjetas()->where('agencias.id', $agenciaId)
+                ->where('oferta.id', $banner->programacion_paquete_id)->first();
+            if ($oferta === null) {
+                return [];
+            }
+
+            $tarjeta = OfertaCardResource::make($oferta)->resolve();
+            $destacado['titulo'] = $tarjeta['nombre'];
+            $destacado['link'] = route('programaciones.show', ['programacion_id' => $tarjeta['slug'], 'opcion' => $tarjeta['oferta_id']]);
+            $destacado['enlace_interno'] = true;
+        } else {
+            // Un banner independiente conserva su enlace configurado si utiliza HTTP o HTTPS.
+            $link = $banner->link;
+            $destacado['link'] = $link && filter_var($link, FILTER_VALIDATE_URL)
+                && in_array(parse_url($link, PHP_URL_SCHEME), ['http', 'https'], true) ? $link : null;
+        }
+
+        return $destacado;
     }
 
     private function proximosViajes(int $agenciaId): array
