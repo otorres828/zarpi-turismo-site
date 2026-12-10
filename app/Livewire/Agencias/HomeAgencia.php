@@ -44,7 +44,7 @@ class HomeAgencia extends Component
 
     public function render()
     {
-        return view('livewire.agencias.home-agencia');
+        return view('livewire.agencias.home-agencia')->layoutData(['agenciaFooter' => $this->agencia]);
     }
 
     public function hydrate(): void

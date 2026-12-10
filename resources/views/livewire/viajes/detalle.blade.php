@@ -35,5 +35,4 @@
             @endif
         </div>
     </main>
-    <x-home.footer />
 </div>

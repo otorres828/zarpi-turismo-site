@@ -28,5 +28,4 @@
             </div>
         </div>
     </main>
-    <x-home.footer />
 </div>

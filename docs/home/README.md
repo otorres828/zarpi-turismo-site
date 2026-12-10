@@ -11,7 +11,7 @@ La ruta `/` usa `App\Livewire\Home` y `layouts.home`. En el dominio general cons
 5. [Destinos](destinos.md).
 6. [Orientación para elegir una experiencia](banner.md).
 7. [Agencias](agencias.md).
-8. [Footer](footer.md).
+8. [Footer](footer.md), servido una sola vez por el layout.
 
 `Home::mount()` obtiene hasta 12 ofertas, 12 destinos y 20 agencias; prepara las sugerencias del buscador. Las categorías proceden de `PaqueteCategoria::searchHome()`. No utiliza los datos de muestra que permanecen en `config/home-turismo.php` ni llama a un endpoint HTTP general.
 

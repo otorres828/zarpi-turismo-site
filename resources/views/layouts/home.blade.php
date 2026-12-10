@@ -3,8 +3,9 @@
     Define la estructura base de la página de inicio.
 
     Componentes utilizados:
-    - <x-home.header />: Logo de Zarpi Travel con enlace al inicio.
+    - <x-home.header /> o <x-agencias.header />: Navegación según el dominio.
     - <x-layout.content />: Contenedor del contenido del home.
+    - <x-home.footer />: Pie compartido con el contacto de la agencia cuando corresponde.
 --}}
 
 <!DOCTYPE html>
@@ -35,21 +36,21 @@
 
 <body class="bg-white text-[#091C3B]">
 
-    <div class="flex min-h-screen flex-col">
+    <div class="zarpi-home home-layout flex min-h-screen flex-col">
 
-        <div class="zarpi-home" style="padding-bottom: 0;">
-            @if (\App\Support\TiendaAgencia::datos())
-                <x-agencias.header :agencia="\App\Support\TiendaAgencia::datos()" />
-            @else
-                <x-home.header />
-            @endif
-        </div>
+        @if (\App\Support\TiendaAgencia::datos())
+            <x-agencias.header :agencia="\App\Support\TiendaAgencia::datos()" />
+        @else
+            <x-home.header />
+        @endif
 
         <x-layout.content>
 
             {{ $slot }}
 
         </x-layout.content>
+
+        <x-home.footer :agencia="$agenciaFooter ?? \App\Support\TiendaAgencia::datos() ?? []" />
 
     </div>
 

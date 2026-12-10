@@ -19,5 +19,4 @@
             @endif
         </article>
     </main>
-    <x-home.footer />
 </div>

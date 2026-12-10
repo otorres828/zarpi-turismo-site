@@ -32,7 +32,6 @@ class BannerDestacado extends ModelHelper
     {
         return [
             'agencia_id' => 'integer',
-            'precio' => 'decimal:2',
             'programacion_paquete_id' => 'integer',
             'principal' => 'integer',
             'estatus' => 'integer',

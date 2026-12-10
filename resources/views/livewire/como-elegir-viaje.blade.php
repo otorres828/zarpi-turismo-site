@@ -66,5 +66,4 @@
         </section>
     </main>
 
-    <x-home.footer />
 </div>

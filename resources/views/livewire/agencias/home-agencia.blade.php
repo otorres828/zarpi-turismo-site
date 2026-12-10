@@ -9,7 +9,6 @@
     - <x-home.programaciones />: Carrusel y tarjetas compartidos con el home general.
     - <x-home.banner-destacado />: Promoción configurada en la agencia.
     - <x-home.destinations />: Destinos mejor valorados de la agencia.
-    - <x-home.footer />: Contacto y regreso al catálogo general.
 --}}
 @section('title', $agencia['nombre'] ?? 'Agencia de viajes')
 
@@ -44,7 +43,6 @@
 
     </main>
 
-    <x-home.footer :agencia="$agencia" />
 
 </div>
 

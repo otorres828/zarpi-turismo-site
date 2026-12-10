@@ -7,6 +7,9 @@
     font-family: 'Plus Jakarta Sans', sans-serif;
 }
 
+/* El layout reserva el espacio del menú móvil una sola vez, después del footer. */
+.home-layout .zarpi-home { padding-bottom: 0; }
+
 .zarpi-home * { box-sizing: border-box; }
 .zarpi-home a { text-decoration: none; }
 .zarpi-home a:focus-visible, .zarpi-home button:focus-visible { outline: 3px solid var(--cyan); outline-offset: 5px; }

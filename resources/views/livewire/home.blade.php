@@ -9,7 +9,6 @@
     - <x-home.programaciones />: Carrusel de próximas salidas.
     - <x-home.journey />: Orientación para elegir una experiencia.
     - <x-home.agencies />: Presentación de agencias y acceso a sus homes.
-    - <x-home.footer />: Navegación y contacto de Zarpi Travel.
 --}}
 @section('title', 'Destinos y experiencias en Venezuela')
 
@@ -33,7 +32,6 @@
 
     </main>
 
-    <x-home.footer />
 
 </div>
 

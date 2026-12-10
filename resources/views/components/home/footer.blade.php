@@ -26,7 +26,7 @@
                 <a href="{{ route('destinos.index') }}" wire:navigate>Destinos</a>
                 <a href="{{ route('agencias.index') }}" wire:navigate>Agencias</a>
                 @if ($agencia)
-                    <a href="#proximos-viajes">Próximas salidas</a>
+                    <a href="{{ request()->routeIs('home', 'agencias.show') ? '#proximos-viajes' : route('resultados', ['agencia' => [$agencia['id']]]) }}">Próximas salidas</a>
                 @else
                     <a href="{{ route('guia.viaje') }}" wire:navigate>Cómo elegir tu viaje</a>
                 @endif

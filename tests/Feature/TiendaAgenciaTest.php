@@ -354,4 +354,25 @@ class TiendaAgenciaTest extends TestCase
             ->assertSee('&lt;script&gt;alert(1)&lt;/script&gt;', false)->assertDontSee('href="javascript:', false)
             ->assertDontSee('style="color: red;', false);
     }
+
+    public function test_layout_home_renderiza_un_footer_y_conserva_el_contacto_de_agencia(): void
+    {
+        DB::table('agencias')->where('id', 1)->update(['telefono_publico' => '+58 412 555 0100']);
+        foreach (['http://localhost/', 'http://localhost/destinos', 'http://localhost/resultados', 'http://localhost/agencias', 'http://localhost/agencias/beachcamp', 'http://beachcamp.zarpitravel.com/', 'http://beachcamp.zarpitravel.com/destinos', 'http://beachcamp.zarpitravel.com/resultados'] as $url) {
+            $page = $this->get($url)->assertOk();
+            $this->assertSame(1, substr_count($page->getContent(), '<footer id="contacto" class="home-footer">'), $url);
+            if (str_contains($url, 'beachcamp')) {
+                $page->assertSee('Información de la agencia')->assertSee('href="tel:+584125550100"', false);
+            } else {
+                $page->assertSee('mailto:contacto@zarpitravel.com');
+            }
+        }
+        foreach (['/iniciar-sesion', '/registrarse'] as $path) {
+            $this->get('http://localhost'.$path)->assertOk()->assertDontSee('class="home-footer"', false);
+        }
+        $this->actingAs($this->usuario());
+        $page = $this->get('http://beachcamp.zarpitravel.com/cuenta')->assertOk();
+        $this->assertSame(1, substr_count($page->getContent(), '<footer id="contacto" class="home-footer">'));
+        $page->assertSee('href="tel:+584125550100"', false);
+    }
 }
