@@ -12,7 +12,7 @@
 --}}
 @section('title', $agencia['nombre'] ?? 'Agencia de viajes')
 
-<div class="zarpi-home" x-data="homeTurismo">
+<div class="zarpi-home home-agency-page" x-data="homeTurismo">
 
     <main>
 

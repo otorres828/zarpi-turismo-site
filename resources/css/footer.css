@@ -88,3 +88,26 @@
     .home-footer-group a, .home-footer-base a { min-height: 44px; }
     .home-footer-base { align-items: flex-start; flex-direction: column; }
 }
+
+/* La agencia conserva su logo original y el texto configurado en el CRM. */
+.home-footer[data-agencia] .home-footer-identity img {
+    width: 154px;
+    height: 104px;
+    object-fit: contain;
+    object-position: left center;
+    filter: none;
+}
+.home-footer[data-agencia] .home-footer-group h2,
+.home-footer-agency-name { color: var(--footer-texto); }
+.home-footer-agency-name { font-size: 22px; font-weight: 800; }
+.home-footer[data-agencia] .home-footer-group a {
+    padding: 6px 10px;
+    margin-left: -10px;
+    border-radius: 6px;
+}
+.home-footer[data-agencia] .home-footer-identity a:is(:hover, :focus-visible) {
+    background-color: transparent;
+}
+.home-footer[data-agencia] .home-footer-base {
+    border-color: color-mix(in srgb, var(--footer-texto) 25%, transparent);
+}

@@ -379,7 +379,7 @@ class TiendaAgenciaTest extends TestCase
     public function test_footer_usa_colores_crm_solo_en_dominio_de_agencia(): void
     {
         DB::table('agencias')->where('id', 1)->update([
-            'sidebar_fondo' => '#FAFAFA', 'sidebar_texto' => '#123456',
+            'logo' => 'logo-prueba.png', 'sidebar_fondo' => '#FAFAFA', 'sidebar_texto' => '#123456',
             'sidebar_activo' => '#ABCDEF', 'sidebar_texto_activo' => '#654321',
         ]);
         foreach (['http://beachcamp.zarpitravel.com/', 'http://beachcamp.zarpitravel.com/destinos'] as $url) {
@@ -388,8 +388,8 @@ class TiendaAgenciaTest extends TestCase
                 ->assertSee('--footer-texto: #123456;', false)
                 ->assertSee('--footer-activo: #ABCDEF;', false)
                 ->assertSee('--footer-texto-activo: #654321;', false)
-                ->assertSee('--footer-contraste: #000000;', false)
-                ->assertSee('--footer-logo-invert: 0;', false);
+                ->assertSee('/logos/1/logo-prueba.png', false)
+                ->assertDontSee('--footer-logo-invert:', false);
         }
         foreach (['http://localhost/', 'http://localhost/agencias/beachcamp'] as $url) {
             $this->get($url)->assertOk()->assertDontSee('--footer-fondo:', false)
@@ -399,7 +399,7 @@ class TiendaAgenciaTest extends TestCase
         $this->get('http://beachcamp.zarpitravel.com/')->assertOk()
             ->assertSee('--footer-fondo: #142F54;', false)
             ->assertSee('--footer-texto: #DCE8F8;', false)
-            ->assertSee('--footer-contraste: #FFFFFF;', false);
+            ->assertDontSee('--footer-logo-invert:', false);
     }
 
     public function test_home_agencia_comparte_carrusel_destinos_y_conserva_su_filtro(): void
