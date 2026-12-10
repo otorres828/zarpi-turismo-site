@@ -9,6 +9,7 @@ use App\Support\ImagenCatalogo;
 use App\Support\TiendaAgencia;
 use Illuminate\Database\Query\Builder;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Str;
 
 class HomeService
 {
@@ -99,6 +100,7 @@ class HomeService
             ],
             'proximos_viajes' => $this->proximosViajes($agenciaId),
             'banner_destacado' => $destacado,
+            'valoraciones' => $this->mejoresValoraciones($agenciaId),
             'destinos_destacados' => $valorados->map(fn ($d) => [
                 'id' => $d->id,
                 'nombre' => $d->nombre,
@@ -108,6 +110,30 @@ class HomeService
                 'imagen_url' => ImagenCatalogo::url('destinos', $agenciaId, $d->foto_1) ?? asset('assets/img/misc/placeholder-image.png'),
             ])->all(),
         ];
+    }
+
+    // Opiniones de esta agencia: primero las mejor puntuadas y, en empates, las más recientes.
+    private function mejoresValoraciones(int $agenciaId): array
+    {
+        return DB::table('valoraciones')
+            ->join('programaciones', 'programaciones.id', '=', 'valoraciones.programacion_id')
+            ->join('destinos', 'destinos.id', '=', 'programaciones.destino_id')
+            ->leftJoin('users', 'users.id', '=', 'valoraciones.usuario_id')
+            ->where('destinos.agencia_id', $agenciaId)
+            ->whereBetween('valoraciones.puntuacion', [1, 5])
+            ->orderByDesc('valoraciones.puntuacion')
+            ->orderByDesc('valoraciones.created_at')
+            ->orderByDesc('valoraciones.id')
+            ->limit(10)
+            ->get(['valoraciones.id', 'valoraciones.puntuacion', 'valoraciones.comentario_general', 'programaciones.nombre as programacion', 'users.name as autor'])
+            ->map(fn ($valoracion) => [
+                'id' => (int) $valoracion->id,
+                'puntuacion' => (float) $valoracion->puntuacion,
+                'comentario' => $valoracion->comentario_general,
+                'programacion' => $valoracion->programacion,
+                // Solo el primer nombre; no publicamos apellido, correo ni datos de la reserva.
+                'autor' => Str::before(trim($valoracion->autor ?? ''), ' ') ?: 'Viajero',
+            ])->all();
     }
 
     private function bannerDestacado(int $agenciaId): array

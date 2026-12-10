@@ -17,7 +17,7 @@ La ruta `/` usa `App\Livewire\Home` y `layouts.home`. En el dominio general cons
 
 ## Home de agencia
 
-`/agencias/{agencia_slug}` usa `HomeAgencia`; resuelve el slug guardado en la base y, dentro de una tienda, solo permite esa agencia. El home de su dominio utiliza los mismos datos de identidad, banners, próximas salidas y destinos valorados. El servicio consulta SQL, no `GET /v1/agencias/{id}/home`.
+`/agencias/{agencia_slug}` usa `HomeAgencia`; resuelve el slug guardado en la base y, dentro de una tienda, solo permite esa agencia. El home de su dominio utiliza los mismos datos de identidad, banners, próximas salidas, destinos valorados y un carrusel con las diez mejores valoraciones de esa agencia. El servicio consulta SQL, no `GET /v1/agencias/{id}/home`.
 
 Los enlaces de ofertas apuntan al detalle único `/programaciones/{id-o-slug}?opcion={oferta_id}` en el dominio actual. Abrirlo o añadir una selección no crea una reserva. Ver [Dominios](../logica/dominios.md) y [Detalle de programación](../modulos/viajes/detalle-programacion.md).
 

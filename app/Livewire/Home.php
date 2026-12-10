@@ -98,6 +98,7 @@ class Home extends Component
                 'viajes' => $this->tienda['proximos_viajes'],
                 'destacado' => $this->tienda['banner_destacado'],
                 'destinos' => $this->tienda['destinos_destacados'],
+                'valoraciones' => $this->tienda['valoraciones'],
                 'errorCarga' => '',
             ]);
         }

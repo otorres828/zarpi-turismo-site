@@ -38,6 +38,7 @@ class ResolveAgenciaDomain
         $request->attributes->set('tienda_agencia', [
             'id' => (int) $agencia->id,
             'nombre' => $agencia->nombre,
+            'logo_url' => $logo,
             'logo_header_url' => ImagenCatalogo::url('logos', $agencia->id, $agencia->logo_header) ?? $logo,
             'logo_footer_url' => ImagenCatalogo::url('logos', $agencia->id, $agencia->logo_footer) ?? $logo,
             'telefono_publico' => $agencia->telefono_publico,

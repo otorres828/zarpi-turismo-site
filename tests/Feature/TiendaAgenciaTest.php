@@ -42,7 +42,7 @@ class TiendaAgenciaTest extends TestCase
             'tipos_cambios' => 'valor_usd valor_eur valor_bnb',
             'banner_tops' => 'agencia_id principal estatus titulo subtitulo imagen',
             'banners_destacados' => 'agencia_id principal estatus programacion_paquete_id titulo_resaltado color_titulo_resaltado titulo subtitulo precio titulo_boton link imagen',
-            'valoraciones' => 'programacion_id puntuacion',
+            'valoraciones' => 'programacion_id usuario_id puntuacion comentario_general',
             'paginas_legales' => 'slug contenido',
         ] as $name => $columns) {
             Schema::create($name, function (Blueprint $table) use ($columns) {
@@ -419,7 +419,7 @@ class TiendaAgenciaTest extends TestCase
         $xpath = new \DOMXPath($documento);
         $this->assertStringEndsWith('/logos/1/logo-cabecera.webp', $xpath->evaluate('string(//header//img[@class="home-logo home-agency-brand"]/@src)'));
         $this->assertStringEndsWith('/logos/1/logo-pie.webp', $xpath->evaluate('string(//footer//img/@src)'));
-        $this->get($tienda.'/login')->assertOk()->assertSee('/logos/1/logo-cabecera.webp', false);
+        $this->get($tienda.'/iniciar-sesion')->assertOk()->assertSee('/logos/1/logo-cabecera.webp', false);
         $this->get('http://localhost/agencias')->assertOk()->assertSee('/logos/1/logo-general.webp', false)
             ->assertDontSee('/logos/1/logo-cabecera.webp', false)->assertDontSee('/logos/1/logo-pie.webp', false);
 
@@ -471,5 +471,33 @@ class TiendaAgenciaTest extends TestCase
                 ->assertSee('Contacta con la agencia')->assertDontSee('<p>Términos Zarpi</p>', false)
                 ->assertDontSee('<p>Políticas Zarpi</p>', false);
         }
+    }
+
+    public function test_valoraciones_del_home_son_las_diez_mejores_de_la_agencia(): void
+    {
+        $this->get('http://localhost/agencias/beachcamp')->assertOk()->assertDontSee('id="valoraciones"', false);
+        $usuario = $this->usuario();
+        foreach (range(1, 12) as $id) {
+            DB::table('valoraciones')->insert([
+                'id' => $id, 'programacion_id' => 201, 'usuario_id' => $usuario->id,
+                'puntuacion' => $id === 12 ? 4 : 5,
+                'comentario_general' => $id === 11 ? '<script>alert(1)</script>' : 'Opinión '.$id,
+                'created_at' => now()->addDays($id),
+            ]);
+        }
+        DB::table('valoraciones')->insert(['id' => 13, 'programacion_id' => 202, 'puntuacion' => 5, 'comentario_general' => 'Opinión ajena']);
+        $valoraciones = app(HomeService::class)->agencia(1)['valoraciones'];
+        $this->assertSame(range(11, 2), array_column($valoraciones, 'id'));
+        $this->assertSame('Usuario', $valoraciones[0]['autor']);
+        foreach (['http://localhost/agencias/beachcamp', 'http://beachcamp.zarpitravel.com/'] as $url) {
+            $page = $this->get($url)->assertOk()
+                ->assertSeeInOrder(['id="destinos"', 'id="valoraciones"', 'id="contacto"'], false)
+                ->assertSee('Ver valoraciones siguientes')
+                ->assertSee('&lt;script&gt;alert(1)&lt;/script&gt;', false)
+                ->assertDontSee('Opinión ajena')
+                ->assertDontSee('Opinión 12');
+            $this->assertSame(10, substr_count($page->getContent(), 'class="home-review"'));
+        }
+        $this->get('http://localhost/')->assertOk()->assertDontSee('id="valoraciones"', false);
     }
 }

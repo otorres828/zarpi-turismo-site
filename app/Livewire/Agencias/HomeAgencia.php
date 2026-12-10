@@ -34,6 +34,9 @@ class HomeAgencia extends Component
     public array $destinos = [];
 
     #[Locked]
+    public array $valoraciones = [];
+
+    #[Locked]
     public string $errorCarga = '';
 
     public function mount(string $agencia_slug, HomeService $catalogo): void
@@ -67,6 +70,7 @@ class HomeAgencia extends Component
             $this->viajes = $data['proximos_viajes'];
             $this->destacado = $data['banner_destacado'];
             $this->destinos = $data['destinos_destacados'];
+            $this->valoraciones = $data['valoraciones'];
         } catch (QueryException $exception) {
             report($exception);
             $this->errorCarga = 'No pudimos cargar la información de esta agencia. Intenta nuevamente.';

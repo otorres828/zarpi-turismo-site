@@ -9,6 +9,7 @@
     - <x-home.programaciones />: Carrusel y tarjetas compartidos con el home general.
     - <x-home.banner-destacado />: Promoción configurada en la agencia.
     - <x-home.destinos-carrusel />: Carrusel y tarjetas compartidos con el home general.
+    - <x-home.valoraciones />: Las diez opiniones de mayor puntuación de la agencia.
 --}}
 @section('title', $agencia['nombre'] ?? 'Agencia de viajes')
 
@@ -39,6 +40,8 @@
                 :destinos="$destinos"
                 :filtros="['agencia' => [$agencia_id]]"
             />
+
+            <x-home.valoraciones :valoraciones="$valoraciones" />
         @endif
 
     </main>
