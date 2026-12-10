@@ -50,10 +50,10 @@
 
         </x-layout.content>
 
-        @if (empty($agenciaFooter))
-            <x-home.footer />
+        @if ($agenciaDominio)
+            <x-agencias.footer :agencia="$agenciaDominio" />
         @else
-            <x-agencias.footer :agencia="$agenciaFooter" />
+            <x-home.footer />
         @endif
 
     </div>

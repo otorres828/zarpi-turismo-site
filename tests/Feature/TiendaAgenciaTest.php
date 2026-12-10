@@ -25,7 +25,7 @@ class TiendaAgenciaTest extends TestCase
         $this->withoutVite();
         config(['tiendas.platform_hosts' => ['localhost'], 'session.driver' => 'array']);
         foreach ([
-            'agencias' => 'nombre slug dominio logo telefono_publico estatus bloqueada_por_cobranza_at politicas',
+            'agencias' => 'nombre slug dominio logo telefono_publico sidebar_fondo sidebar_texto sidebar_activo sidebar_texto_activo estatus bloqueada_por_cobranza_at politicas',
             'destinos' => 'agencia_id nombre estado estatus foto_1 foto_2 foto_3 foto_4 foto_5 foto_6 foto_7 foto_8',
             'paquete_categorias' => 'nombre slug icono orden',
             'paquetes' => 'agencia_id nombre paquete_categoria_id estatus personas_incluidas dias noches descripcion requisitos recomendaciones politicas edad_minima_meses edad_maxima_meses permite_ninos permite_infantes permite_infante_gratis edad_maxima_infante_meses edad_maxima_nino_meses edad_maxima_gratis_meses max_infantes_gratis condiciones_infantes extras_json duracion_minutos',
@@ -360,11 +360,11 @@ class TiendaAgenciaTest extends TestCase
         DB::table('agencias')->where('id', 1)->update(['telefono_publico' => '+58 412 555 0100']);
         foreach (['http://localhost/', 'http://localhost/destinos', 'http://localhost/resultados', 'http://localhost/agencias', 'http://localhost/agencias/beachcamp', 'http://beachcamp.zarpitravel.com/', 'http://beachcamp.zarpitravel.com/destinos', 'http://beachcamp.zarpitravel.com/resultados'] as $url) {
             $page = $this->get($url)->assertOk();
-            $this->assertSame(1, substr_count($page->getContent(), '<footer id="contacto" class="home-footer">'), $url);
-            if (str_contains($url, 'beachcamp')) {
+            $this->assertSame(1, substr_count($page->getContent(), '<footer id="contacto" class="home-footer"'), $url);
+            if (parse_url($url, PHP_URL_HOST) === 'beachcamp.zarpitravel.com') {
                 $page->assertSee('Información de la agencia')->assertSee('href="tel:+584125550100"', false);
             } else {
-                $page->assertSee('mailto:contacto@zarpitravel.com');
+                $page->assertSee('mailto:contacto@zarpitravel.com')->assertDontSee('Información de la agencia');
             }
         }
         foreach (['/iniciar-sesion', '/registrarse'] as $path) {
@@ -372,7 +372,33 @@ class TiendaAgenciaTest extends TestCase
         }
         $this->actingAs($this->usuario());
         $page = $this->get('http://beachcamp.zarpitravel.com/cuenta')->assertOk();
-        $this->assertSame(1, substr_count($page->getContent(), '<footer id="contacto" class="home-footer">'));
+        $this->assertSame(1, substr_count($page->getContent(), '<footer id="contacto" class="home-footer"'));
         $page->assertSee('href="tel:+584125550100"', false);
+    }
+
+    public function test_footer_usa_colores_crm_solo_en_dominio_de_agencia(): void
+    {
+        DB::table('agencias')->where('id', 1)->update([
+            'sidebar_fondo' => '#FAFAFA', 'sidebar_texto' => '#123456',
+            'sidebar_activo' => '#ABCDEF', 'sidebar_texto_activo' => '#654321',
+        ]);
+        foreach (['http://beachcamp.zarpitravel.com/', 'http://beachcamp.zarpitravel.com/destinos'] as $url) {
+            $this->get($url)->assertOk()
+                ->assertSee('--footer-fondo: #FAFAFA;', false)
+                ->assertSee('--footer-texto: #123456;', false)
+                ->assertSee('--footer-activo: #ABCDEF;', false)
+                ->assertSee('--footer-texto-activo: #654321;', false)
+                ->assertSee('--footer-contraste: #000000;', false)
+                ->assertSee('--footer-logo-invert: 0;', false);
+        }
+        foreach (['http://localhost/', 'http://localhost/agencias/beachcamp'] as $url) {
+            $this->get($url)->assertOk()->assertDontSee('--footer-fondo:', false)
+                ->assertSee('Información de Zarpi Travel');
+        }
+        DB::table('agencias')->where('id', 1)->update(['sidebar_fondo' => 'red; color: red', 'sidebar_texto' => '']);
+        $this->get('http://beachcamp.zarpitravel.com/')->assertOk()
+            ->assertSee('--footer-fondo: #142F54;', false)
+            ->assertSee('--footer-texto: #DCE8F8;', false)
+            ->assertSee('--footer-contraste: #FFFFFF;', false);
     }
 }

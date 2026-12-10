@@ -9,7 +9,7 @@ namespace App\Support;
  */
 class TiendaAgencia
 {
-    // Recupera el arreglo 'tienda_agencia' con id, nombre, logo y teléfono público, o null.
+    // Recupera el arreglo 'tienda_agencia' con id, nombre, logo, teléfono público y colores del CRM, o null.
     public static function datos(): ?array
     {
         return request()->attributes->get('tienda_agencia');

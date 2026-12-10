@@ -5,7 +5,7 @@
 --}}
 @props(['agencia' => []])
 
-<footer id="contacto" class="home-footer">
+<footer id="contacto" class="home-footer" style="--footer-fondo: {{ $agencia['colores_sidebar']['fondo'] }}; --footer-texto: {{ $agencia['colores_sidebar']['texto'] }}; --footer-activo: {{ $agencia['colores_sidebar']['activo'] }}; --footer-texto-activo: {{ $agencia['colores_sidebar']['texto_activo'] }}; --footer-contraste: {{ $agencia['colores_sidebar']['contraste_fondo'] }}; --footer-logo-invert: {{ $agencia['colores_sidebar']['contraste_fondo'] === '#FFFFFF' ? 1 : 0 }};">
     <div class="home-container">
         <div class="home-footer-main">
             <div class="home-footer-identity">

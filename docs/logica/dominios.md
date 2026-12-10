@@ -77,10 +77,10 @@ Si `$host` está en esa lista, continúa sin seleccionar una agencia: `id()` ser
 Archivo: [app/Http/Middleware/ResolveAgenciaDomain.php:31](../../app/Http/Middleware/ResolveAgenciaDomain.php#L31).
 
 ```php
-$agencia = DB::table('agencias')->where('dominio', $host)
+$agencia = Agencia::query()->where('dominio', $host)
     ->where('estatus', 1)
     ->whereNull('bloqueada_por_cobranza_at')
-    ->first(['id', 'nombre', 'logo', 'telefono_publico']);
+    ->first(['id', 'nombre', 'logo', 'telefono_publico', 'sidebar_fondo', 'sidebar_texto', 'sidebar_activo', 'sidebar_texto_activo']);
 abort_unless($agencia, 404);
 ```
 
@@ -96,6 +96,7 @@ $request->attributes->set('tienda_agencia', [
     'nombre' => $agencia->nombre,
     'logo_url' => ImagenCatalogo::url('logos', $agencia->id, $agencia->logo),
     'telefono_publico' => $agencia->telefono_publico,
+    'colores_sidebar' => $agencia->colores_sidebar,
 ]);
 ```
 

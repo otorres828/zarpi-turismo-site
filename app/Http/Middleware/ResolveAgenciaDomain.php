@@ -2,10 +2,10 @@
 
 namespace App\Http\Middleware;
 
+use App\Models\Agencia;
 use App\Support\ImagenCatalogo;
 use Closure;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\DB;
 use Symfony\Component\HttpFoundation\Response;
 
 /**
@@ -28,10 +28,8 @@ class ResolveAgenciaDomain
 
         // Los dominios de tiendas se registran en agencias.dominio, no en PLATFORM_HOSTS.
         // Exigimos una coincidencia y una agencia activa sin bloqueo por cobranza; de lo contrario, 404.
-        $agencia = DB::table('agencias')->where('dominio', $host)
-                                      ->where('estatus', 1)
-                                      ->whereNull('bloqueada_por_cobranza_at')
-                                      ->first(['id', 'nombre', 'logo', 'telefono_publico']);
+        $agencia = Agencia::searchHost($host);
+        
         abort_unless($agencia, 404);
 
         // 'tienda_agencia' es un atributo interno del servidor; no es un parámetro del navegador.
@@ -41,6 +39,7 @@ class ResolveAgenciaDomain
             'nombre' => $agencia->nombre,
             'logo_url' => ImagenCatalogo::url('logos', $agencia->id, $agencia->logo),
             'telefono_publico' => $agencia->telefono_publico,
+            'colores_sidebar' => $agencia->colores_sidebar,
         ]);
 
         return $next($request);

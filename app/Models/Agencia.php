@@ -86,47 +86,18 @@ class Agencia extends ModelHelper
             : url($logoUrl);
     }
 
-    public function logoParaCorreo(): ?string
-    {
-        if (! $this->logo) {
-            return null;
-        }
-
-        $storage = Storage::disk($this->disk);
-        $path = $this->imagePath($this->logo);
-        if (! $storage->exists($path)) {
-            return null;
-        }
-
-        // PNG mantiene la transparencia y permite incrustar los logos WebP en correo y PDF.
-        $image = @imagecreatefromstring($storage->get($path));
-        if ($image === false) {
-            return null;
-        }
-
-        $thumbnail = imagecreatetruecolor(240, 180);
-        try {
-            imagealphablending($thumbnail, false);
-            imagesavealpha($thumbnail, true);
-            imagefill($thumbnail, 0, 0, imagecolorallocatealpha($thumbnail, 0, 0, 0, 127));
-            $scale = min(240 / imagesx($image), 180 / imagesy($image));
-            $width = max(1, (int) round(imagesx($image) * $scale));
-            $height = max(1, (int) round(imagesy($image) * $scale));
-            imagecopyresampled($thumbnail, $image, (int) ((240 - $width) / 2), (int) ((180 - $height) / 2), 0, 0, $width, $height, imagesx($image), imagesy($image));
-            ob_start();
-            $converted = imagepng($thumbnail);
-            $png = ob_get_clean();
-
-            return $converted && is_string($png) && $png !== '' ? $png : null;
-        } finally {
-            imagedestroy($thumbnail);
-            imagedestroy($image);
-        }
-    }
-
+  
     public function getColoresSidebarAttribute(): array
     {
-        $fondo = $this->sidebar_fondo ?? self::COLORES_SIDEBAR['fondo'];
+        // Solo colores hexadecimales del CRM; valores vacíos o inválidos usan la paleta base.
+        $colores = [];
+        foreach (self::COLORES_SIDEBAR as $nombre => $predeterminado) {
+            $valor = $this->getAttribute('sidebar_'.$nombre);
+            $colores[$nombre] = is_string($valor) && preg_match('/^#[0-9a-fA-F]{6}$/D', $valor)
+                ? $valor : $predeterminado;
+        }
+
+        $fondo = $colores['fondo'];
         $rgb = sscanf($fondo, '#%02x%02x%02x');
         $luminancia = 0;
 
@@ -137,151 +108,18 @@ class Agencia extends ModelHelper
 
         return [
             'fondo' => $fondo,
-            'texto' => $this->sidebar_texto ?? self::COLORES_SIDEBAR['texto'],
-            'activo' => $this->sidebar_activo ?? self::COLORES_SIDEBAR['activo'],
-            'texto_activo' => $this->sidebar_texto_activo ?? self::COLORES_SIDEBAR['texto_activo'],
+            'texto' => $colores['texto'],
+            'activo' => $colores['activo'],
+            'texto_activo' => $colores['texto_activo'],
             'contraste_fondo' => $luminancia > 0.179 ? '#000000' : '#FFFFFF',
         ];
     }
 
-    public function usuariosAgencia(): HasMany
+    public static function searchHost(string $host): ?self
     {
-        return $this->hasMany(UsuarioAgencia::class, 'agencia_id');
+        return self::query()->where('dominio', $host)
+            ->where('estatus', 1)
+            ->whereNull('bloqueada_por_cobranza_at')
+            ->first(['id', 'nombre', 'logo', 'telefono_publico', 'sidebar_fondo', 'sidebar_texto', 'sidebar_activo', 'sidebar_texto_activo']);
     }
-
-    public static function resumenOperacion(): array
-    {
-        $agencias = self::where('estatus', '!=', self::ESTADO_DELETE)
-            ->selectRaw('COUNT(*) as total, SUM(CASE WHEN estatus = 1 THEN 1 ELSE 0 END) as activas')->first();
-
-        return [
-            'agencias' => (int) $agencias->total,
-            'activas' => (int) $agencias->activas,
-            'salidas' => Programacion::upcomingForDashboard(today()->toDateString(), today()->addDays(7)->toDateString())->count(),
-        ];
-    }
-
-    public function paquetes(): HasMany
-    {
-        return $this->hasMany(Paquete::class, 'agencia_id');
-    }
-
-    public function configuracionCupones(): HasMany
-    {
-        return $this->hasMany(ConfiguracionCupon::class, 'agencia_id');
-    }
-
-    public function datosBancarios(): HasMany
-    {
-        return $this->hasMany(DatoBancario::class, 'agencia_id');
-    }
-
-    public static function pendientesCorte(?Carbon $fecha = null): Builder
-    {
-        $fecha ??= now();
-        return self::query()
-            ->where('tipo_contrato', self::CONTRATO_ELLOS_RECIBEN)
-            ->where('dia_corte', $fecha->dayOfWeekIso)
-            ->whereNotNull('hora_corte')
-            ->where('hora_corte', '<=', $fecha->format('H:i:s'))
-            ->whereNotNull('dia_vencimiento')
-            ->whereNotNull('hora_vencimiento')
-            ->where('estatus', self::ESTADO_ACTIVE);
-    }
-
-    public function ordenesCobro(): HasMany
-    {
-        return $this->hasMany(OrdenCobro::class, 'agencia_id');
-    }
-
-    public function exoneracionesTasaServicio(): HasMany
-    {
-        return $this->hasMany(ExoneracionTasaServicio::class, 'agencia_id');
-    }
-
-    public function documentosLegales(): HasMany
-    {
-        return $this->hasMany(DocumentoLegal::class, 'agencia_id');
-    }
-
-    public function estaBloqueadaPorCobranza(): bool
-    {
-        return $this->bloqueada_por_cobranza_at !== null;
-    }
-
-    public function getTipoContrato(): string
-    {
-        return match ($this->tipo_contrato) {
-            self::CONTRATO_ELLOS_RECIBEN => 'La agencia recibe los pagos',
-            self::CONTRATO_NOSOTROS_RECIBIMOS => 'La plataforma recibe los pagos',
-            default => 'Sin configurar',
-        };
-    }
-
-    public static function findAdminDetail(int $agenciaId): self
-    {
-        return self::query()
-            ->with([
-                'datosBancarios' => function ($query) {
-                    $query->where('estatus', '!=', DatoBancario::ELIMINADO)
-                        ->orderByDesc('estatus')
-                        ->orderBy('tipo')
-                        ->orderBy('id');
-                },
-            ])
-            ->findOrFail($agenciaId);
-    }
-
-    public static function searchAdmin(string $search = '', array $filters = []): Builder
-    {
-        $query = self::query();
-
-        if ($search !== '') {
-            $query->where(function ($query) use ($search) {
-                $query->where('agencias.id', ctype_digit($search) ? $search : -1);
-                $query->orWhere('agencias.nombre', 'like', '%'.$search.'%');
-                $query->orWhere('agencias.email', 'like', '%'.$search.'%');
-                $query->orWhere('agencias.rif', 'like', '%'.$search.'%');
-            });
-        }
-
-        $status = $filters['status'] ?? $filters['estatus'] ?? $filters['estado_pago'] ?? null;
-
-        if ($status !== null && $status !== '') {
-            $query->where('agencias.estatus', $status);
-        } else {
-            $query->where('agencias.estatus', '!=', self::ESTADO_DELETE);
-        }
-
-        if (! empty($filters['date_from'])) {
-            $query->whereDate('agencias.created_at', '>=', self::date($filters['date_from']));
-        }
-
-        if (! empty($filters['date_to'])) {
-            $query->whereDate('agencias.created_at', '<=', self::date($filters['date_to'], 'date_to'));
-        }
-
-        if (! empty($filters['con_legales'])) {
-            $query->withCount('documentosLegales');
-        }
-
-        if (! empty($filters['tipo_contrato'])) {
-            $query->where('agencias.tipo_contrato', $filters['tipo_contrato']);
-        }
-
-        return $query;
-    }
-
-    public static function dashboardSummary(): self
-    {
-        return self::searchAdmin()
-            ->selectRaw('COUNT(*) as total, COALESCE(SUM(CASE WHEN estatus = 1 THEN 1 ELSE 0 END), 0) as activas')
-            ->first();
-    }
-
-    public function viewTasaServicio(): bool
-    {
-        return $this->tipo_contrato === self::CONTRATO_ELLOS_RECIBEN;
-    }
-
 }
