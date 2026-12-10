@@ -8,7 +8,7 @@
     - <x-home.estado-carga />: Error de consulta y reintento.
     - <x-home.programaciones />: Carrusel y tarjetas compartidos con el home general.
     - <x-home.banner-destacado />: Promoción configurada en la agencia.
-    - <x-home.destinations />: Destinos mejor valorados de la agencia.
+    - <x-home.destinos-carrusel />: Carrusel y tarjetas compartidos con el home general.
 --}}
 @section('title', $agencia['nombre'] ?? 'Agencia de viajes')
 
@@ -35,9 +35,9 @@
 
             <x-home.banner-destacado :destacado="$destacado" />
 
-            <x-home.destinations
+            <x-home.destinos-carrusel
                 :destinos="$destinos"
-                :agencia-id="$agencia_id"
+                :filtros="['agencia' => [$agencia_id]]"
             />
         @endif
 

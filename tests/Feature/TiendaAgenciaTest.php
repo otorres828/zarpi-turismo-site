@@ -401,4 +401,23 @@ class TiendaAgenciaTest extends TestCase
             ->assertSee('--footer-texto: #DCE8F8;', false)
             ->assertSee('--footer-contraste: #FFFFFF;', false);
     }
+
+    public function test_home_agencia_comparte_carrusel_destinos_y_conserva_su_filtro(): void
+    {
+        DB::table('valoraciones')->insert([
+            ['programacion_id' => 201, 'puntuacion' => 5],
+            ['programacion_id' => 202, 'puntuacion' => 4],
+        ]);
+        foreach (['http://localhost/agencias/beachcamp', 'http://beachcamp.zarpitravel.com/'] as $url) {
+            $this->get($url)->assertOk()
+                ->assertSee('id="destinos-carrusel"', false)
+                ->assertSee('Ver destinos siguientes')
+                ->assertSee('Lugares que se quedan contigo.')
+                ->assertSee('id="destino-1"', false)
+                ->assertDontSee('id="destino-2"', false)
+                ->assertSee('agencia%5B0%5D=1&amp;destino%5B0%5D=1', false)
+                ->assertDontSee('class="home-destination-grid"', false);
+        }
+        $this->get('http://localhost/')->assertOk()->assertSee('id="destinos-carrusel"', false);
+    }
 }

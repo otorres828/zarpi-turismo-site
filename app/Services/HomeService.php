@@ -75,8 +75,8 @@ class HomeService
             ->join('programaciones', 'programaciones.destino_id', '=', 'destinos.id')
             ->join('valoraciones', 'valoraciones.programacion_id', '=', 'programaciones.id')
             ->where(['destinos.agencia_id' => $agenciaId, 'destinos.estatus' => 1])
-            ->groupBy('destinos.id', 'destinos.nombre', 'destinos.foto_1')
-            ->select('destinos.id', 'destinos.nombre', 'destinos.foto_1')
+            ->groupBy('destinos.id', 'destinos.nombre', 'destinos.estado', 'destinos.foto_1')
+            ->select('destinos.id', 'destinos.nombre', 'destinos.estado', 'destinos.foto_1')
             ->selectRaw('AVG(valoraciones.puntuacion) as puntuacion')
             ->orderByDesc('puntuacion')
             ->orderByRaw('COUNT(*) DESC')
@@ -102,8 +102,10 @@ class HomeService
             'destinos_destacados' => $valorados->map(fn ($d) => [
                 'id' => $d->id,
                 'nombre' => $d->nombre,
+                'estado' => $d->estado,
+                'agencia' => $agencia->nombre,
                 'puntuacion' => round($d->puntuacion, 1),
-                'imagen_url' => ImagenCatalogo::url('destinos', $agenciaId, $d->foto_1),
+                'imagen_url' => ImagenCatalogo::url('destinos', $agenciaId, $d->foto_1) ?? asset('assets/img/misc/placeholder-image.png'),
             ])->all(),
         ];
     }

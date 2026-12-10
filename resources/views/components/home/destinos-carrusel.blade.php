@@ -1,5 +1,5 @@
-{{-- DESTINOS — Carrusel general con accesos a la agencia que ofrece cada lugar. --}}
-@props(['destinos' => []])
+{{-- DESTINOS — Carrusel compartido por Zarpi y los homes de agencias. --}}
+@props(['destinos' => [], 'filtros' => []])
 
 <section id="destinos" class="home-destinations" aria-labelledby="destinos-title">
 
@@ -13,7 +13,7 @@
 
             </div>
 
-            <a class="home-text-link" href="{{ route('destinos.index') }}" wire:navigate>
+            <a class="home-text-link" href="{{ ($filtros ? route('resultados', $filtros) : route('destinos.index')) }}" wire:navigate>
                 Ver más <span aria-hidden="true">→</span>
             </a>
 
@@ -30,7 +30,7 @@
             <ul id="destinos-carrusel" class="home-destinos-carrusel" x-ref="carouselDestinos" tabindex="0">
                 @forelse ($destinos as $destino)
                     <li class="home-destino-slide">
-                        <a class="home-destination" id="destino-{{ $destino['id'] }}" href="{{ route('resultados', ['destino' => [$destino['id']]]) }}" wire:navigate aria-label="Descubrir {{ $destino['nombre'] }} con {{ $destino['agencia'] }}">
+                        <a class="home-destination" id="destino-{{ $destino['id'] }}" href="{{ route('resultados', array_merge($filtros, ['destino' => [$destino['id']]])) }}" wire:navigate aria-label="Descubrir {{ $destino['nombre'] }} con {{ $destino['agencia'] }}">
                             <img src="{{ $destino['imagen_url'] }}" alt="Paisaje de {{ $destino['nombre'] }}" width="800" height="800" loading="lazy">
                             <span class="home-region">{{ $destino['estado'] }}</span>
                             <div class="home-destination-caption">

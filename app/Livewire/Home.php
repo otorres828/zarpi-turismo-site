@@ -35,6 +35,7 @@ class Home extends Component
     {
         if (TiendaAgencia::id() !== null) {
             $this->tienda = $home->agencia(TiendaAgencia::id());
+            $this->destinos = $this->tienda['destinos_destacados'];
 
             return;
         }
