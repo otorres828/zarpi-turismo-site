@@ -19,7 +19,7 @@ El footer de agencias muestra su nombre y teléfono público. Próximas salidas 
 
 ## Colores configurados en el CRM
 
-El footer de agencia reutiliza el accesor `Agencia::colores_sidebar`: `sidebar_fondo` determina el fondo; `sidebar_texto`, los textos y enlaces; Los enlaces de agencia mantienen el color de texto y no muestran fondo ni subrayado al pasar el cursor. El foco de teclado conserva su contorno con `sidebar_activo`. Los títulos utilizan también `sidebar_texto`, como los textos del sidebar. El logo conserva sus colores originales, sin filtros; si falta, se muestra el nombre de la agencia.
+El footer de agencia reutiliza el accesor `Agencia::colores_sidebar`: `sidebar_fondo` determina el fondo; `sidebar_texto`, los textos y enlaces; Los enlaces de agencia mantienen el color de texto y muestran subrayado, sin fondo, al pasar el cursor. El foco de teclado conserva su contorno con `sidebar_activo`. Los títulos utilizan también `sidebar_texto`, como los textos del sidebar. El logo conserva sus colores originales, sin filtros; si falta, se muestra el nombre de la agencia.
 
 `ResolveAgenciaDomain` incluye estos campos en su consulta existente y guarda `colores_sidebar` en el contexto. El composer reutiliza esos datos sin buscar agencias por slug. El Blade solo imprime variables CSS `--footer-*` dentro del footer de agencia. No utiliza el guard del CRM ni necesita Alpine: al cargar o navegar a la página obtiene los colores guardados.
 
