@@ -5,6 +5,7 @@ namespace App\Livewire\Perfil;
 use App\Livewire\Concerns\ConTienda;
 use App\Models\Reserva;
 use App\Models\User;
+use App\Models\Valoracion;
 use App\Support\ImagenCatalogo;
 use App\Support\TiendaAgencia;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
@@ -45,22 +46,23 @@ class DetalleReserva extends Component
         $usuario = Auth::guard('web')->user();
         abort_unless($usuario?->status === User::ESTADO_ACTIVE, 403);
 
+        $limiteComentario = 'max:'.Valoracion::MAX_CARACTERES_COMENTARIO;
         $datos = $this->validate([
             'puntuacion' => ['required', 'integer', 'between:1,5'],
-            'comentarioGeneral' => ['nullable', 'string', 'max:5000'],
-            'incomodidades' => ['nullable', 'string', 'max:5000'],
-            'mejoras' => ['nullable', 'string', 'max:5000'],
+            'comentarioGeneral' => ['nullable', 'string', $limiteComentario],
+            'incomodidades' => ['nullable', 'string', $limiteComentario],
+            'mejoras' => ['nullable', 'string', $limiteComentario],
             'guias' => ['array'],
             'guias.*' => ['array:puntuacion,sentimiento,comentario'],
             'guias.*.puntuacion' => ['nullable', 'integer', 'between:1,5'],
             'guias.*.sentimiento' => ['nullable', 'required_with:guias.*.puntuacion,guias.*.comentario', 'in:positivo,negativo'],
-            'guias.*.comentario' => ['nullable', 'required_with:guias.*.sentimiento,guias.*.puntuacion', 'string', 'max:5000'],
+            'guias.*.comentario' => ['nullable', 'required_with:guias.*.sentimiento,guias.*.puntuacion', 'string', $limiteComentario],
         ], [
             'puntuacion' => 'Elige una puntuación de 1 a 5 estrellas.',
             'guias.*.puntuacion' => 'Elige una puntuación de 1 a 5 estrellas.',
             'guias.*.sentimiento' => 'Indica si tu opinión es positiva o negativa.',
             'guias.*.comentario.required_with' => 'Escribe un comentario para este guía.',
-            'max' => 'Usa un máximo de 5000 caracteres.',
+            'max' => 'Usa un máximo de :max caracteres.',
         ]);
 
         $guias = array_filter($datos['guias'], fn (array $guia) => collect($guia)->contains(fn ($valor) => filled($valor)));

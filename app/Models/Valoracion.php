@@ -6,6 +6,8 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
 
 class Valoracion extends ModelHelper
 {
+    public const MAX_CARACTERES_COMENTARIO = 100;
+
     protected $table = 'valoraciones';
 
     protected $fillable = ['programacion_id', 'reserva_id', 'usuario_id', 'puntuacion', 'comentario_general', 'incomodidades', 'mejoras'];

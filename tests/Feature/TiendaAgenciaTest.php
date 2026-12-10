@@ -129,6 +129,8 @@ class TiendaAgenciaTest extends TestCase
             ->assertSee('Comentario general')->assertSee('Incomodidades')->assertSee('Qué podemos mejorar')
             ->assertSee('Daniela Rivas')->assertSee('José Salcedo')->assertDontSee('Guía no asignado')
             ->assertDontSee('Guía de otra agencia');
+        $this->assertSame(5, substr_count($pagina->getContent(), 'maxlength="100"'));
+
         $accion = [['method' => 'guardarCalificacion', 'params' => []]];
         $invalida = $this->update($pagina, $accion, ['puntuacion' => '6'], componentName: 'perfil.detalle-reserva')->assertOk();
         $this->assertStringContainsString('Elige una puntuación', $invalida->json('components.0.effects.html'));
@@ -152,9 +154,23 @@ class TiendaAgenciaTest extends TestCase
         $this->assertDatabaseCount('valoraciones', 0);
         $this->assertDatabaseCount('valoraciones_guias', 0);
 
+        $textoExcedido = str_repeat('á', 101);
+        foreach ([
+            ['comentarioGeneral' => $textoExcedido],
+            ['incomodidades' => $textoExcedido],
+            ['mejoras' => $textoExcedido],
+            ['guias' => [11 => ['sentimiento' => 'positivo', 'comentario' => $textoExcedido]]],
+        ] as $campos) {
+            $excedida = $this->update($pagina, $accion, ['puntuacion' => '5'] + $campos, componentName: 'perfil.detalle-reserva')->assertOk();
+            $this->assertStringContainsString('Usa un máximo de 100 caracteres.', $excedida->json('components.0.effects.html'));
+        }
+        $this->assertDatabaseCount('valoraciones', 0);
+        $this->assertDatabaseCount('valoraciones_guias', 0);
+
+        $textoLimite = str_repeat('á', 100);
         $respuesta = $this->update($pagina, $accion, [
             'puntuacion' => '5',
-            'comentarioGeneral' => '   Excelente viaje.   ',
+            'comentarioGeneral' => $textoLimite,
             'incomodidades' => 'Poco tiempo en la parada.',
             'mejoras' => 'Una pausa más larga.',
             'guias' => [
@@ -165,7 +181,7 @@ class TiendaAgenciaTest extends TestCase
         $this->assertStringContainsString('Gracias por calificar tu viaje.', $respuesta->json('components.0.effects.html'));
         $this->assertDatabaseHas('valoraciones', [
             'reserva_id' => 1, 'usuario_id' => 1, 'programacion_id' => 201, 'puntuacion' => 5,
-            'comentario_general' => 'Excelente viaje.', 'incomodidades' => 'Poco tiempo en la parada.', 'mejoras' => 'Una pausa más larga.',
+            'comentario_general' => $textoLimite, 'incomodidades' => 'Poco tiempo en la parada.', 'mejoras' => 'Una pausa más larga.',
         ]);
         $valoracionId = DB::table('valoraciones')->where('reserva_id', 1)->value('id');
         $this->assertDatabaseCount('valoraciones_guias', 2);
