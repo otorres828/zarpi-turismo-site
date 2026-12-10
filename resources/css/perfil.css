@@ -272,3 +272,41 @@
     .reserva-importe { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; }
     .reserva-importe .viajero-back { margin-inline-start: auto; }
 }
+
+/* Las páginas de cuenta heredan la paleta ya resuelta del dominio, sin otra consulta. */
+.home-layout[data-agencia] :is(.cuenta-saludo, .cuenta-ficha) {
+    color: var(--cuenta-texto);
+    background: linear-gradient(112deg, color-mix(in srgb, var(--cuenta-fondo) 76%, #000), var(--cuenta-fondo));
+}
+.home-layout[data-agencia] .cuenta-avatar {
+    background: color-mix(in srgb, var(--cuenta-texto) 15%, transparent);
+    color: var(--cuenta-texto);
+}
+.home-layout[data-agencia] .cuenta-menu [aria-current] {
+    border-color: var(--cuenta-activo);
+    background: var(--cuenta-activo);
+    color: var(--cuenta-texto-activo);
+}
+.home-layout[data-agencia] .cuenta-menu :is(a, button):hover {
+    background: color-mix(in srgb, var(--cuenta-activo) 10%, #fff);
+}
+.home-layout[data-agencia] .cuenta-menu [aria-current]:hover {
+    background: var(--cuenta-activo);
+}
+.home-layout[data-agencia] .cuenta-menu [aria-current] :is(.cuenta-icono, small, .cuenta-flecha) {
+    background: transparent;
+    color: var(--cuenta-texto-activo);
+}
+.home-layout[data-agencia] .cuenta-ficha :is(.cuenta-dato dt, .cuenta-instruccion, .cuenta-ayuda, .viajero-fields small) {
+    color: var(--cuenta-texto);
+}
+.home-layout[data-agencia] :is(.cuenta-editar, .cuenta-secundario) {
+    color: var(--cuenta-texto);
+    border-color: color-mix(in srgb, var(--cuenta-texto) 50%, transparent);
+}
+.home-layout[data-agencia] .cuenta-dato { border-color: color-mix(in srgb, var(--cuenta-texto) 28%, transparent); }
+.home-layout[data-agencia] .cuenta-enlace-dato:focus-visible::after { outline-color: var(--cuenta-texto); }
+.home-layout[data-agencia] .cuenta-ficha .home-button {
+    color: var(--cuenta-texto-activo);
+    background: var(--cuenta-activo);
+}

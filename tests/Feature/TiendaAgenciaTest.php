@@ -15,6 +15,7 @@ use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Schema;
 use Illuminate\Support\Str;
 use Illuminate\Testing\TestResponse;
+use Livewire\Exceptions\MethodNotFoundException;
 use Tests\TestCase;
 
 class TiendaAgenciaTest extends TestCase
@@ -34,7 +35,7 @@ class TiendaAgenciaTest extends TestCase
             'paquete_servicios' => 'paquete_id nombre orden',
             'reservas' => 'usuario_id agencia_id programacion_id codigo_referencia snapshot_json estado_pago fecha_compra monto_total fecha_expiracion cupos_retenidos tipos_cambios_id tipo_cambio comprador_json fecha_pagado personas_incluidas',
             'users' => 'name lastname email password status remember_token',
-            'viajeros' => 'usuario_id nombre apellido tipo_documento documento_identidad documento_identidad_hash fecha_nacimiento tipo_pasajero estatus',
+            'viajeros' => 'usuario_id agencia_id nombre apellido tipo_documento documento_identidad documento_identidad_hash fecha_nacimiento tipo_pasajero estatus',
             'pasajes' => 'viajero_id reserva_id',
             'reserva_paquetes' => 'reserva_id numero',
             'pagos_reservas' => 'reserva_id tipos_cambios_id dato_bancario_id tipo_pago referencia_pago fecha_pago monto_usd estatus',
@@ -53,7 +54,6 @@ class TiendaAgenciaTest extends TestCase
                 $table->timestamps();
             });
         }
-        (require database_path('migrations/2026_12_09_000001_add_agencia_id_to_viajeros_table.php'))->up();
         foreach ([1 => ['BeachCamp', 'beachcamp.zarpitravel.com'], 2 => ['Montaña', 'montana.com']] as $id => [$name, $host]) {
             DB::table('agencias')->insert(['id' => $id, 'nombre' => $name, 'slug' => Str::slug($name), 'dominio' => $host, 'estatus' => 1]);
             DB::table('destinos')->insert(['id' => $id, 'agencia_id' => $id, 'nombre' => 'Destino '.$name, 'estatus' => 1]);
@@ -522,6 +522,52 @@ class TiendaAgenciaTest extends TestCase
             $this->update($page, [['method' => 'guardarPasajero', 'params' => [[
                 'nombre' => 'Cambio no permitido', 'apellido' => 'Prueba', 'tipo' => 'nino', 'fechaNacimiento' => '2020-01-01',
             ], $id]]], [], $host)->assertNotFound();
+        }
+    }
+
+    public function test_correo_del_perfil_es_solo_lectura_y_clave_sigue_disponible(): void
+    {
+        $usuario = $this->usuario();
+        $usuario->update(['lastname' => 'Prueba']);
+        $this->actingAs($usuario);
+        foreach (['localhost', 'beachcamp.zarpitravel.com'] as $host) {
+            $this->get('http://'.$host.'/cuenta/mi-perfil')->assertOk()
+                ->assertSee($usuario->email)
+                ->assertDontSee('/cuenta/mi-perfil/correo', false)
+                ->assertSee('/cuenta/mi-perfil/clave', false);
+            $this->get('http://'.$host.'/cuenta/mi-perfil/correo')->assertNotFound();
+            $this->get('http://'.$host.'/cuenta/mi-perfil/clave')->assertOk()
+                ->assertSee('Cambiar contraseña')
+                ->assertSee('Actualizar contraseña')
+                ->assertDontSee('actualizarCorreo');
+        }
+    }
+
+    public function test_accion_anterior_de_correo_no_puede_invocarse_por_livewire(): void
+    {
+        $this->withoutExceptionHandling();
+        $this->actingAs($this->usuario());
+        $page = $this->get('http://beachcamp.zarpitravel.com/cuenta/mi-perfil/clave')->assertOk();
+        $this->expectException(MethodNotFoundException::class);
+        $this->update($page, [['method' => 'actualizarCorreo', 'params' => ['Password123']]]);
+    }
+
+    public function test_colores_del_perfil_se_obtienen_de_la_agencia_del_dominio(): void
+    {
+        $usuario = $this->usuario();
+        $usuario->update(['lastname' => 'Prueba']);
+        $this->actingAs($usuario);
+        DB::table('agencias')->where('id', 1)->update([
+            'sidebar_fondo' => '#3DAEAC', 'sidebar_texto' => '#FAFAFA',
+            'sidebar_activo' => '#203854', 'sidebar_texto_activo' => '#FFFFFF',
+        ]);
+        foreach (['/cuenta/mi-perfil', '/cuenta/mi-perfil/clave', '/cuenta'] as $ruta) {
+            $this->get('http://beachcamp.zarpitravel.com'.$ruta)->assertOk()
+                ->assertSee('--cuenta-fondo: #3DAEAC;', false)
+                ->assertSee('--cuenta-texto: #FAFAFA;', false)
+                ->assertSee('--cuenta-activo: #203854;', false)
+                ->assertSee('--cuenta-texto-activo: #FFFFFF;', false);
+            $this->get('http://localhost'.$ruta)->assertOk()->assertDontSee('--cuenta-fondo:', false);
         }
     }
 }

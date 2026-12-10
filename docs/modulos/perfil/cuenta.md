@@ -43,3 +43,7 @@ No se consultan reservas ajenas por conocer su ID. La lectura del historial no c
 `TiendaAgenciaTest` cubre autenticación obligatoria, inicio Livewire, pertenencia de reservas, aislamiento y creación de viajeros, aislamiento por origen aunque existan reservas previas y cierre de sesión en Zarpi y tienda. Ver [Dominios](../../logica/dominios.md).
 
 El correo se muestra como dato de solo lectura en el perfil. No existe la ruta `/cuenta/mi-perfil/correo` ni la acción Livewire `actualizarCorreo`; `Credenciales` permite únicamente cambiar la contraseña.
+
+## Colores por dominio
+
+El layout hereda del contexto de agencia las variables CSS `--cuenta-fondo`, `--cuenta-texto`, `--cuenta-activo` y `--cuenta-texto-activo`, usando `colores_sidebar` del CRM. El saludo y las tarjetas conservan el degradado a 112 grados, desde una variante un 24 % más oscura del fondo hasta el fondo configurado. Textos, bordes y botones acompañan la paleta. La opción activa del menú usa el fondo y texto activos del CRM. Los campos conservan fondo blanco y texto oscuro. En Zarpi no se inyecta esta paleta y se mantiene el diseño original. No hay consultas adicionales para obtener el tema.

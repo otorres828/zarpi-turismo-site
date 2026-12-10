@@ -36,7 +36,12 @@
 
 <body class="bg-white text-[#091C3B]">
 
-    <div class="zarpi-home home-layout flex min-h-screen flex-col">
+    <div class="zarpi-home home-layout flex min-h-screen flex-col"
+        @if ($agenciaDominio)
+            data-agencia
+            style="--cuenta-fondo: {{ $agenciaDominio['colores_sidebar']['fondo'] }}; --cuenta-texto: {{ $agenciaDominio['colores_sidebar']['texto'] }}; --cuenta-activo: {{ $agenciaDominio['colores_sidebar']['activo'] }}; --cuenta-texto-activo: {{ $agenciaDominio['colores_sidebar']['texto_activo'] }};"
+        @endif
+    >
 
         @if ($agenciaDominio)
             <x-agencias.header :agencia="$agenciaDominio" />
