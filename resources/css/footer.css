@@ -82,7 +82,7 @@
     }
 
     .home-footer-identity { grid-column: 1 / -1; }
-    .home-footer-identity img { width: 130px; }
+    .home-footer-identity img { width: 230px; }
     .home-footer-identity p { max-width: none; margin-top: 4px; }
     .home-footer-group h2 { margin-bottom: 2px; }
     .home-footer-group a, .home-footer-base a { min-height: 44px; }
