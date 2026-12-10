@@ -60,10 +60,11 @@
     font-weight: 600;
 }
 .cuenta-menu [aria-current] {
-    border-color: #ff7417;
+    border-color: transparent;
     background: #f0f5fa;
     color: #102746;
 }
+.cuenta-menu [aria-current]:hover { background: #f0f5fa; }
 .cuenta-menu button { width: 100%; }
 .cuenta-menu a:hover, .cuenta-menu button:hover { background: #f4f7fa; }
 .cuenta-menu form { margin: 6px 0 0; padding-top: 6px; border-top: 1px solid #dce6ef; }
@@ -281,21 +282,6 @@
 .home-layout[data-agencia] .cuenta-avatar {
     background: color-mix(in srgb, var(--cuenta-texto) 15%, transparent);
     color: var(--cuenta-texto);
-}
-.home-layout[data-agencia] .cuenta-menu [aria-current] {
-    border-color: var(--cuenta-activo);
-    background: var(--cuenta-activo);
-    color: var(--cuenta-texto-activo);
-}
-.home-layout[data-agencia] .cuenta-menu :is(a, button):hover {
-    background: color-mix(in srgb, var(--cuenta-activo) 10%, #fff);
-}
-.home-layout[data-agencia] .cuenta-menu [aria-current]:hover {
-    background: var(--cuenta-activo);
-}
-.home-layout[data-agencia] .cuenta-menu [aria-current] :is(.cuenta-icono, small, .cuenta-flecha) {
-    background: transparent;
-    color: var(--cuenta-texto-activo);
 }
 .home-layout[data-agencia] .cuenta-ficha :is(.cuenta-dato dt, .cuenta-instruccion, .cuenta-ayuda, .viajero-fields small) {
     color: var(--cuenta-texto);
