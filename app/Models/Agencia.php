@@ -120,6 +120,6 @@ class Agencia extends ModelHelper
         return self::query()->where('dominio', $host)
             ->where('estatus', 1)
             ->whereNull('bloqueada_por_cobranza_at')
-            ->first(['id', 'nombre', 'logo', 'telefono_publico', 'sidebar_fondo', 'sidebar_texto', 'sidebar_activo', 'sidebar_texto_activo']);
+            ->first(['id', 'nombre', 'logo', 'logo_header', 'logo_footer', 'telefono_publico', 'sidebar_fondo', 'sidebar_texto', 'sidebar_activo', 'sidebar_texto_activo']);
     }
 }

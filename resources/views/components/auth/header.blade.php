@@ -2,7 +2,7 @@
 @php
     $marca = \App\Support\TiendaAgencia::datos();
     $nombre = $marca['nombre'] ?? 'Zarpi Travel';
-    $logo = $marca['logo_url'] ?? asset('assets/img/logo/icon-header.png');
+    $logo = $marca['logo_header_url'] ?? asset('assets/img/logo/icon-header.png');
 @endphp
 <header class="home-header zarpi-header">
     <div class="home-container home-nav" style="min-height: 76px;">

@@ -34,10 +34,12 @@ class ResolveAgenciaDomain
 
         // 'tienda_agencia' es un atributo interno del servidor; no es un parámetro del navegador.
         // TiendaAgencia::datos() e id() lo leen sin volver a consultar la base de datos.
+        $logo = ImagenCatalogo::url('logos', $agencia->id, $agencia->logo);
         $request->attributes->set('tienda_agencia', [
             'id' => (int) $agencia->id,
             'nombre' => $agencia->nombre,
-            'logo_url' => ImagenCatalogo::url('logos', $agencia->id, $agencia->logo),
+            'logo_header_url' => ImagenCatalogo::url('logos', $agencia->id, $agencia->logo_header) ?? $logo,
+            'logo_footer_url' => ImagenCatalogo::url('logos', $agencia->id, $agencia->logo_footer) ?? $logo,
             'telefono_publico' => $agencia->telefono_publico,
             'colores_sidebar' => $agencia->colores_sidebar,
         ]);

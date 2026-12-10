@@ -94,7 +94,8 @@ Archivo: [app/Http/Middleware/ResolveAgenciaDomain.php:39](../../app/Http/Middle
 $request->attributes->set('tienda_agencia', [
     'id' => (int) $agencia->id,
     'nombre' => $agencia->nombre,
-    'logo_url' => ImagenCatalogo::url('logos', $agencia->id, $agencia->logo),
+    'logo_header_url' => ImagenCatalogo::url('logos', $agencia->id, $agencia->logo_header) ?? $logo,
+    'logo_footer_url' => ImagenCatalogo::url('logos', $agencia->id, $agencia->logo_footer) ?? $logo,
     'telefono_publico' => $agencia->telefono_publico,
     'colores_sidebar' => $agencia->colores_sidebar,
 ]);

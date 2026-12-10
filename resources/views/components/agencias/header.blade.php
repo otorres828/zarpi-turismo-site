@@ -4,8 +4,8 @@
 <header class="site-header">
     <div class="home-container home-nav">
         <a class="home-brand" href="{{ route('home') }}" wire:navigate aria-label="{{ $agencia['nombre'] ?? 'Agencia' }}, inicio">
-            @if ($agencia['logo_url'] ?? null)
-                <img class="home-logo home-agency-brand" src="{{ $agencia['logo_url'] }}" alt="{{ $agencia['nombre'] ?? 'Agencia' }}" width="190" height="70">
+            @if ($agencia['logo_header_url'] ?? null)
+                <img class="home-logo home-agency-brand" src="{{ $agencia['logo_header_url'] }}" alt="{{ $agencia['nombre'] ?? 'Agencia' }}" width="190" height="70">
             @else
                 <span class="home-brand-name">{{ $agencia['nombre'] ?? 'Agencia de viajes' }}</span>
             @endif
