@@ -7,7 +7,7 @@ use Livewire\Attributes\Layout;
 use Livewire\Component;
 
 #[Layout('layouts.home')]
-class Agencias extends Component
+class ListadoAgencias extends Component
 {
     public array $agencias = [];
 

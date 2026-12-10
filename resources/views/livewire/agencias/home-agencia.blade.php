@@ -42,6 +42,7 @@
             />
 
             <x-home.valoraciones :valoraciones="$valoraciones" />
+            
         @endif
 
     </main>
