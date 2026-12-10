@@ -200,7 +200,7 @@ Zarpi muestra los tres si sus registros y agencias cumplen las condiciones. El d
 | --- | --- |
 | Agencias y destinos | `HomeService::agenciasPublicas()` añade `agencias.id` |
 | Ofertas y detalle | `OfertaPublica::publicadas()` añade `agencias.id`, además de sus reglas de publicación |
-| Viajeros | `Viajero::deTienda()`, partiendo de `$usuario->viajeros()`, exige asociación explícita o pasaje de una reserva del mismo usuario y agencia |
+| Viajeros | `Viajero::deTienda()`, partiendo de `$usuario->viajeros()`, filtra `viajeros.agencia_id IS NULL` en Zarpi o `viajeros.agencia_id = TiendaAgencia::id()` en una agencia. Las reservas no modifican el origen |
 | Reservas y detalle | `MisReservas::render()` y `DetalleReserva::render()` parten de la relación del usuario y añaden `reservas.agencia_id` |
 
 No existe un scope global para todos los modelos. Una consulta nueva debe usar la base correspondiente. `TiendaAgencia::comprobar($agenciaId)` rechaza otra agencia dentro de una tienda; en Zarpi permite consultar agencias distintas.

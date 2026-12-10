@@ -2,21 +2,22 @@
 
 namespace App\Traits;
 
+use App\Models\User;
 use App\Models\Viajero;
 use App\Services\JwtClienteService;
-use Carbon\Carbon;
+use Illuminate\Auth\AuthenticationException;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\Validator;
 
 trait TraitReserva
 {
-
     // Comprueba que el resumen recibido corresponda a esta reserva y contenga ambos importes.
     private function resumenCuponValido(array $datos, int $reservaId, int $tarifaId): bool
     {
         return (int) ($datos['reserva_id'] ?? 0) === $reservaId
             && (int) ($datos['tarifa_id'] ?? 0) === $tarifaId
             && is_array($datos['pasajeros'] ?? null)
-            && \Illuminate\Support\Facades\Validator::make($datos, [
+            && Validator::make($datos, [
                 'precios.monto_pasajes.usd' => ['required', 'numeric'],
                 'precios.monto_pasajes.bs' => ['required', 'numeric'],
                 'precios.descuento_aplicado.usd' => ['required', 'numeric'],
@@ -30,24 +31,25 @@ trait TraitReserva
 
     public function getToken(): string
     {
-        /** @var \App\Models\User $usuario */
+        /** @var User $usuario */
         $usuario = Auth::guard('web')->user();
 
         if ($usuario === null) {
-            throw new \Illuminate\Auth\AuthenticationException;
+            throw new AuthenticationException;
         }
 
         return app(JwtClienteService::class)->generar($usuario);
     }
 
-    // Obtiene los viajeros activos pertenecientes al usuario autenticado.
+    // Obtiene los viajeros activos del usuario, limitados al origen de la tienda actual.
     public function cargarViajeros()
     {
-        /** @var \App\Models\User $user */
+        /** @var User $user */
         $user = Auth::guard('web')->user();
 
         return $user
             ->viajeros()
+            ->deTienda()
             ->where('estatus', 1)
             ->orderBy('nombre')
             ->orderBy('apellido')
@@ -56,5 +58,4 @@ trait TraitReserva
             ->values()
             ->toArray();
     }
-
 }

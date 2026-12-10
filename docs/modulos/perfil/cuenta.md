@@ -15,14 +15,16 @@ Todas las rutas de `/cuenta` están bajo `auth:web` y utilizan componentes Livew
 
 ## Mis viajeros
 
-`MisViajeros::mount()` parte de `$this->usuario()->viajeros()`, llama a `deTienda()`, exige estado activo y ordena por nombre y apellido. En Zarpi muestra los viajeros propios de todas las agencias. En una tienda, `Viajero::scopeDeTienda()` exige:
+`MisViajeros::mount()` parte de `$this->usuario()->viajeros()`, llama a `deTienda()`, exige estado activo y ordena por nombre y apellido. Cada dominio muestra únicamente los viajeros creados en ese contexto:
 
-- Asociación explícita del viajero con la agencia en `agencia_viajero`; o
-- Un pasaje de una reserva de esa agencia cuyo usuario coincida con el propietario del viajero.
+- Zarpi: viajeros propios con `viajeros.agencia_id IS NULL`.
+- Agencia: viajeros propios con `viajeros.agencia_id = TiendaAgencia::id()`.
+
+Los pasajes y las reservas no amplían la lista ni cambian el origen. Por ejemplo, Ana Paula creada en Zarpi solo aparece allí; María José creada en BeachCamp solo aparece en BeachCamp; CoralBeach no muestra ninguna si no se creó allí.
 
 La propiedad del usuario proviene de su relación, no del scope por sí solo. La edición vuelve a aplicar ambos filtros y devuelve 404 si no encuentra el viajero permitido.
 
-`guardarPasajero()` valida el formulario recibido, guarda identidad y fecha y devuelve `datosDeLista()`. Al crear en una tienda, la transacción crea también la asociación mediante `asociarTienda()`. La migración `2026_12_09_000001_create_agencia_viajero_table.php` define la clave compuesta; los viajeros históricos pueden aparecer por sus pasajes sin una carga manual de asociaciones.
+`guardarPasajero()` valida el formulario recibido, guarda identidad y fecha y devuelve `datosDeLista()`. Al crear, asigna `agencia_id` desde `TiendaAgencia::id()` en el servidor: null para Zarpi o el ID de la agencia. El navegador no puede elegir ese valor y la edición no lo cambia. La migración existente se modificó y renombró a `2026_12_09_000001_add_agencia_id_to_viajeros_table.php`: añade la columna nullable con índice a `viajeros`. No se utiliza tabla intermedia. No se ejecuta `fresh` automáticamente.
 
 El formulario y el listado local de Alpine están en los componentes de pasajeros. El cifrado del documento y su hash se mantienen en `Viajero` y `PersonalData`. Guardar un viajero no lo añade a una reserva.
 
@@ -38,4 +40,4 @@ No se consultan reservas ajenas por conocer su ID. La lectura del historial no c
 
 `Inicio`, `MisViajeros`, `MisReservas` y `DetalleReserva` usan `ConTienda` para proteger el contexto del estado Livewire. El dominio es resuelto de nuevo por el middleware en cada actualización.
 
-`TiendaAgenciaTest` cubre autenticación obligatoria, inicio Livewire, pertenencia de reservas, aislamiento y creación de viajeros, relaciones históricas y cierre de sesión en Zarpi y tienda. Ver [Dominios](../../logica/dominios.md).
+`TiendaAgenciaTest` cubre autenticación obligatoria, inicio Livewire, pertenencia de reservas, aislamiento y creación de viajeros, aislamiento por origen aunque existan reservas previas y cierre de sesión en Zarpi y tienda. Ver [Dominios](../../logica/dominios.md).

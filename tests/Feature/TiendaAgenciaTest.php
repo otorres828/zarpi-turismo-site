@@ -53,7 +53,7 @@ class TiendaAgenciaTest extends TestCase
                 $table->timestamps();
             });
         }
-        (require database_path('migrations/2026_12_09_000001_create_agencia_viajero_table.php'))->up();
+        (require database_path('migrations/2026_12_09_000001_add_agencia_id_to_viajeros_table.php'))->up();
         foreach ([1 => ['BeachCamp', 'beachcamp.zarpitravel.com'], 2 => ['Montaña', 'montana.com']] as $id => [$name, $host]) {
             DB::table('agencias')->insert(['id' => $id, 'nombre' => $name, 'slug' => Str::slug($name), 'dominio' => $host, 'estatus' => 1]);
             DB::table('destinos')->insert(['id' => $id, 'agencia_id' => $id, 'nombre' => 'Destino '.$name, 'estatus' => 1]);
@@ -158,12 +158,11 @@ class TiendaAgenciaTest extends TestCase
         $this->get('http://beachcamp.zarpitravel.com/cuenta/mis-reservas/3')->assertNotFound();
     }
 
-    public function test_viajeros_exigen_usuario_y_asociacion_de_agencia(): void
+    public function test_viajeros_exigen_usuario_y_agencia_de_origen(): void
     {
         $this->actingAs($this->usuario());
         foreach ([1 => [1, 1], 2 => [1, 2], 3 => [2, 1]] as $id => [$user, $agency]) {
-            Viajero::create(['id' => $id, 'usuario_id' => $user, 'nombre' => 'Viajero'.$id, 'apellido' => 'Prueba', 'estatus' => 1]);
-            DB::table('agencia_viajero')->insert(['viajero_id' => $id, 'agencia_id' => $agency]);
+            Viajero::create(['id' => $id, 'usuario_id' => $user, 'agencia_id' => $agency, 'nombre' => 'Viajero'.$id, 'apellido' => 'Prueba', 'estatus' => 1]);
         }
         $page = $this->get('http://beachcamp.zarpitravel.com/cuenta/mis-viajeros')->assertOk()->assertSee('Viajero1')->assertDontSee('Viajero2')->assertDontSee('Viajero3');
         $this->update($page, [['method' => 'guardarPasajero', 'params' => [['nombre' => 'Intruso', 'apellido' => 'Prueba', 'tipo' => 'nino', 'fechaNacimiento' => '2020-01-01'], 2]]])->assertNotFound();
@@ -175,16 +174,17 @@ class TiendaAgenciaTest extends TestCase
         $this->actingAs($this->usuario());
         $page = $this->get('http://beachcamp.zarpitravel.com/cuenta/mis-viajeros')->assertOk();
         $this->update($page, [['method' => 'guardarPasajero', 'params' => [['nombre' => 'Nuevo', 'apellido' => 'Viajero', 'tipo' => 'nino', 'fechaNacimiento' => '2020-01-01']]]])->assertOk();
-        $this->assertDatabaseHas('agencia_viajero', ['agencia_id' => 1, 'viajero_id' => Viajero::where('nombre', 'Nuevo')->value('id')]);
+        $this->assertDatabaseHas('viajeros', ['agencia_id' => 1, 'nombre' => 'Nuevo', 'usuario_id' => 1]);
     }
 
-    public function test_viajero_con_reserva_previa_de_la_agencia_tambien_se_muestra(): void
+    public function test_una_reserva_no_cambia_el_origen_del_viajero(): void
     {
         $this->actingAs($this->usuario());
         $viajero = Viajero::create(['usuario_id' => 1, 'nombre' => 'Historico', 'apellido' => 'Prueba', 'estatus' => 1]);
         $this->reserva(1, 1, 1);
         DB::table('pasajes')->insert(['viajero_id' => $viajero->id, 'reserva_id' => 1]);
-        $this->get('http://beachcamp.zarpitravel.com/cuenta/mis-viajeros')->assertOk()->assertSee('Historico');
+        $this->get('http://beachcamp.zarpitravel.com/cuenta/mis-viajeros')->assertOk()->assertDontSee('Historico');
+        $this->get('http://localhost/cuenta/mis-viajeros')->assertOk()->assertSee('Historico');
     }
 
     public function test_login_retorna_a_la_salida_y_oferta_de_origen(): void
@@ -499,5 +499,29 @@ class TiendaAgenciaTest extends TestCase
             $this->assertSame(10, substr_count($page->getContent(), 'class="home-review"'));
         }
         $this->get('http://localhost/')->assertOk()->assertDontSee('id="valoraciones"', false);
+    }
+
+    public function test_cada_dominio_solo_muestra_los_viajeros_creados_en_el(): void
+    {
+        config(['security.livewire_allowed_origins' => 'http://localhost']);
+        $this->actingAs($this->usuario());
+        DB::table('agencias')->where('id', 2)->update(['nombre' => 'CoralBeach', 'dominio' => 'coralbeach.com']);
+        foreach (['localhost' => 'Ana Paula', 'beachcamp.zarpitravel.com' => 'Maria Jose'] as $host => $nombre) {
+            $page = $this->get('http://'.$host.'/cuenta/mis-viajeros')->assertOk();
+            $this->update($page, [['method' => 'guardarPasajero', 'params' => [[
+                'nombre' => $nombre, 'apellido' => 'Prueba', 'tipo' => 'nino', 'fechaNacimiento' => '2020-01-01', 'agencia_id' => 2,
+            ]]]], [], $host)->assertOk();
+        }
+        $this->assertDatabaseHas('viajeros', ['nombre' => 'Ana Paula', 'agencia_id' => null]);
+        $this->assertDatabaseHas('viajeros', ['nombre' => 'Maria Jose', 'agencia_id' => 1]);
+        $zarpi = $this->get('http://localhost/cuenta/mis-viajeros')->assertOk()->assertSee('Ana Paula')->assertDontSee('Maria Jose');
+        $beachcamp = $this->get('http://beachcamp.zarpitravel.com/cuenta/mis-viajeros')->assertOk()->assertSee('Maria Jose')->assertDontSee('Ana Paula');
+        $this->get('http://coralbeach.com/cuenta/mis-viajeros')->assertOk()->assertDontSee('Ana Paula')->assertDontSee('Maria Jose');
+        foreach (['localhost' => [$zarpi, 'Maria Jose'], 'beachcamp.zarpitravel.com' => [$beachcamp, 'Ana Paula']] as $host => [$page, $nombreAjeno]) {
+            $id = Viajero::where('nombre', $nombreAjeno)->value('id');
+            $this->update($page, [['method' => 'guardarPasajero', 'params' => [[
+                'nombre' => 'Cambio no permitido', 'apellido' => 'Prueba', 'tipo' => 'nino', 'fechaNacimiento' => '2020-01-01',
+            ], $id]]], [], $host)->assertNotFound();
+        }
     }
 }

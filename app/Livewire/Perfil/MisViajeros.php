@@ -5,9 +5,9 @@ namespace App\Livewire\Perfil;
 use App\Livewire\Concerns\ConTienda;
 use App\Models\User;
 use App\Models\Viajero;
+use App\Support\TiendaAgencia;
 use Illuminate\Contracts\View\View;
 use Illuminate\Support\Facades\Auth;
-use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Validator;
 use Livewire\Attributes\Layout;
 use Livewire\Attributes\Locked;
@@ -76,12 +76,11 @@ class MisViajeros extends Component
         ];
 
         if ($viajeroId === null) {
-            $viajero = DB::transaction(function () use ($usuario, $atributos) {
-                $viajero = $usuario->viajeros()->create($atributos + ['estatus' => 1]);
-                $viajero->asociarTienda();
-
-                return $viajero;
-            });
+            // El origen se toma del dominio, nunca del formulario enviado por el navegador.
+            $viajero = $usuario->viajeros()->create($atributos + [
+                'estatus' => 1,
+                'agencia_id' => TiendaAgencia::id(),
+            ]);
         } else {
             $viajero = $usuario->viajeros()->deTienda()->whereKey($viajeroId)->where('estatus', 1)->first();
             abort_if($viajero === null, 404);
