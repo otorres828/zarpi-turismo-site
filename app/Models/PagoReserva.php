@@ -3,11 +3,9 @@
 namespace App\Models;
 
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
-use App\Traits\TraitGeneral;
 
 class PagoReserva extends ModelHelper
 {
-    use TraitGeneral;
     public const TIPO_PAGO_TRANSFERENCIA = 1;
 
     public const TIPO_PAGO_EFECTIVO = 2;
@@ -63,10 +61,4 @@ class PagoReserva extends ModelHelper
     {
         return $this->belongsTo(TipoCambio::class, 'tipos_cambios_id');
     }
-
-    public function reserva(): BelongsTo
-    {
-        return $this->belongsTo(Reserva::class, 'reserva_id');
-    }
-
 }

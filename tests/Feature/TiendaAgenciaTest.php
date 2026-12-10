@@ -5,7 +5,7 @@ namespace Tests\Feature;
 use App\Livewire\Auth\CerrarSesion;
 use App\Livewire\Perfil\Inicio;
 use App\Models\BannerDestacado;
-use App\Models\OfertaPublica;
+use App\Models\Pasaje;
 use App\Models\User;
 use App\Models\Viajero;
 use App\Services\HomeService;
@@ -36,8 +36,8 @@ class TiendaAgenciaTest extends TestCase
             'reservas' => 'usuario_id agencia_id programacion_id codigo_referencia snapshot_json estado_pago fecha_compra monto_total fecha_expiracion cupos_retenidos tipos_cambios_id tipo_cambio comprador_json fecha_pagado personas_incluidas',
             'users' => 'name lastname email password status remember_token',
             'viajeros' => 'usuario_id agencia_id nombre apellido tipo_documento documento_identidad documento_identidad_hash fecha_nacimiento tipo_pasajero estatus',
-            'pasajes' => 'viajero_id reserva_id',
-            'reserva_paquetes' => 'reserva_id numero',
+            'pasajes' => 'viajero_id reserva_id reserva_paquete_id viajero viajero_documento_hash localizador',
+            'reserva_paquetes' => 'reserva_id numero programacion_paquete_id personas_incluidas precio descuento tasa_servicio',
             'pagos_reservas' => 'reserva_id tipos_cambios_id dato_bancario_id tipo_pago referencia_pago fecha_pago monto_usd estatus',
             'datos_bancarios' => 'banco',
             'tipos_cambios' => 'valor_usd valor_eur valor_bnb',
@@ -322,8 +322,7 @@ class TiendaAgenciaTest extends TestCase
     public function test_banner_con_oferta_usa_nombre_de_programacion_y_enlace_a_su_opcion(): void
     {
         $banner = $this->destacado(['titulo' => null, 'programacion_paquete_id' => 301]);
-        $this->assertInstanceOf(OfertaPublica::class, $banner->oferta);
-        $this->assertSame(301, $banner->oferta->getKey());
+        $this->assertSame(301, $banner->programacion_paquete_id);
         $this->get('http://beachcamp.zarpitravel.com/')->assertOk()
             ->assertSeeInOrder(['class="home-featured-banner"', '<h2>Salida BeachCamp</h2>', 'id="destinos"'], false)
             ->assertSee('href="http://beachcamp.zarpitravel.com/programaciones/salida-beachcamp-201?opcion=301"', false)
@@ -569,5 +568,33 @@ class TiendaAgenciaTest extends TestCase
                 ->assertSee('--cuenta-texto-activo: #FFFFFF;', false);
             $this->get('http://localhost'.$ruta)->assertOk()->assertDontSee('--cuenta-fondo:', false);
         }
+    }
+
+    public function test_comprobante_conserva_totales_pagos_y_qr_de_los_paquetes_comprados(): void
+    {
+        $this->actingAs($this->usuario());
+        $this->reserva(1, 1, 1);
+        DB::table('tipos_cambios')->insert(['id' => 1, 'valor_usd' => 100]);
+        DB::table('reservas')->where('id', 1)->update([
+            'tipos_cambios_id' => 1, 'monto_total' => 95,
+            'snapshot_json' => json_encode(['paquetes_comprados' => [
+                ['programacion_paquete_id' => 301, 'nombre' => 'Paquete de prueba', 'cantidad' => 1],
+            ]]),
+        ]);
+        DB::table('reserva_paquetes')->insert([
+            'id' => 1, 'reserva_id' => 1, 'numero' => 1, 'programacion_paquete_id' => 301,
+            'personas_incluidas' => 1, 'precio' => 100, 'descuento' => 10, 'tasa_servicio' => 5,
+        ]);
+        DB::table('pagos_reservas')->insert([
+            'reserva_id' => 1, 'tipos_cambios_id' => 1, 'tipo_pago' => 1,
+            'monto_usd' => 95, 'estatus' => 2, 'referencia_pago' => 'PAGO-PRUEBA', 'fecha_pago' => now(),
+        ]);
+        Pasaje::create([
+            'reserva_id' => 1, 'viajero' => ['nombre' => 'Ana', 'apellido' => 'Prueba', 'documento_identidad' => 'V123456'],
+        ]);
+        $this->get('http://beachcamp.zarpitravel.com/cuenta/mis-reservas/1')->assertOk()
+            ->assertSee('Paquete de prueba')->assertSee('$95.00', false)->assertSee('Bs. 9.500,00')
+            ->assertSee('PAGO-PRUEBA')->assertSee('100,00 Bs/USD')->assertSee('Ana Prueba')
+            ->assertSee('Boleto QR de Ana Prueba')->assertSee('data:image/svg+xml;base64,', false);
     }
 }

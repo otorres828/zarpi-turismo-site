@@ -5,8 +5,6 @@ namespace App\Models;
 use App\Support\PersonalData;
 use App\Support\TiendaAgencia;
 use Illuminate\Database\Eloquent\Builder;
-use Illuminate\Database\Eloquent\Relations\BelongsTo;
-use Illuminate\Database\Eloquent\Relations\HasMany;
 
 class Viajero extends ModelHelper
 {
@@ -68,16 +66,6 @@ class Viajero extends ModelHelper
         return $agenciaId === null
             ? $query->whereNull('viajeros.agencia_id')
             : $query->where('viajeros.agencia_id', $agenciaId);
-    }
-
-    public function usuario(): BelongsTo
-    {
-        return $this->belongsTo(User::class, 'usuario_id');
-    }
-
-    public function pasajes(): HasMany
-    {
-        return $this->hasMany(Pasaje::class, 'viajero_id');
     }
 
     protected static function booted(): void

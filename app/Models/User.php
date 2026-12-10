@@ -4,7 +4,6 @@ namespace App\Models;
 
 use App\Support\PersonalData;
 use App\Traits\AuthenticatesModel;
-use App\Traits\TraitGeneral;
 use Illuminate\Contracts\Auth\Access\Authorizable;
 use Illuminate\Contracts\Auth\Authenticatable;
 use Illuminate\Contracts\Auth\CanResetPassword;
@@ -16,7 +15,6 @@ class User extends ModelHelper implements Authenticatable, Authorizable, CanRese
 {
     use AuthenticatesModel;
     use HasFactory;
-    use TraitGeneral;
 
     protected $guarded = ['id'];
 

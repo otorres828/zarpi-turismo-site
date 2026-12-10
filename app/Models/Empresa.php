@@ -2,14 +2,10 @@
 
 namespace App\Models;
 
-use App\Traits\TraitGeneral;
-use Illuminate\Database\Eloquent\Relations\HasMany;
-
 class Empresa extends ModelHelper
 {
-    use TraitGeneral;
-
     public const AGENCIA_AUTOBUS = 'agencia_autobus';
+
     public const CONDUCTOR_CARRO = 'conductor_carro';
 
     protected $attributes = ['tipo_entidad' => self::AGENCIA_AUTOBUS];
@@ -46,15 +42,4 @@ class Empresa extends ModelHelper
             'estatus' => 'integer',
         ];
     }
-
-    public function transportes(): HasMany
-    {
-        return $this->hasMany(Transporte::class, 'empresa_id');
-    }
-
-    public function viajes(): HasMany
-    {
-        return $this->hasMany(Viaje::class, 'empresa_id');
-    }
-
 }

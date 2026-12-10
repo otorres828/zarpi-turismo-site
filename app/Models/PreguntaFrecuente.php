@@ -2,8 +2,6 @@
 
 namespace App\Models;
 
-use Illuminate\Database\Eloquent\Relations\BelongsTo;
-
 class PreguntaFrecuente extends ModelHelper
 {
     protected $table = 'preguntas_frecuentes';
@@ -29,10 +27,4 @@ class PreguntaFrecuente extends ModelHelper
             'orden' => 'integer',
         ];
     }
-
-    public function categoria(): BelongsTo
-    {
-        return $this->belongsTo(CategoriaPreguntaFrecuente::class, 'categoria_pregunta_frecuente_id');
-    }
-
 }

@@ -16,5 +16,4 @@ class ModelHelper extends Model
     const ESTADO_INACTIVE = 2;
 
     const ESTADO_FINALIZADO = 3;
-
 }

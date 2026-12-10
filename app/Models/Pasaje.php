@@ -3,19 +3,15 @@
 namespace App\Models;
 
 use App\Support\PersonalData;
-use App\Traits\TraitGeneral;
 use BaconQrCode\Renderer\Image\SvgImageBackEnd;
 use BaconQrCode\Renderer\ImageRenderer;
 use BaconQrCode\Renderer\RendererStyle\RendererStyle;
 use BaconQrCode\Writer;
-use Carbon\Carbon;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Support\Str;
 
 class Pasaje extends ModelHelper
 {
-    use TraitGeneral;
-
     protected $table = 'pasajes';
 
     protected $hidden = ['viajero_documento_hash'];
@@ -64,14 +60,9 @@ class Pasaje extends ModelHelper
             return null;
         }
 
-        $writer = new Writer(new ImageRenderer(new RendererStyle(256, 4), new SvgImageBackEnd()));
+        $writer = new Writer(new ImageRenderer(new RendererStyle(256, 4), new SvgImageBackEnd));
 
         return 'data:image/svg+xml;base64,'.base64_encode($writer->writeString($this->localizador));
-    }
-
-    public function viajeroOrigen(): BelongsTo
-    {
-        return $this->belongsTo(Viajero::class, 'viajero_id');
     }
 
     protected static function booted(): void
@@ -86,5 +77,4 @@ class Pasaje extends ModelHelper
             }
         });
     }
-
 }

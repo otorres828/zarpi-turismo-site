@@ -3,7 +3,6 @@
 namespace App\Models;
 
 use Illuminate\Database\Eloquent\Builder;
-use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
 class BannerDestacado extends ModelHelper
 {
@@ -42,10 +41,5 @@ class BannerDestacado extends ModelHelper
     public function scopePrincipalDeAgencia(Builder $query, int $agenciaId): Builder
     {
         return $query->where(['agencia_id' => $agenciaId, 'principal' => 1, 'estatus' => self::ESTADO_ACTIVE]);
-    }
-
-    public function oferta(): BelongsTo
-    {
-        return $this->belongsTo(OfertaPublica::class, 'programacion_paquete_id');
     }
 }

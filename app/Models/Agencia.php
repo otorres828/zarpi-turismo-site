@@ -2,16 +2,8 @@
 
 namespace App\Models;
 
-use App\Traits\TraitGeneral;
-use Carbon\Carbon;
-use Illuminate\Database\Eloquent\Builder;
-use Illuminate\Database\Eloquent\Relations\HasMany;
-use Illuminate\Support\Facades\Storage;
-
 class Agencia extends ModelHelper
 {
-    use TraitGeneral;
-
     public string $disk = 'agencia_logos';
 
     public const CONTRATO_ELLOS_RECIBEN = 1;
@@ -68,25 +60,6 @@ class Agencia extends ModelHelper
         ];
     }
 
-    public function imageAgencyId(): int
-    {
-        return (int) $this->id;
-    }
-
-    public function getLogoUrlAttribute(): ?string
-    {
-        if (! $this->logo) {
-            return null;
-        }
-
-        $logoUrl = $this->getFileStorage('logo', $this->disk);
-
-        return str_starts_with($logoUrl, '//')
-            ? request()->getScheme().':'.$logoUrl
-            : url($logoUrl);
-    }
-
-  
     public function getColoresSidebarAttribute(): array
     {
         // Solo colores hexadecimales del CRM; valores vacíos o inválidos usan la paleta base.
