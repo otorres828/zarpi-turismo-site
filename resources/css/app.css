@@ -2,6 +2,7 @@
 @import './cabecera.css';
 @import './footer.css';
 @import './tarjeta-paquete.css';
+@import './consulta-boleto.css';
 
 @tailwind base;
 @tailwind components;

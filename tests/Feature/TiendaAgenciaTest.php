@@ -177,8 +177,8 @@ class TiendaAgenciaTest extends TestCase
             $this->assertSame(2, substr_count($detalle, 'src="data:image/svg+xml;base64,'));
             $this->assertStringNotContainsString('/cuenta/mis-reservas/1', $detalle);
             $this->assertStringNotContainsString('Nombre privado', $respuesta->getContent());
-            $this->assertStringNotContainsString('V123456', $respuesta->getContent());
-            $this->assertStringNotContainsString('V987654', $respuesta->getContent());
+            $this->assertStringContainsString('V123456', $detalle);
+            $this->assertStringContainsString('V987654', $detalle);
 
             $incorrecta = $this->update($respuesta, [['method' => 'consultar', 'params' => []]], [
                 'codigoReferencia' => 'CODIGO-INCORRECTO',
@@ -196,6 +196,7 @@ class TiendaAgenciaTest extends TestCase
         $this->assertStringContainsString('No encontramos una reserva con ese código', $ajena->json('components.0.effects.html'));
         $this->assertStringNotContainsString('Viaje reservado de prueba', $ajena->getContent());
         $this->assertStringNotContainsString('Boleto QR', $ajena->getContent());
+        $this->assertStringNotContainsString('V123456', $ajena->getContent());
     }
 
     public function test_consulta_publica_muestra_el_estado_de_los_boletos(): void
@@ -225,6 +226,7 @@ class TiendaAgenciaTest extends TestCase
             $this->assertStringNotContainsString('Total pagado', $html);
             $this->assertStringNotContainsString('/cuenta/mis-reservas/1', $html);
             $this->assertStringNotContainsString('src="data:image/svg+xml;base64,', $html);
+            $this->assertStringNotContainsString('Añadir a Google Wallet', $html);
             $this->assertSame($estado === Reserva::ESTADO_PAGO_PENDIENTE, str_contains($html, 'Pasajero De prueba'));
         }
     }

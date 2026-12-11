@@ -1,233 +1,92 @@
 <?php
+
 namespace App\Services;
+
 use App\Models\Pasaje;
 use App\Models\Reserva;
-use Carbon\Carbon;
-use RuntimeException;
+use Illuminate\Support\Str;
+use OpenSSLAsymmetricKey;
+
+// Firma pases turísticos con el mismo localizador que usa el QR del comprobante.
 class GoogleWalletService
 {
-    public static function generarUrl(Pasaje $pasaje): string
+    private ?OpenSSLAsymmetricKey $clave = null;
+
+    private string $correo = '';
+
+    public function __construct()
     {
-        self::exigirConfiguracion();
-        $pasaje->loadMissing([
-            'reserva.origenTerminal',
-            'reserva.destinoTerminal',
-            'reserva.tramoPrecio',
-            'reserva.programacion.transporte',
-            'reserva.programacion.viaje.empresa',
-            ]);
-            $reserva = $pasaje->reserva;
-            if ($reserva->estado_pago !== Reserva::ESTADO_PAGO_PAGADO) {
-                throw new RuntimeException('Solo
-                los pasajes de reservas pagadas se pueden añadir a Google Wallet.');
-            }
-            $credenciales = self::credenciales();
-            $salida = $reserva->tramoPrecio->getSalida();
-            $llegada = $reserva->tramoPrecio->getLlegada();
-            $empresa = $reserva->programacion->viaje->empresa;
-            $transporte = $reserva->programacion->transporte;
-            $versionUnica = $pasaje->updated_at?->timestamp ??
-            now()->timestamp;
-            // URL pública estática para pruebas (puedes usar la misma para logo y banner)
-            $urlImagenPublica =
-            'https\://images.unsplash.com/photo-1544620347-c4fd4a3d5957?w=800&auto=format&fit=crop&q=60';
-            $objeto = [
-                'id' =>
-                config('services.google_wallet.issuer_id').'.pasaje\_'.$pasaje->id.'\_'.$versionUnica,
-                'classId' =>
-                config('services.google_wallet.class_id'),
-                'state' => 'ACTIVE',
-                // Color de fondo corporativo
-                'hexBackgroundColor' =>
-                '#f38b15',
-                // Logotipo superior izquierdo (usando la misma imagen pública estática)
-                'logo' => [
-                    'sourceUri' => [
-                        'uri' =>
-                        $urlImagenPublica,
-                    ],
-                    'contentDescription' => [
-                        'defaultValue' => [
-                            'language' => 'es',
-                            'value' => 'Logo
-                            Rodando',
-                        ],
-                    ],
-                ],
-                // Banner inferior (Hero Image)
-                'heroImage' => [
-                    'sourceUri' => [
-                        'uri' =>
-                        $urlImagenPublica,
-                    ],
-                    'contentDescription' => [
-                        'defaultValue' => [
-                            'language' => 'es',
-                            'value' => 'Banner
-                            Rodando',
-                        ],
-                    ],
-                ],
-                'cardTitle' => [
-                    'defaultValue' => [
-                        'language' => 'es',
-                        'value' => 'RODANDO',
-                    ],
-                ],
-                'header' => [
-                    'defaultValue' => [
-                        'language' => 'es',
-                        'value' =>
-                        $reserva->origenTerminal->nombre.' →
-                        '.$reserva->destinoTerminal->nombre,
-                    ],
-                ],
-                'subheader' => [
-                    'defaultValue' => [
-                        'language' => 'es',
-                        'value' =>
-                        $pasaje->viajero_nombre_completo . ' — Reserva #' .
-                        ($reserva->codigo_referencia ?? $reserva->id),
-                    ],
-                ],
-                'barcode' => [
-                    'type' => 'QR_CODE',
-                    'value' =>
-                    $pasaje->localizador,
-                    'alternateText' =>
-                    $pasaje->localizador,
-                ],
-                'textModulesData' => [
-                    [
-                        'id' => 'horarios',
-                        'header' =>
-                        'Itinerario',
-                        'body' => 'Salida:
-                        '.self::formatearFecha($salida)."\n".'Llegada:
-                        '.self::formatearFecha($llegada),
-                    ],
-                    [
-                        'id' => 'asiento',
-                        'header' => 'Asiento',
-                        'body' =>
-                        $pasaje->numero_asiento ?? 'Sin asiento',
-                    ],
-                    [
-                        'id' => 'empresa',
-                        'header' => 'Empresa',
-                        'body' =>
-                        $empresa->nombre,
-                    ],
-                    [
-                        'id' => 'transporte',
-                        'header' =>
-                        'Transporte',
-                        'body' =>
-                        trim($transporte->modelo.' '.$transporte->placa),
-                    ],
-                ],
-            ];
-            if ($salida instanceof Carbon && $llegada instanceof Carbon) {
-                $objeto['validTimeInterval'] = [
-                    'start' => [
-                        'date' =>
-                        $salida->copy()->utc()->format('Y-m-d\TH\:i:s\Z'),
-                    ],
-                    'end' => [
-                        'date' =>
-                        $llegada->copy()->utc()->format('Y-m-d\TH\:i:s\Z'),
-                    ],
-                ];
-            }
-            $payload = [
-                'iss' =>
-                $credenciales['client_email'],
-                'aud' => 'google',
-                'typ' => 'savetowallet',
-                'iat' => now()->timestamp,
-                'origins' => array_filter([
-                    config('services.google_wallet.origin'),
-                    ]),
-                    'payload' => [
-                        'genericObjects' => [
-                            $objeto,
-                        ],
-                    ],
-                ];
-                $jwt = self::firmarJwt($payload, $credenciales['private_key']);
-                return 'https\://pay.google.com/gp/v/save/'.$jwt;
-            }
-            public static function estaConfigurado(): bool
-            {
-                return self::erroresConfiguracion() === [];
-            }
-            public static function erroresConfiguracion(): array
-            {
-                $errores = [];
-                foreach (['issuer_id', 'class_id'] as $campo) {
-                    if
-                    (blank(config('services.google_wallet.'.$campo))) {
-                        $errores[] = 'Falta
-                        GOOGLE_WALLET\_'.strtoupper($campo).'.';
-                    }
-                }
-                if (blank(env('GOOGLE_WALLET_CREDENTIALS_BASE64'))) {
-                    $errores[] = 'Falta la variable de
-                    entorno GOOGLE_WALLET_CREDENTIALS_BASE64.';
-                }
-                return $errores;
-            }
-            protected static function exigirConfiguracion(): void
-            {
-                $errores = self::erroresConfiguracion();
-                if ($errores !== []) {
-                    throw new
-                    RuntimeException(implode(' ', $errores));
-                }
-            }
-            protected static function credenciales(): array
-            {
-                $base64 = env('GOOGLE_WALLET_CREDENTIALS_BASE64');
-                if (blank($base64)) {
-                    throw new RuntimeException('No se
-                    encontró la variable de entorno GOOGLE_WALLET_CREDENTIALS_BASE64.');
-                }
-                $jsonString = base64_decode($base64);
-                $credenciales = json_decode($jsonString, true);
-                if (
-                ! is_array($credenciales)
-                ||
-                blank($credenciales['client_email'] ?? null)
-                ||
-                blank($credenciales['private_key'] ?? null)
-            ) {
-                throw new RuntimeException('Las
-                credenciales de Google Wallet en Base64 no son válidas.');
-            }
-            return $credenciales;
+        $base64 = config('services.google_wallet.credentials_base64');
+        $ruta = config('services.google_wallet.service_account_path');
+        $json = filled($base64) ? base64_decode($base64, true) : false;
+
+        if (blank($base64) && filled($ruta)) {
+            $archivo = Str::startsWith($ruta, ['/', '\\']) || preg_match('~^[a-z]:[/\\\\]~i', $ruta)
+                ? $ruta
+                : base_path($ruta);
+
+            $json = is_file($archivo) && is_readable($archivo) ? @file_get_contents($archivo) : false;
         }
-        protected static function firmarJwt(array $payload, string $privateKey):
-        string
-        {
-            $header = self::base64Url(json_encode([
-                'alg' => 'RS256',
-                'typ' => 'JWT',
-            ], JSON_THROW_ON_ERROR));
-            $body = self::base64Url(json_encode($payload, JSON_THROW_ON_ERROR));
-            $contenido = $header.'.'.$body;
-            if (! openssl_sign($contenido, $firma, $privateKey,
-            OPENSSL_ALGO_SHA256)) {
-                throw new RuntimeException('No se
-                pudo firmar el pase de Google Wallet.');
-            }
-            return $contenido.'.'.self::base64Url($firma);
-        }
-        protected static function base64Url(string $valor): string
-        {
-            return rtrim(strtr(base64_encode($valor), '+/', '-\_'), '=');
-        }
-        protected static function formatearFecha(?Carbon $fecha): string
-        {
-            return $fecha?->format('d/m/Y H\:i') ?? 'Pendiente de configurar';
+
+        $credenciales = is_string($json) ? json_decode($json, true) : null;
+        $correo = $credenciales['client_email'] ?? null;
+        $clave = $credenciales['private_key'] ?? null;
+
+        if (is_string($correo) && $correo !== '' && is_string($clave) && $clave !== '') {
+            $this->correo = $correo;
+            $this->clave = @openssl_pkey_get_private($clave) ?: null;
         }
     }
+
+    public function generarUrl(Pasaje $pasaje): ?string
+    {
+        $reserva = $pasaje->reserva;
+        $emisor = (string) config('services.google_wallet.issuer_id');
+        $clase = (string) config('services.google_wallet.class_id');
+
+        if ($this->clave === null || $emisor === '' || ! str_starts_with($clase, $emisor.'.')
+            || $reserva?->estado_pago !== Reserva::ESTADO_PAGO_PAGADO || blank($pasaje->localizador)) {
+            return null;
+        }
+
+        $snapshot = $reserva->snapshot_json ?? [];
+        $viajero = $pasaje->viajero ?? [];
+        $nombre = trim(($viajero['nombre'] ?? '').' '.($viajero['apellido'] ?? ''));
+        $objeto = [
+            'id' => $emisor.'.zarpi_pasaje_'.$pasaje->id,
+            'classId' => $clase,
+            'state' => 'ACTIVE',
+            'cardTitle' => self::texto(data_get($snapshot, 'agencia.nombre') ?: 'Zarpi Travel'),
+            'header' => self::texto(data_get($snapshot, 'programacion.nombre') ?: 'Viaje reservado'),
+            'subheader' => self::texto($nombre ?: 'Boleto #'.$pasaje->id),
+            'barcode' => ['type' => 'QR_CODE', 'value' => $pasaje->localizador],
+        ];
+
+        $payload = [
+            'iss' => $this->correo,
+            'aud' => 'google',
+            'typ' => 'savetowallet',
+            'iat' => now()->timestamp,
+            'origins' => array_values(array_filter([config('services.google_wallet.origin')])),
+            'payload' => ['genericObjects' => [$objeto]],
+        ];
+
+        $cabecera = self::base64Url('{"alg":"RS256","typ":"JWT"}');
+        $contenido = $cabecera.'.'.self::base64Url(json_encode($payload, JSON_THROW_ON_ERROR | JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES));
+        if (! @openssl_sign($contenido, $firma, $this->clave, OPENSSL_ALGO_SHA256)) {
+            return null;
+        }
+
+        return 'https://pay.google.com/gp/v/save/'.$contenido.'.'.self::base64Url($firma);
+    }
+
+    private static function texto(string $valor): array
+    {
+        return ['defaultValue' => ['language' => 'es', 'value' => Str::limit($valor, 80)]];
+    }
+
+    private static function base64Url(string $valor): string
+    {
+        return rtrim(strtr(base64_encode($valor), '+/', '-_'), '=');
+    }
+}

@@ -38,6 +38,7 @@ return [
         'issuer_id' => env('GOOGLE_WALLET_ISSUER_ID'),
         'class_id' => env('GOOGLE_WALLET_CLASS_ID'),
         'service_account_path' => env('GOOGLE_WALLET_SERVICE_ACCOUNT_PATH'),
+        'credentials_base64' => env('GOOGLE_WALLET_CREDENTIALS_BASE64'),
         'origin' => env('GOOGLE_WALLET_ORIGIN'),
     ],
     'api' => [

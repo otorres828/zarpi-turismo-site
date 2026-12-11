@@ -6,6 +6,7 @@ use App\Models\Pasaje;
 use App\Models\Reserva;
 use App\Models\User;
 use App\Models\Viajero;
+use App\Services\GoogleWalletService;
 use App\Services\JwtClienteService;
 use App\Support\ConversorMoneda;
 use Carbon\CarbonImmutable;
@@ -44,7 +45,9 @@ trait TraitReserva
             $reserva->loadMissing(['pasajes' => fn ($query) => $query->orderBy('id')]);
             $incluirQr = ($filters['qr'] ?? false) && $reserva->estado_pago === Reserva::ESTADO_PAGO_PAGADO;
 
-            $pasajeros = $reserva->pasajes->map(function (Pasaje $pasaje) use ($consultaPublica, $incluirQr, $reserva): array {
+            $wallet = $incluirQr && $consultaPublica ? app(GoogleWalletService::class) : null;
+
+            $pasajeros = $reserva->pasajes->map(function (Pasaje $pasaje) use ($consultaPublica, $incluirQr, $reserva, $wallet): array {
                 $viajero = $pasaje->viajero ?? [];
                 $datos = [
                     'pasaje_id' => $pasaje->id,
@@ -52,16 +55,16 @@ trait TraitReserva
                     'nombre' => $viajero['nombre'] ?? null,
                     'apellido' => $viajero['apellido'] ?? null,
                     'tipo_pasajero' => $viajero['tipo_pasajero'] ?? null,
+                    'documento_identidad' => $viajero['documento_identidad'] ?? null,
                     'gratuito' => (bool) $pasaje->gratuito,
                 ];
-
-                if (! $consultaPublica) {
-                    $datos['documento_identidad'] = $viajero['documento_identidad'] ?? null;
-                }
 
                 if ($incluirQr) {
                     $pasaje->setRelation('reserva', $reserva);
                     $datos['qr'] = $pasaje->qrComprobante();
+                    if ($wallet !== null && $datos['qr'] !== null) {
+                        $datos['google_wallet'] = $wallet->generarUrl($pasaje);
+                    }
                     if (! $consultaPublica) {
                         $datos['localizador'] = $pasaje->localizador;
                     }

@@ -1,0 +1,47 @@
+/* Talón del boleto. La perforación sigue la orientación de la tarjeta. */
+.consulta-boleto {
+  --boleto-borde: #cdd9e8;
+  --boleto-fondo: #f5f7f9;
+  --boleto-perforacion: 24px;
+  container-type: inline-size;
+}
+
+.consulta-boleto__talon {
+  border-top: 1px dashed var(--boleto-borde);
+}
+
+.consulta-boleto__talon::before,
+.consulta-boleto__talon::after {
+  position: absolute;
+  top: calc(var(--boleto-perforacion) / -2);
+  width: var(--boleto-perforacion);
+  height: var(--boleto-perforacion);
+  border: 1px solid var(--boleto-borde);
+  border-radius: 50%;
+  background: var(--boleto-fondo);
+  content: '';
+  pointer-events: none;
+}
+
+.consulta-boleto__talon::before {
+  left: calc(var(--boleto-perforacion) / -2);
+}
+
+.consulta-boleto__talon::after {
+  right: calc(var(--boleto-perforacion) / -2);
+}
+
+@container (min-width: 30rem) {
+  .consulta-boleto__cuerpo--con-talon {
+    grid-template-columns: minmax(0, 1fr) 220px;
+  }
+
+  .consulta-boleto__talon {
+    border-top: 0;
+    border-left: 1px dashed var(--boleto-borde);
+  }
+
+  .consulta-boleto__talon::after {
+    inset: auto auto calc(var(--boleto-perforacion) / -2) calc(var(--boleto-perforacion) / -2);
+  }
+}
