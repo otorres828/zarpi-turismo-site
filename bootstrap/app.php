@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Middleware\ResolveAgenciaDomain;
+use Illuminate\Contracts\Auth\Middleware\AuthenticatesRequests;
 use Illuminate\Foundation\Application;
 use Illuminate\Foundation\Configuration\Exceptions;
 use Illuminate\Foundation\Configuration\Middleware;
@@ -15,6 +16,11 @@ return Application::configure(basePath: dirname(__DIR__))
     ->withMiddleware(function (Middleware $middleware): void {
         // Resuelve la agencia en cada petición web, incluido el endpoint de actualización de Livewire.
         $middleware->web(append: [ResolveAgenciaDomain::class]);
+        // La tienda suspendida muestra mantenimiento también en páginas que exigen iniciar sesión.
+        $middleware->prependToPriorityList(
+            AuthenticatesRequests::class,
+            ResolveAgenciaDomain::class,
+        );
     })
     ->withExceptions(function (Exceptions $exceptions): void {
         $exceptions->shouldRenderJsonWhen(
