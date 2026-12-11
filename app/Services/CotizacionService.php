@@ -55,7 +55,6 @@ class CotizacionService
                     'edad_maxima_gratis_meses', 'max_infantes_gratis', 'condiciones_infantes',
                 ]) + [
                     'politicas' => $fila->politicas ?: $fila->politicas_agencia,
-                    'extras' => json_decode($fila->extras_json ?? '[]', true),
                     'servicios_incluidos' => $servicios->get($fila->paquete_id)?->pluck('nombre')->all() ?? [],
                     'minimo_reserva' => $fila->minimo_reserva ?? '0.00',
                 ];

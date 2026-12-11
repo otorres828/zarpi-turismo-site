@@ -1,4 +1,4 @@
-{{-- INFORMACIÓN DEL PAQUETE — Acordeón de servicios, condiciones y extras. --}}
+{{-- INFORMACIÓN DEL PAQUETE — Acordeón de servicios y condiciones. --}}
 @props(['paquete'])
 
 @php
@@ -8,7 +8,6 @@
         'requisitos' => ['Requisitos', 'checklist'],
         'recomendaciones' => ['Recomendaciones', 'lightbulb'],
         'condiciones_infantes' => ['Condiciones para infantes', 'child_care'],
-        'extras_json' => ['Extras opcionales', 'add_circle'],
     ], fn (string $campo) => filled($paquete[$campo] ?? null), ARRAY_FILTER_USE_KEY);
 @endphp
 
@@ -25,17 +24,6 @@
                     <ul>
                         @foreach ($paquete[$campo] as $servicio)
                             <li>{{ $servicio }}</li>
-                        @endforeach
-                    </ul>
-                @elseif ($campo === 'extras_json')
-                    <ul>
-                        @foreach ($paquete[$campo] as $extra)
-                            <li>
-                                <strong>{{ $extra['nombre'] }}</strong>
-                                @if (filled($extra['descripcion'] ?? null))
-                                    <span class="package-extra-description">{{ $extra['descripcion'] }}</span>
-                                @endif
-                            </li>
                         @endforeach
                     </ul>
                 @else

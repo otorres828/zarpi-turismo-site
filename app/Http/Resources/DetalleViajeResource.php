@@ -35,7 +35,6 @@ class DetalleViajeResource extends JsonResource
                 'categoria_nombre' => $paquete['categoria_nombre'] ?? 'Turismo',
                 'imagen_card_url' => $this->imagen($paquete['imagen_card_url'] ?? null) ?? $portada,
                 'imagen_banner_url' => $this->imagen($paquete['imagen_banner_url'] ?? null) ?? $galeria[0]['imagen'],
-                'extras_json' => $paquete['extras'] ?? [],
             ];
         }
 

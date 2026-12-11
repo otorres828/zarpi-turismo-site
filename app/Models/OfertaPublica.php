@@ -159,7 +159,7 @@ class OfertaPublica extends Model
                 'paquetes.permite_infante_gratis', 'paquetes.edad_maxima_infante_meses',
                 'paquetes.edad_maxima_nino_meses', 'paquetes.edad_maxima_gratis_meses',
                 'paquetes.max_infantes_gratis', 'paquetes.condiciones_infantes',
-                'paquetes.extras_json', 'paquetes.duracion_minutos',
+                'paquetes.duracion_minutos',
                 'categoria.slug as categoria', 'categoria.nombre as categoria_nombre',
             ])
             ->selectSub(self::cuposRetenidos(), 'retenidos')

@@ -152,7 +152,6 @@
 }
 .package-note-content :is(p, ul) { margin: 0; }
 .package-note-content li + li { margin-top: 4px; }
-.package-extra-description { display: block; color: #485f77; }
 .package-body > small { display: block; margin-top: 16px; }
 .program-cart {
     min-width: 0;

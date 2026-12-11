@@ -32,7 +32,7 @@ class TiendaAgenciaTest extends TestCase
             'agencias' => 'nombre slug dominio logo logo_header logo_footer favicon telefono_publico tipo_cambio sidebar_fondo sidebar_texto sidebar_activo sidebar_texto_activo estatus bloqueada_por_cobranza_at politicas terminos',
             'destinos' => 'agencia_id nombre estado estatus foto_1 foto_2 foto_3 foto_4 foto_5 foto_6 foto_7 foto_8',
             'paquete_categorias' => 'nombre slug icono orden',
-            'paquetes' => 'agencia_id nombre paquete_categoria_id estatus personas_incluidas dias noches descripcion requisitos recomendaciones politicas edad_minima_meses edad_maxima_meses permite_ninos permite_infantes permite_infante_gratis edad_maxima_infante_meses edad_maxima_nino_meses edad_maxima_gratis_meses max_infantes_gratis condiciones_infantes extras_json duracion_minutos',
+            'paquetes' => 'agencia_id nombre paquete_categoria_id estatus personas_incluidas dias noches descripcion requisitos recomendaciones politicas edad_minima_meses edad_maxima_meses permite_ninos permite_infantes permite_infante_gratis edad_maxima_infante_meses edad_maxima_nino_meses edad_maxima_gratis_meses max_infantes_gratis condiciones_infantes duracion_minutos',
             'programaciones' => 'nombre descripcion itinerario destino_id paquete_id estatus salida_at fin_at capacidad_personas encuentro_json instrucciones habilitar_comentarios',
             'programacion_paquetes' => 'programacion_id paquete_id precio imagen imagen_banner estatus habilitar_ventas minimo_reserva',
             'paquete_servicios' => 'paquete_id nombre orden',

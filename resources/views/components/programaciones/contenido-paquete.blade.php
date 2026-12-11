@@ -1,7 +1,7 @@
 {{--
     CONTENIDO DEL PAQUETE
-    Muestra los servicios, condiciones de participación y extras disponibles.
-    - <x-programaciones.condiciones-paquete />: acordeón de servicios, condiciones y extras.
+    Muestra los servicios incluidos y las condiciones de participación.
+    - <x-programaciones.condiciones-paquete />: acordeón de servicios y condiciones.
 --}}
 @props(['paquete', 'duracion', 'mostrarDescripcion' => true])
 
