@@ -10,10 +10,12 @@ use App\Services\GoogleWalletService;
 use App\Services\JwtClienteService;
 use App\Support\ConversorMoneda;
 use Carbon\CarbonImmutable;
+use ErrorException;
 use Illuminate\Auth\AuthenticationException;
 use Illuminate\Support\Arr;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Validator;
+use RuntimeException;
 
 trait TraitReserva
 {
@@ -45,9 +47,9 @@ trait TraitReserva
             $reserva->loadMissing(['pasajes' => fn ($query) => $query->orderBy('id')]);
             $incluirQr = ($filters['qr'] ?? false) && $reserva->estado_pago === Reserva::ESTADO_PAGO_PAGADO;
 
-            $wallet = $incluirQr && $consultaPublica ? app(GoogleWalletService::class) : null;
+            $incluirWallet = $incluirQr && $consultaPublica && GoogleWalletService::estaConfigurado();
 
-            $pasajeros = $reserva->pasajes->map(function (Pasaje $pasaje) use ($consultaPublica, $incluirQr, $reserva, $wallet): array {
+            $pasajeros = $reserva->pasajes->map(function (Pasaje $pasaje) use ($consultaPublica, $incluirQr, $reserva, $incluirWallet): array {
                 $viajero = $pasaje->viajero ?? [];
                 $datos = [
                     'pasaje_id' => $pasaje->id,
@@ -62,8 +64,12 @@ trait TraitReserva
                 if ($incluirQr) {
                     $pasaje->setRelation('reserva', $reserva);
                     $datos['qr'] = $pasaje->qrComprobante();
-                    if ($wallet !== null && $datos['qr'] !== null) {
-                        $datos['google_wallet'] = $wallet->generarUrl($pasaje);
+                    if ($incluirWallet && $datos['qr'] !== null) {
+                        try {
+                            $datos['google_wallet'] = GoogleWalletService::generarUrl($pasaje);
+                        } catch (RuntimeException | ErrorException) {
+                            $datos['google_wallet'] = null;
+                        }
                     }
                     if (! $consultaPublica) {
                         $datos['localizador'] = $pasaje->localizador;

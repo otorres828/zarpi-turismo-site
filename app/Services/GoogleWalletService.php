@@ -4,89 +4,173 @@ namespace App\Services;
 
 use App\Models\Pasaje;
 use App\Models\Reserva;
-use Illuminate\Support\Str;
-use OpenSSLAsymmetricKey;
+use Carbon\Carbon;
+use RuntimeException;
 
-// Firma pases turísticos con el mismo localizador que usa el QR del comprobante.
 class GoogleWalletService
 {
-    private ?OpenSSLAsymmetricKey $clave = null;
-
-    private string $correo = '';
-
-    public function __construct()
+    public static function generarUrl(Pasaje $pasaje): string
     {
-        $base64 = config('services.google_wallet.credentials_base64');
-        $ruta = config('services.google_wallet.service_account_path');
-        $json = filled($base64) ? base64_decode($base64, true) : false;
+        self::exigirConfiguracion();
 
-        if (blank($base64) && filled($ruta)) {
-            $archivo = Str::startsWith($ruta, ['/', '\\']) || preg_match('~^[a-z]:[/\\\\]~i', $ruta)
-                ? $ruta
-                : base_path($ruta);
-
-            $json = is_file($archivo) && is_readable($archivo) ? @file_get_contents($archivo) : false;
-        }
-
-        $credenciales = is_string($json) ? json_decode($json, true) : null;
-        $correo = $credenciales['client_email'] ?? null;
-        $clave = $credenciales['private_key'] ?? null;
-
-        if (is_string($correo) && $correo !== '' && is_string($clave) && $clave !== '') {
-            $this->correo = $correo;
-            $this->clave = @openssl_pkey_get_private($clave) ?: null;
-        }
-    }
-
-    public function generarUrl(Pasaje $pasaje): ?string
-    {
         $reserva = $pasaje->reserva;
-        $emisor = (string) config('services.google_wallet.issuer_id');
-        $clase = (string) config('services.google_wallet.class_id');
 
-        if ($this->clave === null || $emisor === '' || ! str_starts_with($clase, $emisor.'.')
-            || $reserva?->estado_pago !== Reserva::ESTADO_PAGO_PAGADO || blank($pasaje->localizador)) {
-            return null;
+        if ($reserva?->estado_pago !== Reserva::ESTADO_PAGO_PAGADO) {
+            throw new RuntimeException('Solo los pasajes de reservas pagadas se pueden añadir a Google Wallet.');
         }
 
+        $credenciales = self::credenciales();
         $snapshot = $reserva->snapshot_json ?? [];
         $viajero = $pasaje->viajero ?? [];
         $nombre = trim(($viajero['nombre'] ?? '').' '.($viajero['apellido'] ?? ''));
+        $salida = Carbon::make(data_get($snapshot, 'programacion.salida_at'))?->setTimezone('America/Caracas');
+        $llegada = Carbon::make(data_get($snapshot, 'programacion.fin_at'))?->setTimezone('America/Caracas');
+
         $objeto = [
-            'id' => $emisor.'.zarpi_pasaje_'.$pasaje->id,
-            'classId' => $clase,
+            'id' => config('services.google_wallet.issuer_id').'.zarpi_pasaje_'.$pasaje->id,
+            'classId' => config('services.google_wallet.class_id'),
             'state' => 'ACTIVE',
-            'cardTitle' => self::texto(data_get($snapshot, 'agencia.nombre') ?: 'Zarpi Travel'),
-            'header' => self::texto(data_get($snapshot, 'programacion.nombre') ?: 'Viaje reservado'),
-            'subheader' => self::texto($nombre ?: 'Boleto #'.$pasaje->id),
-            'barcode' => ['type' => 'QR_CODE', 'value' => $pasaje->localizador],
+            'hexBackgroundColor' => '#0e3d69',
+            'cardTitle' => [
+                'defaultValue' => [
+                    'language' => 'es',
+                    'value' => data_get($snapshot, 'agencia.nombre') ?: 'Zarpi Travel',
+                ],
+            ],
+            'header' => [
+                'defaultValue' => [
+                    'language' => 'es',
+                    'value' => data_get($snapshot, 'programacion.nombre') ?: 'Viaje reservado',
+                ],
+            ],
+            'subheader' => [
+                'defaultValue' => [
+                    'language' => 'es',
+                    'value' => $nombre ?: 'Boleto #'.$pasaje->id,
+                ],
+            ],
+            'barcode' => [
+                'type' => 'QR_CODE',
+                'value' => $pasaje->localizador,
+                'alternateText' => $pasaje->localizador,
+            ],
         ];
 
+        if ($salida instanceof Carbon && $llegada instanceof Carbon) {
+            $objeto['textModulesData'] = [
+                [
+                    'id' => 'horarios',
+                    'header' => 'Fechas del viaje',
+                    'body' => 'Salida: '.self::formatearFecha($salida)."\n".'Finalización: '.self::formatearFecha($llegada),
+                ],
+            ];
+            $objeto['validTimeInterval'] = [
+                'start' => [
+                    'date' => $salida->copy()->utc()->format('Y-m-d\TH:i:s\Z'),
+                ],
+                'end' => [
+                    'date' => $llegada->copy()->utc()->format('Y-m-d\TH:i:s\Z'),
+                ],
+            ];
+        }
+
         $payload = [
-            'iss' => $this->correo,
+            'iss' => $credenciales['client_email'],
             'aud' => 'google',
             'typ' => 'savetowallet',
             'iat' => now()->timestamp,
-            'origins' => array_values(array_filter([config('services.google_wallet.origin')])),
-            'payload' => ['genericObjects' => [$objeto]],
+            'origins' => array_filter([
+                config('services.google_wallet.origin'),
+            ]),
+            'payload' => [
+                'genericObjects' => [
+                    $objeto,
+                ],
+            ],
         ];
 
-        $cabecera = self::base64Url('{"alg":"RS256","typ":"JWT"}');
-        $contenido = $cabecera.'.'.self::base64Url(json_encode($payload, JSON_THROW_ON_ERROR | JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES));
-        if (! @openssl_sign($contenido, $firma, $this->clave, OPENSSL_ALGO_SHA256)) {
-            return null;
+        $jwt = self::firmarJwt($payload, $credenciales['private_key']);
+
+        return 'https://pay.google.com/gp/v/save/'.$jwt;
+    }
+
+    public static function estaConfigurado(): bool
+    {
+        return self::erroresConfiguracion() === [];
+    }
+
+    public static function erroresConfiguracion(): array
+    {
+        $errores = [];
+
+        foreach (['issuer_id', 'class_id'] as $campo) {
+            if (blank(config('services.google_wallet.'.$campo))) {
+                $errores[] = 'Falta GOOGLE_WALLET_'.strtoupper($campo).'.';
+            }
         }
 
-        return 'https://pay.google.com/gp/v/save/'.$contenido.'.'.self::base64Url($firma);
+        if (blank(env('GOOGLE_WALLET_CREDENTIALS_BASE64'))) {
+            $errores[] = 'Falta la variable de entorno GOOGLE_WALLET_CREDENTIALS_BASE64.';
+        }
+
+        return $errores;
     }
 
-    private static function texto(string $valor): array
+    protected static function exigirConfiguracion(): void
     {
-        return ['defaultValue' => ['language' => 'es', 'value' => Str::limit($valor, 80)]];
+        $errores = self::erroresConfiguracion();
+
+        if ($errores !== []) {
+            throw new RuntimeException(implode(' ', $errores));
+        }
     }
 
-    private static function base64Url(string $valor): string
+    protected static function credenciales(): array
+    {
+        $base64 = env('GOOGLE_WALLET_CREDENTIALS_BASE64');
+
+        if (blank($base64)) {
+            throw new RuntimeException('No se encontró la variable de entorno GOOGLE_WALLET_CREDENTIALS_BASE64.');
+        }
+
+        $jsonString = base64_decode($base64);
+        $credenciales = json_decode($jsonString, true);
+
+        if (
+            ! is_array($credenciales)
+            || blank($credenciales['client_email'] ?? null)
+            || blank($credenciales['private_key'] ?? null)
+        ) {
+            throw new RuntimeException('Las credenciales de Google Wallet en Base64 no son válidas.');
+        }
+
+        return $credenciales;
+    }
+
+    protected static function firmarJwt(array $payload, string $privateKey): string
+    {
+        $header = self::base64Url(json_encode([
+            'alg' => 'RS256',
+            'typ' => 'JWT',
+        ], JSON_THROW_ON_ERROR));
+
+        $body = self::base64Url(json_encode($payload, JSON_THROW_ON_ERROR));
+        $contenido = $header.'.'.$body;
+
+        if (! openssl_sign($contenido, $firma, $privateKey, OPENSSL_ALGO_SHA256)) {
+            throw new RuntimeException('No se pudo firmar el pase de Google Wallet.');
+        }
+
+        return $contenido.'.'.self::base64Url($firma);
+    }
+
+    protected static function base64Url(string $valor): string
     {
         return rtrim(strtr(base64_encode($valor), '+/', '-_'), '=');
+    }
+
+    protected static function formatearFecha(?Carbon $fecha): string
+    {
+        return $fecha?->format('d/m/Y H:i') ?? 'Pendiente de configurar';
     }
 }

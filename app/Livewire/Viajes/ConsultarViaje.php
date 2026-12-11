@@ -54,6 +54,7 @@ class ConsultarViaje extends Component
         }
 
         $respuesta = app(ReservaService::class)->consultarViaje($this->codigoReferencia);
+        
         if ($respuesta['estado'] === 422) {
             $this->addError('codigoReferencia', implode(' ', $respuesta['errores']) ?: $respuesta['mensaje']);
 
