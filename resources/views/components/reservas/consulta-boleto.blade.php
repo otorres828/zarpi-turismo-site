@@ -79,6 +79,9 @@
                                 <span class="h-3 w-6 shrink-0 rounded-sm bg-[linear-gradient(90deg,#4285F4_25%,#34A853_25%_50%,#FBBC05_50%_75%,#EA4335_75%)] opacity-60" aria-hidden="true"></span>
                                 Añadir a Google Wallet
                             </button>
+                            <p class="mt-2 break-words text-xs text-slate-600">
+                                {{ $pasajero['google_wallet_error'] ?? 'No pudimos generar el pase de Google Wallet.' }}
+                            </p>
                         @endif
                         <a href="{{ $qr }}" download="boleto-{{ $numero }}.svg"
                             class="mt-2 inline-flex items-center justify-center gap-1.5 rounded-lg px-2 py-1 text-[11px] font-semibold text-slate-600 hover:text-blue-700">
@@ -86,7 +89,7 @@
                             Descargar QR
                         </a>
                     @else
-                        <p class="text-sm text-slate-600">Código QR aún no disponible.</p>
+                        <p class="text-sm text-slate-600">Este boleto todavía no tiene un código de abordaje asignado.</p>
                     @endif
                 </div>
             </div>

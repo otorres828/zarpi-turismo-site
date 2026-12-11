@@ -2,12 +2,12 @@
 
 namespace App\Services;
 
+use App\Exceptions\GoogleWalletException;
 use App\Models\Agencia;
 use App\Models\Pasaje;
 use App\Models\Reserva;
 use App\Support\ImagenCatalogo;
 use Carbon\Carbon;
-use RuntimeException;
 
 class GoogleWalletService
 {
@@ -18,7 +18,7 @@ class GoogleWalletService
         $reserva = $pasaje->reserva;
 
         if ($reserva?->estado_pago !== Reserva::ESTADO_PAGO_PAGADO) {
-            throw new RuntimeException('Solo los pasajes de reservas pagadas se pueden añadir a Google Wallet.');
+            throw new GoogleWalletException('Solo los pasajes de reservas pagadas se pueden añadir a Google Wallet.');
         }
 
         $credenciales = self::credenciales();
@@ -171,7 +171,7 @@ class GoogleWalletService
         $errores = self::erroresConfiguracion();
 
         if ($errores !== []) {
-            throw new RuntimeException(implode(' ', $errores));
+            throw new GoogleWalletException(implode(' ', $errores));
         }
     }
 
@@ -180,18 +180,20 @@ class GoogleWalletService
         $base64 = env('GOOGLE_WALLET_CREDENTIALS_BASE64');
 
         if (blank($base64)) {
-            throw new RuntimeException('No se encontró la variable de entorno GOOGLE_WALLET_CREDENTIALS_BASE64.');
+            throw new GoogleWalletException('No se encontró la variable de entorno GOOGLE_WALLET_CREDENTIALS_BASE64.');
         }
 
-        $jsonString = base64_decode($base64);
-        $credenciales = json_decode($jsonString, true);
+        $jsonString = is_string($base64) ? base64_decode($base64, true) : false;
+        $credenciales = $jsonString === false ? null : json_decode($jsonString, true);
 
         if (
             ! is_array($credenciales)
-            || blank($credenciales['client_email'] ?? null)
-            || blank($credenciales['private_key'] ?? null)
+            || ! is_string($credenciales['client_email'] ?? null)
+            || ! is_string($credenciales['private_key'] ?? null)
+            || blank($credenciales['client_email'])
+            || blank($credenciales['private_key'])
         ) {
-            throw new RuntimeException('Las credenciales de Google Wallet en Base64 no son válidas.');
+            throw new GoogleWalletException('Las credenciales de Google Wallet en Base64 no son válidas.');
         }
 
         return $credenciales;
@@ -207,8 +209,13 @@ class GoogleWalletService
         $body = self::base64Url(json_encode($payload, JSON_THROW_ON_ERROR | JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE));
         $contenido = $header.'.'.$body;
 
-        if (! openssl_sign($contenido, $firma, $privateKey, OPENSSL_ALGO_SHA256)) {
-            throw new RuntimeException('No se pudo firmar el pase de Google Wallet.');
+        $clave = @openssl_pkey_get_private($privateKey);
+        if ($clave === false || (openssl_pkey_get_details($clave)['type'] ?? null) !== OPENSSL_KEYTYPE_RSA) {
+            throw new GoogleWalletException('La clave privada de Google Wallet no es válida para firmar el pase.');
+        }
+
+        if (! openssl_sign($contenido, $firma, $clave, OPENSSL_ALGO_SHA256)) {
+            throw new GoogleWalletException('No se pudo firmar el pase de Google Wallet.');
         }
 
         return $contenido.'.'.self::base64Url($firma);

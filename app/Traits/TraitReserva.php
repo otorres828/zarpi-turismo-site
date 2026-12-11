@@ -2,6 +2,7 @@
 
 namespace App\Traits;
 
+use App\Exceptions\GoogleWalletException;
 use App\Models\Pasaje;
 use App\Models\Reserva;
 use App\Models\User;
@@ -10,12 +11,12 @@ use App\Services\GoogleWalletService;
 use App\Services\JwtClienteService;
 use App\Support\ConversorMoneda;
 use Carbon\CarbonImmutable;
-use ErrorException;
 use Illuminate\Auth\AuthenticationException;
 use Illuminate\Support\Arr;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Validator;
-use RuntimeException;
+use Throwable;
 
 trait TraitReserva
 {
@@ -47,9 +48,9 @@ trait TraitReserva
             $reserva->loadMissing(['pasajes' => fn ($query) => $query->orderBy('id')]);
             $incluirQr = ($filters['qr'] ?? false) && $reserva->estado_pago === Reserva::ESTADO_PAGO_PAGADO;
 
-            $incluirWallet = $incluirQr && $consultaPublica && GoogleWalletService::estaConfigurado();
+            $erroresWallet = $incluirQr && $consultaPublica ? GoogleWalletService::erroresConfiguracion() : [];
 
-            $pasajeros = $reserva->pasajes->map(function (Pasaje $pasaje) use ($consultaPublica, $incluirQr, $reserva, $incluirWallet): array {
+            $pasajeros = $reserva->pasajes->map(function (Pasaje $pasaje) use ($consultaPublica, $incluirQr, $reserva, $erroresWallet): array {
                 $viajero = $pasaje->viajero ?? [];
                 $datos = [
                     'pasaje_id' => $pasaje->id,
@@ -64,11 +65,24 @@ trait TraitReserva
                 if ($incluirQr) {
                     $pasaje->setRelation('reserva', $reserva);
                     $datos['qr'] = $pasaje->qrComprobante();
-                    if ($incluirWallet && $datos['qr'] !== null) {
-                        try {
-                            $datos['google_wallet'] = GoogleWalletService::generarUrl($pasaje);
-                        } catch (RuntimeException | ErrorException) {
-                            $datos['google_wallet'] = null;
+                    if ($consultaPublica && $datos['qr'] !== null) {
+                        if ($erroresWallet !== []) {
+                            $datos['google_wallet_error'] = implode(' ', $erroresWallet);
+                        } else {
+                            try {
+                                $datos['google_wallet'] = GoogleWalletService::generarUrl($pasaje);
+                            } catch (GoogleWalletException $excepcion) {
+                                $datos['google_wallet_error'] = $excepcion->getMessage();
+                            } catch (Throwable $excepcion) {
+                                Log::warning('Error al generar un pase de Google Wallet.', [
+                                    'pasaje_id' => $pasaje->id,
+                                    'tipo' => $excepcion::class,
+                                    'archivo' => basename($excepcion->getFile()),
+                                    'linea' => $excepcion->getLine(),
+                                ]);
+
+                                $datos['google_wallet_error'] = 'El sitio encontró un error al preparar el pase para Google Wallet.';
+                            }
                         }
                     }
                     if (! $consultaPublica) {

@@ -77,7 +77,7 @@ class ConsultarViaje extends Component
 
         if ((int) $datos['estado_pago'] !== Reserva::ESTADO_PAGO_PAGADO) {
             foreach ($datos['pasajeros'] as &$pasajero) {
-                unset($pasajero['qr'], $pasajero['google_wallet'], $pasajero['localizador']);
+                unset($pasajero['qr'], $pasajero['google_wallet'], $pasajero['google_wallet_error'], $pasajero['localizador']);
             }
             unset($pasajero);
         }
