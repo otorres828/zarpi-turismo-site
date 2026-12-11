@@ -76,6 +76,8 @@ trait TraitReserva
                     }
                 }
 
+                info($datos['google_wallet']);
+
                 return $datos;
             })->values()->all();
         }
