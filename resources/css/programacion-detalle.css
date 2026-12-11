@@ -64,6 +64,7 @@
 .package-order [role=alert], .package-add { grid-column: 1 / -1; }
 .program-cart .home-button { width: 100%; justify-content: center; font-size: 15px; }
 .program-cart:has(.cart-group) .package-add { color: #07599e; background: #edf5ff; }
+.zarpi-home .program-cart .package-add:disabled { background: #e3e8ef; color: #68778b; cursor: not-allowed; transform: none; box-shadow: none; }
 .cart-group { margin-top: 20px; padding-top: 16px; border-top: 1px solid #dbe3ed; }
 .cart-group h3 { font-weight: 700; font-size: 17px; }
 .cart-group ul { margin: 6px 0; padding: 0; list-style: none; }

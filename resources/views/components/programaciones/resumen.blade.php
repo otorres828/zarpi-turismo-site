@@ -1,5 +1,5 @@
 {{-- SELECCIÓN DE LA SALIDA — Precio, cantidad y resumen para continuar con los viajeros. --}}
-@props(['paquete', 'carrito', 'totalCentavos', 'ventasWeb'])
+@props(['paquete', 'carrito', 'totalCentavos', 'ventasWeb', 'cuposDisponibles'])
 
 <aside id="seleccion" class="program-cart" aria-labelledby="titulo-seleccion">
     <h2 id="titulo-seleccion">{{ $paquete['nombre'] }}</h2>
@@ -9,7 +9,8 @@
     @if (! $ventasWeb)
         <p class="cart-status">Ventas web no disponibles para esta salida.</p>
     @else
-        <form wire:submit="agregar" class="package-order">
+        <form wire:submit="agregar" class="package-order"
+            wire:key="cantidad-{{ $paquete['id'] }}-{{ (int) collect($carrito)->sum('personas') }}-{{ (int) $cuposDisponibles }}">
             <label for="cantidad-paquetes">Cantidad de paquetes</label>
             <div class="package-stepper">
                 <button type="button" aria-label="Reducir cantidad" x-on:click="$wire.$set('cantidad', Math.max(1, Number($wire.cantidad) - 1), false)" x-bind:disabled="Number($wire.cantidad) <= 1">−</button>
@@ -19,7 +20,8 @@
             @error('cantidad')
                 <p role="alert">{{ $message }}</p>
             @enderror
-            <button type="submit" class="home-button package-add" wire:loading.attr="disabled">Añadir a mi selección</button>
+            <button type="submit" class="home-button package-add" wire:loading.attr="disabled"
+                x-bind:disabled="Number($wire.cantidad) * {{ (int) $paquete['personas_incluidas'] }} + {{ (int) collect($carrito)->sum('personas') }} > {{ (int) $cuposDisponibles }}">Añadir a mi selección</button>
         </form>
 
         <p class="cart-status" role="status">{{ session('carrito_mensaje') }}</p>
@@ -38,6 +40,7 @@
                 {{-- <button class="home-button" type="button" wire:click="continuar" wire:loading.attr="disabled">Continuar con los viajeros</button> --}}
             </section>
         @endif
-        <small>La selección se guarda en tu sesión.</small>
+        <small>{{ trans_choice('1 cupo disponible|:count cupos disponibles', (int) $cuposDisponibles) }}</small>
+        <small>{{ trans_choice('1 cupo retenido|:count cupos retenidos', (int) collect($carrito)->sum('personas')) }}</small>
     @endif
 </aside>

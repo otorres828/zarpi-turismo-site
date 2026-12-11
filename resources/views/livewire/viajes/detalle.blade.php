@@ -31,7 +31,8 @@
                         </div>
                     </div>
                     <x-programaciones.resumen :paquete="$paquete" :carrito="$carrito"
-                        :total-centavos="$totalCentavos" :ventas-web="$detalle['habilitar_ventas']" />
+                        :total-centavos="$totalCentavos" :ventas-web="$detalle['habilitar_ventas']"
+                        :cupos-disponibles="$detalle['cupos_disponibles']" />
                 </div>
                 
             @endif

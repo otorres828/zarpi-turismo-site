@@ -300,6 +300,27 @@ class TiendaAgenciaTest extends TestCase
             ->assertSessionHas('turismo.selecciones.201.301', 1);
     }
 
+    public function test_seleccion_no_supera_39_cupos_entre_familias_y_parejas(): void
+    {
+        $host = 'beachcamp.zarpitravel.com';
+        DB::table('programaciones')->where('id', 201)->update(['capacidad_personas' => 39]);
+        DB::table('paquetes')->where('id', 101)->update(['personas_incluidas' => 4]);
+        DB::table('paquetes')->insert(['id' => 103, 'agencia_id' => 1, 'nombre' => 'Pareja', 'paquete_categoria_id' => 1, 'estatus' => 1, 'personas_incluidas' => 2]);
+        DB::table('programacion_paquetes')->insert(['id' => 303, 'programacion_id' => 201, 'paquete_id' => 103, 'precio' => 80, 'estatus' => 1, 'habilitar_ventas' => 1]);
+        $pagina = $this->get('http://'.$host.'/programaciones/201?opcion=301')->assertOk();
+        $agregar = [['method' => 'agregar', 'params' => []]];
+        $rechazo = $this->update($pagina, $agregar, ['cantidad' => 10], $host, 'viajes.detalle-viaje')
+            ->assertOk()->assertSessionMissing('turismo.selecciones.201');
+        $this->assertStringContainsString('La selección supera los cupos disponibles', $rechazo->json('components.0.effects.html'));
+        $familias = $this->update($rechazo, $agregar, ['cantidad' => 9], $host)->assertOk()->assertSessionHas('turismo.selecciones.201.301', 9);
+        $this->update($familias, $agregar, ['cantidad' => 1], $host)->assertOk()->assertSessionHas('turismo.selecciones.201.301', 9);
+        $pareja = $this->update($familias, [['method' => 'seleccionarPaquete', 'params' => ['303']]], [], $host)->assertOk();
+        $dos = $this->update($pareja, $agregar, ['cantidad' => 2], $host)->assertOk()->assertSessionMissing('turismo.selecciones.201.303');
+        $this->assertStringContainsString('La selección supera los cupos disponibles', $dos->json('components.0.effects.html'));
+        $una = $this->update($dos, $agregar, ['cantidad' => 1], $host)->assertOk()->assertSessionHas('turismo.selecciones.201.303', 1);
+        $this->update($una, $agregar, ['cantidad' => 1], $host)->assertOk()->assertSessionHas('turismo.selecciones.201.303', 1);
+    }
+
     public function test_salidas_ofertas_y_agencias_ajenas_devuelven_404(): void
     {
         foreach (['/programaciones/202?opcion=302', '/programaciones/201?opcion=302', '/agencias/montana', '/agencias/2/programaciones/202?opcion=302'] as $path) {

@@ -148,6 +148,11 @@ class DetalleViaje extends Component
             throw ValidationException::withMessages([$campo => 'El máximo es de 99 unidades por paquete.']);
         }
 
+        $personas = collect(SeleccionSalida::lineas($seleccion, $this->detalle))->sum('personas');
+        if ($personas + (int) $this->cantidad * (int) $paquete['personas_incluidas'] > (int) $this->detalle['cupos_disponibles']) {
+            throw ValidationException::withMessages([$campo => 'La selección supera los cupos disponibles.']);
+        }
+
         $seleccion[$id] = $cantidad;
         session()->put('turismo.selecciones.'.$this->detalle['id'], $seleccion);
         $this->cantidad = 1;
