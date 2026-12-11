@@ -94,7 +94,7 @@
                         @endforeach
                     </ul>
                     <div class="cart-total">
-                        <span>Total de la salida</span>
+                        <span>Subtotal</span>
                         <x-programaciones.precio :usd="bcdiv($totalCentavos, 100, 2)" :$cambio />
                     </div>
                 </section>
