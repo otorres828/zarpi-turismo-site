@@ -54,14 +54,14 @@
                     <p class="text-[11px] font-bold uppercase tracking-[0.12em] text-slate-600">Localizador de reserva</p>
                     <p x-ref="codigo" class="mt-1 break-all text-lg font-black tracking-wide text-slate-950">{{ $reserva['codigo_referencia'] }}</p>
                 </div>
-                <button
+                {{-- <button
                     type="button"
                     x-on:click="copiar()"
                     class="inline-flex h-11 shrink-0 items-center justify-center gap-2 rounded-full border border-slate-200 bg-white px-4 text-sm font-bold text-slate-700 shadow-sm transition hover:border-blue-400 hover:text-blue-700"
                 >
                     <span class="material-symbols-outlined text-[18px]" aria-hidden="true">content_copy</span>
                     <span x-text="mensaje || 'Copiar'" aria-live="polite">Copiar</span>
-                </button>
+                </button> --}}
             </div>
         </div>
     </div>
