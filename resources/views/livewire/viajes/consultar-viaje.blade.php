@@ -1,21 +1,18 @@
-{{-- Consulta pública por localizador. Componentes: x-viaje.consulta-formulario y x-viaje.consulta-reserva. --}}
+{{--
+    CONSULTAR VIAJE — Pantalla de seguimiento por localizador de reserva.
+    Componentes: x-reservas.consulta-formulario y x-reservas.consulta-resultado.
+--}}
 @section('title', 'Consultar viaje')
 
-<main x-data="consultarViaje" class="home-container py-8 font-display text-[#091C3B] sm:py-12">
+<main class="bg-[#f5f7f9] py-8 font-display text-slate-950 sm:py-12">
+    <div class="home-container">
+        <x-reservas.consulta-formulario :$errorConsulta />
 
-    <x-viaje.consulta-formulario :error-consulta="$errorConsulta" />
+        @if ($reserva !== [])
+            <div wire:dirty.class="hidden" wire:target="codigoReferencia" class="mx-auto mt-6 w-full max-w-6xl" role="status">
+                <x-reservas.consulta-resultado :$reserva />
+            </div>
+        @endif
 
-    <p x-show="consultando" x-cloak role="status" class="mx-auto mt-6 max-w-3xl rounded-xl bg-white p-5 text-sm text-slate-500 motion-safe:animate-pulse">Consultando los datos de tu reserva…</p>
-
-    @if ($reserva)
-        <div x-show="consultaTerminada && !consultando && $wire.codigoReferencia === $wire.reserva.codigo_referencia" class="mt-6">
-
-            <x-viaje.consulta-reserva :reserva="$reserva" />
-
-        </div>
-    @endif
-
+    </div>
 </main>
-
-@include('components.pago.script-copiar')
-@include('components.viaje.script-consultar')

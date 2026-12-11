@@ -12,6 +12,7 @@ use App\Models\Reserva;
 use App\Models\User;
 use App\Models\Viajero;
 use App\Services\HomeService;
+use App\Services\ReservaService;
 use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
@@ -36,7 +37,7 @@ class TiendaAgenciaTest extends TestCase
             'programaciones' => 'nombre descripcion itinerario destino_id paquete_id estatus salida_at fin_at capacidad_personas encuentro_json instrucciones habilitar_comentarios',
             'programacion_paquetes' => 'programacion_id paquete_id precio imagen imagen_banner estatus habilitar_ventas minimo_reserva',
             'paquete_servicios' => 'paquete_id nombre orden',
-            'reservas' => 'usuario_id agencia_id programacion_id codigo_referencia snapshot_json estado_pago fecha_compra monto_total fecha_expiracion cupos_retenidos tipos_cambios_id tipo_cambio comprador_json fecha_pagado personas_incluidas',
+            'reservas' => 'usuario_id agencia_id programacion_id codigo_referencia snapshot_json estado_pago fecha_compra monto_paquete descuento_aplicado tasa_servicio monto_total fecha_expiracion cupos_retenidos tipos_cambios_id tipo_cambio comprador_json fecha_pagado personas_incluidas',
             'users' => 'name lastname email password status remember_token',
             'viajeros' => 'usuario_id agencia_id nombre apellido tipo_documento documento_identidad documento_identidad_hash fecha_nacimiento tipo_pasajero estatus',
             'pasajes' => 'viajero_id reserva_id reserva_paquete_id viajero viajero_documento_hash localizador',
@@ -108,6 +109,153 @@ class TiendaAgenciaTest extends TestCase
         return $this->postJson('http://'.$host.app('livewire')->getUpdateUri(), ['components' => [[
             'snapshot' => $snapshot, 'calls' => $calls, 'updates' => $updates,
         ]]], ['Origin' => 'http://'.$host, 'X-Livewire' => 'true']);
+    }
+
+    public function test_invitado_consulta_su_reserva_solo_por_codigo(): void
+    {
+        config(['security.livewire_allowed_origins' => 'http://localhost']);
+        $this->reserva(1, 1, 1);
+        DB::table('tipos_cambios')->insert(['id' => 1, 'valor_usd' => 100]);
+        Reserva::findOrFail(1)->forceFill([
+            'comprador_json' => ['email' => 'Compra@example.test', 'nombre' => 'Nombre privado'],
+            'tipos_cambios_id' => 1, 'monto_paquete' => 60, 'descuento_aplicado' => 15, 'tasa_servicio' => 5,
+            'snapshot_json' => [
+                'agencia' => ['nombre' => 'BeachCamp'],
+                'destino' => ['nombre' => 'Mochima'],
+                'programacion' => [
+                    'nombre' => 'Viaje reservado de prueba',
+                    'salida_at' => '2030-01-08T12:00:00-04:00',
+                    'fin_at' => '2030-01-09T18:00:00-04:00',
+                    'encuentro' => ['nombre' => 'Terminal de prueba', 'direccion' => 'Entrada principal'],
+                    'instrucciones' => 'Llegar 30 minutos antes.',
+                ],
+                'paquetes_comprados' => [['programacion_paquete_id' => 301, 'nombre' => 'Paquete familiar', 'cantidad' => 2]],
+            ],
+        ])->save();
+
+        foreach ([['Ana', 'Viaje', 'V123456', 'adulto'], ['Luis', 'Viaje', 'V987654', 'nino']] as [$nombre, $apellido, $documento, $tipo]) {
+            Pasaje::create([
+                'reserva_id' => 1,
+                'viajero' => ['nombre' => $nombre, 'apellido' => $apellido, 'documento_identidad' => $documento, 'tipo_pasajero' => $tipo],
+            ]);
+        }
+
+        $agencia = 'beachcamp.zarpitravel.com';
+        $zarpi = 'localhost';
+        foreach ([$agencia, $zarpi] as $host) {
+            $this->get('http://'.$host.'/')->assertOk()
+                ->assertSee('href="http://'.$host.'/consultar-viaje"', false)->assertSee('Mi reserva');
+
+            $pagina = $this->get('http://'.$host.'/consultar-viaje')->assertOk()
+                ->assertSee('Consulta tu viaje')->assertSee('Localizador de reserva')->assertDontSee('id="consulta-correo"', false);
+            $this->assertTrue($pagina->headers->hasCacheControlDirective('no-store'));
+
+            $respuesta = $this->update($pagina, [['method' => 'consultar', 'params' => []]], [
+                'codigoReferencia' => ' reserva-1 ',
+            ], $host)->assertOk();
+            $this->assertTrue($respuesta->headers->hasCacheControlDirective('no-store'));
+            $detalle = $respuesta->json('components.0.effects.html');
+            $this->assertStringContainsString('Viaje reservado de prueba', $detalle);
+            $this->assertStringContainsString('08/01/2030', $detalle);
+            $this->assertStringContainsString('Pagada', $detalle);
+            $this->assertStringContainsString('50.00 <span class="text-sm">USD</span>', $detalle);
+            $this->assertStringContainsString('¡Tu viaje está confirmado!', $detalle);
+            $this->assertStringContainsString('12:00 PM', $detalle);
+            $this->assertStringContainsString('06:00 PM', $detalle);
+            $this->assertStringContainsString('Descargar QR', $detalle);
+            $this->assertLessThan(strpos($detalle, 'Paquetes de la reserva'), strpos($detalle, 'Tus boletos'));
+            $this->assertStringContainsString('wire:dirty.class="hidden" wire:target="codigoReferencia" class="mx-auto mt-6 w-full max-w-6xl"', $detalle);
+            $this->assertStringContainsString('Resumen de compra', $detalle);
+            $this->assertStringContainsString('09/01/2030', $detalle);
+            $this->assertStringContainsString('Paquete familiar', $detalle);
+            $this->assertStringContainsString('2 paquetes', $detalle);
+            $this->assertStringContainsString('Bs. 5.000,00', $detalle);
+            $this->assertStringContainsString('Terminal de prueba · Entrada principal', $detalle);
+            $this->assertStringContainsString('Llegar 30 minutos antes.', $detalle);
+            $this->assertStringContainsString('Boleto QR de Ana Viaje', $detalle);
+            $this->assertStringContainsString('Boleto QR de Luis Viaje', $detalle);
+            $this->assertSame(2, substr_count($detalle, 'src="data:image/svg+xml;base64,'));
+            $this->assertStringNotContainsString('/cuenta/mis-reservas/1', $detalle);
+            $this->assertStringNotContainsString('Nombre privado', $respuesta->getContent());
+            $this->assertStringNotContainsString('V123456', $respuesta->getContent());
+            $this->assertStringNotContainsString('V987654', $respuesta->getContent());
+
+            $incorrecta = $this->update($respuesta, [['method' => 'consultar', 'params' => []]], [
+                'codigoReferencia' => 'CODIGO-INCORRECTO',
+            ], $host)->assertOk();
+            $this->assertStringContainsString('No encontramos una reserva con ese código', $incorrecta->json('components.0.effects.html'));
+            $this->assertStringNotContainsString('Viaje reservado de prueba', $incorrecta->getContent());
+            $this->assertStringNotContainsString('Boleto QR', $incorrecta->getContent());
+        }
+
+        $otraAgencia = 'montana.com';
+        $paginaAjena = $this->get('http://'.$otraAgencia.'/consultar-viaje')->assertOk();
+        $ajena = $this->update($paginaAjena, [['method' => 'consultar', 'params' => []]], [
+            'codigoReferencia' => 'RESERVA-1',
+        ], $otraAgencia)->assertOk();
+        $this->assertStringContainsString('No encontramos una reserva con ese código', $ajena->json('components.0.effects.html'));
+        $this->assertStringNotContainsString('Viaje reservado de prueba', $ajena->getContent());
+        $this->assertStringNotContainsString('Boleto QR', $ajena->getContent());
+    }
+
+    public function test_consulta_publica_muestra_el_estado_de_los_boletos(): void
+    {
+        $host = 'beachcamp.zarpitravel.com';
+        $this->reserva(1, 1, 1);
+
+        Pasaje::create([
+            'reserva_id' => 1,
+            'viajero' => ['nombre' => 'Pasajero', 'apellido' => 'De prueba', 'tipo_pasajero' => 'adulto'],
+        ]);
+
+        foreach ([
+            Reserva::ESTADO_PAGO_PENDIENTE => ['Estamos verificando tu pago', 'Pendiente de verificación', 'Los códigos QR estarán disponibles', 'bg-amber-50'],
+            Reserva::ESTADO_PAGO_CANCELADO => ['La reserva no está disponible', 'Cancelada', 'No hay boletos disponibles', 'bg-red-50'],
+        ] as $estado => [$titulo, $etiqueta, $boletos, $fondo]) {
+            DB::table('reservas')->where('id', 1)->update(['estado_pago' => $estado]);
+            $pagina = $this->get('http://'.$host.'/consultar-viaje')->assertOk();
+            $respuesta = $this->update($pagina, [['method' => 'consultar', 'params' => []]], [
+                'codigoReferencia' => 'RESERVA-1',
+            ], $host)->assertOk();
+
+            $html = $respuesta->json('components.0.effects.html');
+            foreach ([$titulo, $etiqueta, 'Tus boletos', $boletos, $fondo, 'Total de la reserva'] as $texto) {
+                $this->assertStringContainsString($texto, $html);
+            }
+            $this->assertStringNotContainsString('Total pagado', $html);
+            $this->assertStringNotContainsString('/cuenta/mis-reservas/1', $html);
+            $this->assertStringNotContainsString('src="data:image/svg+xml;base64,', $html);
+            $this->assertSame($estado === Reserva::ESTADO_PAGO_PENDIENTE, str_contains($html, 'Pasajero De prueba'));
+        }
+    }
+
+    public function test_consulta_publica_limita_intentos_y_mantiene_el_acceso_de_usuarios(): void
+    {
+        config(['security.livewire_allowed_origins' => 'http://localhost']);
+        $host = 'localhost';
+        $pagina = $this->get('http://'.$host.'/consultar-viaje')->assertOk();
+        $pagina = $this->update($pagina, [['method' => 'consultar', 'params' => []]], [], $host)->assertOk();
+        $formulario = $pagina->json('components.0.effects.html');
+        $this->assertStringContainsString('Ingresa el localizador de reserva.', $formulario);
+        $this->assertStringNotContainsString('Revisa el localizador de la reserva.', $formulario);
+
+        for ($intento = 1; $intento <= 7; $intento++) {
+            $pagina = $this->update($pagina, [['method' => 'consultar', 'params' => []]], [
+                'codigoReferencia' => 'WEB0PRUEBA0',
+            ], $host)->assertOk();
+        }
+        $this->assertStringContainsString('Has realizado demasiadas consultas', $pagina->json('components.0.effects.html'));
+        $enEspera = $this->update($pagina, [['method' => 'consultar', 'params' => []]], [], $host)->assertOk();
+        $this->assertStringContainsString('segundos antes de reintentar', $enEspera->json('components.0.effects.html'));
+
+        $validador = app(ReservaService::class)->consultarViaje('');
+        $this->assertSame(422, $validador['estado']);
+        $this->assertSame([], $validador['datos']);
+        $this->assertSame(['Ingresa el localizador de reserva.'], $validador['errores']);
+
+        $this->actingAs($this->usuario());
+        $this->get('http://'.$host.'/')->assertOk()->assertSee('href="http://'.$host.'/cuenta/mis-reservas"', false);
+        $this->get('http://'.$host.'/consultar-viaje')->assertRedirect('http://'.$host.'/cuenta/mis-reservas');
     }
 
     public function test_titular_califica_su_reserva_pagada_una_sola_vez(): void

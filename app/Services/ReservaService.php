@@ -2,13 +2,19 @@
 
 namespace App\Services;
 
+use App\Models\Reserva;
+use App\Support\ActionRateLimiter;
 use App\Traits\TraitReserva;
 use Carbon\CarbonImmutable;
+use Illuminate\Database\Eloquent\ModelNotFoundException;
+use Illuminate\Database\QueryException;
 use Illuminate\Http\Client\ConnectionException;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Arr;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\RateLimiter;
+use Illuminate\Support\Facades\Validator;
 
 class ReservaService
 {
@@ -243,53 +249,52 @@ class ReservaService
         }
     }
 
-    // Consulta pública por localizador, sin JWT, sesión ni identificadores del usuario.
+    // Consulta pública por localizador con el mismo contrato de respuesta que usaría la API.
     public function consultarViaje(string $codigoReferencia): array
     {
+        $vacia = ['datos' => [], 'errores' => [], 'reintentar_en' => 0];
+        $validador = Validator::make(['codigo_referencia' => $codigoReferencia], [
+            'codigo_referencia' => ['required', 'string', 'max:255'],
+        ], [
+            'codigo_referencia.required' => 'Ingresa el localizador de reserva.',
+            'codigo_referencia.max' => 'El localizador no puede superar los 255 caracteres.',
+        ]);
+
+        if ($validador->fails()) {
+            return [
+                'estado' => 422,
+                'mensaje' => 'Revisa el localizador de la reserva.',
+                'errores' => $validador->errors()->get('codigo_referencia'),
+            ] + $vacia;
+        }
+
+        $clave = 'consulta-reserva:'.ActionRateLimiter::identity();
+        if (RateLimiter::tooManyAttempts($clave, 6)) {
+            return [
+                'estado' => 429,
+                'mensaje' => 'Has realizado demasiadas consultas. Espera un momento antes de reintentar.',
+                'reintentar_en' => RateLimiter::availableIn($clave),
+            ] + $vacia;
+        }
+
+        RateLimiter::hit($clave, 60);
+
         try {
-            $base = rtrim((string) config('services.api.base_url'), '/');
-            $respuesta = Http::acceptJson()
-                ->connectTimeout(5)
-                ->timeout(15)
-                ->get($base.'/v1/reservas/viaje', [
-                    'codigo_referencia' => $codigoReferencia,
-                ]);
-        } catch (ConnectionException $excepcion) {
-            return ['estado' => 503, 'datos' => [], 'mensaje' => 'No pudimos consultar la reserva. Puedes reintentar.', 'errores' => [], 'reintentar_en' => 0];
-        }
+            $reserva = Reserva::obtenerViaje($codigoReferencia);
 
-        if ($respuesta->status() === 200) {
-            return ['estado' => 200, 'datos' => $respuesta->json('data'), 'mensaje' => '', 'errores' => [], 'reintentar_en' => 0];
-        }
+            $datos = $this->datosResumen($reserva, ['consulta_publica' => true, 'qr' => true]);
 
-        $mensaje = match ($respuesta->status()) {
-            404 => 'No encontramos una reserva con ese localizador. Revisa el código e inténtalo de nuevo',
-            422 => 'Revisa el localizador de la reserva.',
-            429 => 'Has realizado demasiadas consultas. Espera un momento antes de reintentar.',
-            default => 'No pudimos consultar la reserva. Puedes reintentar.',
-        };
-        $errores = [];
-        if ($respuesta->status() === 422) {
-            foreach ((array) $respuesta->json('errors.codigo_referencia', []) as $texto) {
-                if (is_string($texto)) {
-                    $errores[] = mb_substr(strip_tags($texto), 0, 500);
-                }
-            }
-            if ($errores === [] && is_string($respuesta->json('message'))) {
-                $errores[] = mb_substr(strip_tags($respuesta->json('message')), 0, 500);
-            }
-        }
-        $espera = 0;
-        if ($respuesta->status() === 429) {
-            $cabecera = $respuesta->header('Retry-After');
-            if (is_string($cabecera) && ctype_digit($cabecera)) {
-                $espera = (int) $cabecera;
-            } elseif (is_string($cabecera) && strtotime($cabecera) !== false) {
-                $espera = max(0, strtotime($cabecera) - time());
-            }
-        }
+            return ['estado' => 200, 'datos' => $datos, 'mensaje' => ''] + $vacia;
+        } catch (ModelNotFoundException) {
+            return [
+                'estado' => 404,
+                'mensaje' => 'No encontramos una reserva con ese código. Revisa el código e inténtalo de nuevo.',
+            ] + $vacia;
+        } catch (QueryException $excepcion) {
+            report($excepcion);
 
-        return ['estado' => $respuesta->status(), 'datos' => [], 'mensaje' => $mensaje, 'errores' => $errores, 'reintentar_en' => $espera];
+            return ['estado' => 503, 'mensaje' => 'No pudimos consultar la reserva. Puedes reintentar.'] + $vacia;
+        }
     }
 
     protected function error(int $estado, mixed $validaciones = null): array

@@ -6,6 +6,7 @@ use App\Livewire\Concerns\ConTienda;
 use App\Models\Reserva;
 use App\Models\User;
 use App\Models\Valoracion;
+use App\Services\ReservaService;
 use App\Support\ImagenCatalogo;
 use App\Support\TiendaAgencia;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
@@ -116,7 +117,7 @@ class DetalleReserva extends Component
             ])->findOrFail($this->reservaId);
 
         $paquetes = collect($reserva->snapshot_json['paquetes_comprados'] ?? []);
-        $fuente = $reserva->tipo_cambio ?? 'bcv_usd';
+        $resumen = app(ReservaService::class)->datosResumen($reserva, ['pasajeros' => true, 'qr' => true]);
         $pagos = $reserva->pagos()
             ->with('tipoCambio')
             ->leftJoin('datos_bancarios', 'datos_bancarios.id', '=', 'pagos_reservas.dato_bancario_id')
@@ -137,8 +138,9 @@ class DetalleReserva extends Component
             'paquetes' => $paquetes,
             'contenidos' => $paquetes->keyBy('programacion_paquete_id'),
             'unidades' => $reserva->unidadesCompradas->keyBy('id'),
-            'cambio' => $reserva->tipoCambio?->valorPara($fuente),
-            'fuente' => $fuente,
+            'pasajeros' => $resumen['pasajeros'],
+            'cambio' => $resumen['tipo_cambio']['valor_usd'],
+            'fuente' => $resumen['tipo_cambio']['fuente'],
             'pagos' => $pagos,
         ]);
     }

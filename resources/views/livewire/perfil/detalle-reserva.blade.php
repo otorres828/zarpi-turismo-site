@@ -113,7 +113,7 @@
     @endif
 
     <x-perfil.pasajeros 
-        :pasajes="$reserva->pasajes" 
+        :$pasajeros
         :pendiente="$reserva->estado_pago === Reserva::ESTADO_PAGO_PENDIENTE" 
         :$unidades :$contenidos 
     />

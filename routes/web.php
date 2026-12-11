@@ -21,6 +21,7 @@ use App\Livewire\Perfil\Inicio;
 use App\Livewire\Perfil\MisReservas;
 use App\Livewire\Perfil\MisViajeros;
 use App\Livewire\Perfil\Perfil;
+use App\Livewire\Viajes\ConsultarViaje;
 use App\Livewire\Viajes\DetalleViaje;
 /* ------------------------------Viajes------------------------------------ */
 use App\Livewire\Viajes\Resultados;
@@ -60,6 +61,7 @@ Route::livewire('/como-elegir-tu-viaje', ComoElegirViaje::class)->name('guia.via
 /* ------------------------------Viajes------------------------------------------- */
 Route::livewire('/destinos', Destinos::class)->name('destinos.index');
 Route::livewire('/resultados', Resultados::class)->name('resultados');
+Route::livewire('/consultar-viaje', ConsultarViaje::class)->middleware('cache.headers:no_store;private')->name('lookup');
 Route::livewire('/programaciones/{programacion_id}', DetalleViaje::class)->where('programacion_id', '(?:[a-z0-9]+-)*[1-9][0-9]*')->name('programaciones.show');
 
 /* ------------------------------Legales------------------------------------------ */

@@ -2,9 +2,11 @@
 
 namespace App\Models;
 
+use App\Support\TiendaAgencia;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\Relations\HasOne;
+use Illuminate\Support\Str;
 
 class Reserva extends ModelHelper
 {
@@ -80,6 +82,21 @@ class Reserva extends ModelHelper
             'fecha_expiracion' => 'datetime',
             'comentarios_auditoria' => 'array',
         ];
+    }
+
+    // Consulta de seguimiento por código y por la agencia del dominio actual.
+    public static function obtenerViaje(string $codigoReferencia): self
+    {
+        $tienda = TiendaAgencia::id();
+
+        return self::query()
+            ->where('codigo_referencia', Str::upper(trim($codigoReferencia)))
+            ->when($tienda !== null, fn ($query) => $query->where('agencia_id', $tienda))
+            ->firstOrFail([
+                'id', 'usuario_id', 'programacion_id', 'codigo_referencia', 'estado_pago',
+                'fecha_expiracion', 'tipos_cambios_id', 'tipo_cambio', 'snapshot_json',
+                'monto_paquete', 'descuento_aplicado', 'tasa_servicio', 'monto_total',
+            ]);
     }
 
     public function getEtiquetaEstadoAttribute(): string
