@@ -48,6 +48,13 @@ class DetalleViaje extends Component
 
     public $cantidad = 1;
 
+    // Estado de esta pantalla: una carga nueva empieza sin paquetes seleccionados.
+    #[Locked]
+    public array $seleccion = [];
+
+    #[Locked]
+    public string $mensajeSeleccion = '';
+
     public function mount(string $programacion_id): void
     {
         $this->programacionId = $programacion_id;
@@ -106,15 +113,20 @@ class DetalleViaje extends Component
             return;
         }
 
+        if ($this->seleccion === []) {
+            return;
+        }
+
         if (! Auth::guard('web')->check()) {
             $this->mostrarLogin = true;
 
             return;
         }
 
+        // La selección se entrega a la sesión únicamente al pasar al siguiente paso.
+        session()->put('turismo.selecciones.'.$this->detalle['id'], $this->seleccion);
         $this->mostrarLogin = false;
-        $this->mostrarViajeros = $this->detalle !== []
-            && SeleccionSalida::cantidades($this->detalle['id'], $this->detalle['paquetes']) !== [];
+        $this->mostrarViajeros = true;
     }
 
     public function seleccionarPaquete(string $id): void
@@ -143,7 +155,7 @@ class DetalleViaje extends Component
             $campo.'.max' => 'Puedes añadir hasta 99 unidades de este paquete.',
         ]);
 
-        $seleccion = SeleccionSalida::cantidades($this->detalle['id'], $this->detalle['paquetes']);
+        $seleccion = $this->seleccion;
         $cantidad = ($seleccion[$id] ?? 0) + (int) $this->cantidad;
         if ($cantidad > 99) {
             throw ValidationException::withMessages([$campo => 'El máximo es de 99 unidades por paquete.']);
@@ -155,18 +167,19 @@ class DetalleViaje extends Component
         }
 
         $seleccion[$id] = $cantidad;
-        session()->put('turismo.selecciones.'.$this->detalle['id'], $seleccion);
+        $this->seleccion = $seleccion;
         $this->cantidad = 1;
-        session()->flash('carrito_mensaje', $paquete['nombre'].' añadido a tu selección.');
+        $this->mensajeSeleccion = $paquete['nombre'].' añadido a tu selección.';
     }
 
     public function quitar(string $id): void
     {
         abort_unless(isset($this->detalle['paquetes'][$id]), 404);
-        $seleccion = SeleccionSalida::cantidades($this->detalle['id'], $this->detalle['paquetes']);
+        $seleccion = $this->seleccion;
         unset($seleccion[$id]);
-        session()->put('turismo.selecciones.'.$this->detalle['id'], $seleccion);
-        session()->forget('turismo.viajeros.'.$this->detalle['id'].'.'.$id);
+        $this->seleccion = $seleccion;
+        $this->mensajeSeleccion = '';
+        $this->resetValidation('cantidad');
     }
 
     private function actualizarVentasWeb(): bool
@@ -188,8 +201,7 @@ class DetalleViaje extends Component
     public function render()
     {
         $paquetes = $this->detalle['paquetes'] ?? [];
-        $cantidades = SeleccionSalida::cantidades($this->detalle['id'] ?? 0, $paquetes);
-        $carrito = SeleccionSalida::lineas($cantidades, $this->detalle);
+        $carrito = SeleccionSalida::lineas($this->seleccion, $this->detalle);
         $fuente = $this->detalle['tipo_cambio'] ?? 'bcv_usd';
         $cambio = $this->detalle === [] ? null : TipoCambio::vigente()?->valorPara($fuente);
 

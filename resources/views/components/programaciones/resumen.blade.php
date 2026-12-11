@@ -1,5 +1,5 @@
 {{-- SELECCIÓN DE LA SALIDA — Precio unitario, cupos y total de los paquetes elegidos. --}}
-@props(['paquete', 'carrito', 'totalCentavos', 'ventasWeb', 'cuposDisponibles', 'cambio', 'referenciaCambio'])
+@props(['paquete', 'carrito', 'totalCentavos', 'ventasWeb', 'cuposDisponibles', 'cambio', 'referenciaCambio', 'mensajeSeleccion'])
 
 @php
     $personasSeleccionadas = (int) collect($carrito)->sum('personas');
@@ -84,7 +84,7 @@
                 >Añadir a mi selección</button>
             </form>
 
-            <p class="cart-status" role="status">{{ session('carrito_mensaje') }}</p>
+            <p class="cart-status" role="status">{{ $mensajeSeleccion }}</p>
             @if ($carrito)
                 <section class="cart-group" aria-labelledby="titulo-paquetes-seleccionados">
                     <h3 id="titulo-paquetes-seleccionados">Tu selección</h3>

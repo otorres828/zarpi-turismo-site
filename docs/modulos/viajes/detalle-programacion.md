@@ -14,11 +14,11 @@ Clase: [DetalleViaje](../../../app/Livewire/Viajes/DetalleViaje.php). Vista: [li
 
 Galería, información de la salida, pestañas, condiciones, servicios y resumen son componentes Blade. La descripción, el itinerario y las fechas pertenecen a la programación. Se muestran después de las pestañas y antes de las condiciones del paquete elegido. Las salidas sin descripción conservan la del paquete elegido. Los servicios incluidos, las políticas, el texto de requisitos y recomendaciones y las condiciones para infantes se muestran en un acordeón que omite secciones vacías. `seleccionarPaquete()` comprueba la opción, actualiza el origen de regreso y reinicia la cantidad. `recordarOrigen()` guarda `url.intended` cuando no hay usuario autenticado.
 
-## Selección en sesión
+## Selección temporal en Livewire
 
 Una programación con ventas web cerradas conserva su ficha y los precios de los paquetes publicados. El resumen muestra el estado de las ventas y oculta la selección hasta que la agencia las habilite. Las acciones consultan el estado actual antes de avanzar o guardar una selección.
 
-`agregar()` valida un entero de 1 a 99 y el máximo acumulado por oferta. Guarda cantidades en `turismo.selecciones.{programacionId}`. `quitar()` elimina una oferta y su estado de viajeros asociado. `SeleccionSalida` conserva solo ofertas incluidas en el detalle y prepara el resumen con sus precios del servidor.
+`agregar()` valida un entero de 1 a 99, el máximo acumulado por oferta y el total de personas frente a los cupos disponibles. Guarda las cantidades únicamente en `$seleccion`, propiedad bloqueada de Livewire. Cambiar de paquete conserva la selección dentro de esa instancia; recargar o abrir de nuevo empieza con cero. No se recuperan selecciones antiguas de sesión. `quitar()` modifica ese mismo estado y `$mensajeSeleccion` muestra el aviso sin usar flash de sesión. `SeleccionSalida::lineas()` prepara el resumen con los precios del servidor. Solo `continuar()`, con usuario autenticado y una selección no vacía, la entrega a `turismo.selecciones.{programacionId}` para la siguiente pantalla.
 
 Esta selección no crea una fila en `reservas`, no retiene cupos, no genera pasajes y no realiza cobros. Una disponibilidad mostrada no confirma inventario hasta implementar el paso de compra correspondiente.
 

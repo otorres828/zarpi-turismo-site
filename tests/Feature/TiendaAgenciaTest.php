@@ -321,6 +321,7 @@ class TiendaAgenciaTest extends TestCase
 
     public function test_panel_muestra_precios_en_bolivares_con_el_cambio_de_la_agencia(): void
     {
+        config(['security.livewire_allowed_origins' => 'http://localhost']);
         DB::table('agencias')->where('id', 1)->update(['tipo_cambio' => 'bcv_eur']);
         DB::table('agencias')->where('id', 2)->update(['tipo_cambio' => 'binance']);
         DB::table('tipos_cambios')->insert([
@@ -330,13 +331,17 @@ class TiendaAgenciaTest extends TestCase
         DB::table('programacion_paquetes')->where('id', 301)->update(['precio' => '50.13']);
         DB::table('paquetes')->insert(['id' => 103, 'agencia_id' => 1, 'nombre' => 'Pareja', 'paquete_categoria_id' => 1, 'estatus' => 1, 'personas_incluidas' => 2]);
         DB::table('programacion_paquetes')->insert(['id' => 303, 'programacion_id' => 201, 'paquete_id' => 103, 'precio' => '80.27', 'estatus' => 1, 'habilitar_ventas' => 1]);
-        $this->withSession(['turismo.selecciones.201' => [301 => 2, 303 => 1]]);
 
-        $this->get('http://localhost/programaciones/201?opcion=301')->assertOk()
+        $pagina = $this->get('http://localhost/programaciones/201?opcion=301')->assertOk()
             ->assertSee('Tasa BCV EUR · 1 USD = Bs. 400,13')
-            ->assertSee('USD 50.13')->assertSee('Bs. 20.058,51')
-            ->assertSee('USD 100.26')->assertSee('Bs. 40.117,03')
-            ->assertSee('USD 180.53')->assertSee('Bs. 72.235,46');
+            ->assertSee('USD 50.13')->assertSee('Bs. 20.058,51');
+        $familia = $this->update($pagina, [['method' => 'agregar', 'params' => []]], ['cantidad' => 2], 'localhost', 'viajes.detalle-viaje')->assertOk();
+        $this->assertStringContainsString('USD 100.26', $familia->json('components.0.effects.html'));
+        $this->assertStringContainsString('Bs. 40.117,03', $familia->json('components.0.effects.html'));
+        $pareja = $this->update($familia, [['method' => 'seleccionarPaquete', 'params' => ['303']]], [], 'localhost')->assertOk();
+        $total = $this->update($pareja, [['method' => 'agregar', 'params' => []]], [], 'localhost')->assertOk();
+        $this->assertStringContainsString('USD 180.53', $total->json('components.0.effects.html'));
+        $this->assertStringContainsString('Bs. 72.235,46', $total->json('components.0.effects.html'));
         $this->get('http://beachcamp.zarpitravel.com/programaciones/201?opcion=303')->assertOk()
             ->assertSee('Tasa BCV EUR')->assertSee('USD 80.27')->assertSee('Bs. 32.118,43');
         $this->get('http://montana.com/programaciones/202?opcion=302')->assertOk()
@@ -371,7 +376,22 @@ class TiendaAgenciaTest extends TestCase
         $salida->update(['habilitar_ventas' => true]);
         $reabierta = $this->get($url)->assertOk()->assertSee('Añadir a mi selección')->assertDontSee('Ventas web no disponibles');
         $this->update($reabierta, $agregar, [], $host, 'viajes.detalle-viaje')->assertOk()
-            ->assertSessionHas('turismo.selecciones.201.301', 1);
+            ->assertSessionMissing('turismo.selecciones.201');
+    }
+
+    public function test_seleccion_del_detalle_solo_vive_en_la_instancia_de_livewire(): void
+    {
+        $url = 'http://beachcamp.zarpitravel.com/programaciones/201?opcion=301';
+        // Una selección de sesión antigua no se recupera al abrir esta pantalla.
+        $this->withSession(['turismo.selecciones.201' => [301 => 8]]);
+        $pagina = $this->get($url)->assertOk()->assertDontSee('Tu selección');
+        $agregada = $this->update($pagina, [['method' => 'agregar', 'params' => []]], ['cantidad' => 3], 'beachcamp.zarpitravel.com', 'viajes.detalle-viaje')
+            ->assertOk()->assertSessionHas('turismo.selecciones.201.301', 8)->assertSessionMissing('carrito_mensaje');
+        $this->assertSame([301 => 3], json_decode($agregada->json('components.0.snapshot'), true)['data']['seleccion'][0]);
+        $this->get($url)->assertOk()->assertDontSee('Tu selección');
+        $quitada = $this->update($agregada, [['method' => 'quitar', 'params' => ['301']]])->assertOk();
+        $this->assertSame([], json_decode($quitada->json('components.0.snapshot'), true)['data']['seleccion'][0]);
+        $quitada->assertSessionHas('turismo.selecciones.201.301', 8);
     }
 
     public function test_seleccion_no_supera_39_cupos_entre_familias_y_parejas(): void
@@ -386,13 +406,17 @@ class TiendaAgenciaTest extends TestCase
         $rechazo = $this->update($pagina, $agregar, ['cantidad' => 10], $host, 'viajes.detalle-viaje')
             ->assertOk()->assertSessionMissing('turismo.selecciones.201');
         $this->assertStringContainsString('La selección supera los cupos disponibles', $rechazo->json('components.0.effects.html'));
-        $familias = $this->update($rechazo, $agregar, ['cantidad' => 9], $host)->assertOk()->assertSessionHas('turismo.selecciones.201.301', 9);
-        $this->update($familias, $agregar, ['cantidad' => 1], $host)->assertOk()->assertSessionHas('turismo.selecciones.201.301', 9);
+        $familias = $this->update($rechazo, $agregar, ['cantidad' => 9], $host)->assertOk()->assertSessionMissing('turismo.selecciones.201');
+        $this->assertSame([301 => 9], json_decode($familias->json('components.0.snapshot'), true)['data']['seleccion'][0]);
+        $extra = $this->update($familias, $agregar, ['cantidad' => 1], $host)->assertOk()->assertSessionMissing('turismo.selecciones.201');
+        $this->assertSame([301 => 9], json_decode($extra->json('components.0.snapshot'), true)['data']['seleccion'][0]);
         $pareja = $this->update($familias, [['method' => 'seleccionarPaquete', 'params' => ['303']]], [], $host)->assertOk();
         $dos = $this->update($pareja, $agregar, ['cantidad' => 2], $host)->assertOk()->assertSessionMissing('turismo.selecciones.201.303');
         $this->assertStringContainsString('La selección supera los cupos disponibles', $dos->json('components.0.effects.html'));
-        $una = $this->update($dos, $agregar, ['cantidad' => 1], $host)->assertOk()->assertSessionHas('turismo.selecciones.201.303', 1);
-        $this->update($una, $agregar, ['cantidad' => 1], $host)->assertOk()->assertSessionHas('turismo.selecciones.201.303', 1);
+        $una = $this->update($dos, $agregar, ['cantidad' => 1], $host)->assertOk()->assertSessionMissing('turismo.selecciones.201');
+        $this->assertSame([301 => 9, 303 => 1], json_decode($una->json('components.0.snapshot'), true)['data']['seleccion'][0]);
+        $extra = $this->update($una, $agregar, ['cantidad' => 1], $host)->assertOk()->assertSessionMissing('turismo.selecciones.201');
+        $this->assertSame([301 => 9, 303 => 1], json_decode($extra->json('components.0.snapshot'), true)['data']['seleccion'][0]);
     }
 
     public function test_salidas_ofertas_y_agencias_ajenas_devuelven_404(): void

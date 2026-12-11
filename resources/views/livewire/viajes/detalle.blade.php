@@ -33,7 +33,7 @@
                         </div>
                     </div>
                     <x-programaciones.resumen
-                        :$paquete :$carrito :$totalCentavos :$cambio :$referenciaCambio
+                        :$paquete :$carrito :$totalCentavos :$cambio :$referenciaCambio :$mensajeSeleccion
                         :ventas-web="$detalle['habilitar_ventas']"
                         :cupos-disponibles="$detalle['cupos_disponibles']"
                     />
