@@ -269,9 +269,14 @@ class TiendaAgenciaTest extends TestCase
         DB::table('paquetes')->where('id', 101)->update(['recomendaciones' => "Presentar identificación.\nLlevar agua."]);
         $this->get('http://beachcamp.zarpitravel.com/programaciones/201?opcion=301')->assertOk()
             ->assertSee('Paquete BeachCamp')
+            ->assertSeeInOrder(['Cupos disponibles', 'class="package-availability"', '50 cupos disponibles'], false)
             ->assertSeeInOrder(['Requisitos y Recomendaciones', 'Presentar identificación.', 'Llevar agua.'])
             ->assertSessionHas('url.intended', 'http://beachcamp.zarpitravel.com/programaciones/201?opcion=301');
         $this->get('http://beachcamp.zarpitravel.com/programaciones/201?opcion=101')->assertNotFound();
+
+        DB::table('programaciones')->where('id', 201)->update(['capacidad_personas' => 0]);
+        $this->get('http://beachcamp.zarpitravel.com/programaciones/201?opcion=301')->assertOk()
+            ->assertSeeInOrder(['Cupos disponibles', 'class="package-availability package-availability--empty"', 'Sin cupos disponibles'], false);
     }
 
     public function test_descripcion_e_itinerario_de_la_salida_se_comparten_entre_paquetes(): void
@@ -285,7 +290,7 @@ class TiendaAgenciaTest extends TestCase
         ]);
         DB::table('paquetes')->where('id', 101)->update(['descripcion' => 'Descripción del paquete individual.']);
         DB::table('paquetes')->insert([
-            'id' => 103, 'agencia_id' => 1, 'nombre' => 'Paquete Pareja', 'paquete_categoria_id' => 1,
+            'id' => 103, 'agencia_id' => 1, 'nombre' => 'Paquete Pareja', 'paquete_categoria_id' => 2,
             'estatus' => 1, 'personas_incluidas' => 2, 'descripcion' => 'Descripción del paquete pareja.',
         ]);
         DB::table('programacion_paquetes')->insert([
@@ -293,10 +298,10 @@ class TiendaAgenciaTest extends TestCase
         ]);
 
         $url = 'http://beachcamp.zarpitravel.com/programaciones/201?opcion=';
-        foreach ([301, 303] as $opcion) {
+        foreach ([301 => 'Categoría BeachCamp', 303 => 'Categoría Montaña'] as $opcion => $categoria) {
             $this->get($url.$opcion)->assertOk()->assertSeeInOrder([
                 'aria-label="Paquetes de esta salida"', 'Paquete BeachCamp', 'Paquete Pareja',
-                'Sobre esta salida', 'Dos días de navegación por Mochima.',
+                $categoria.' · Destino BeachCamp, Venezuela', 'Sobre esta salida', 'Dos días de navegación por Mochima.',
                 'Día 1: traslado a la costa.', 'Día 2: paseo por las islas.',
                 'Fecha de inicio', '<dd>08/01/2030</dd>', 'Fecha de finalización', '<dd>09/01/2030</dd>', 'Duración',
             ], false)->assertDontSee('Descripción del paquete individual.')->assertDontSee('Descripción del paquete pareja.');

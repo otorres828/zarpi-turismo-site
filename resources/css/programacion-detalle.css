@@ -15,7 +15,19 @@
 .package-departure span { font-size: 20px; color: #0869b8; }
 .program-related h2 { margin: 0 0 14px; font-size: clamp(23px, 2.3vw, 30px); font-weight: 750; letter-spacing: -.025em; line-height: 1.2; }
 
-.package-heading { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding-top: 14px; }
+.package-heading { display: flex; align-items: flex-end; justify-content: space-between; gap: 12px; padding-top: 14px; }
+.departure-category {
+    display: inline-block;
+    margin: 0 0 6px;
+    padding: 3px 10px;
+    border-radius: 999px;
+    background: #e8eef5;
+    color: #395069;
+    font-size: 13px;
+    font-weight: 600;
+    line-height: 1.4;
+    overflow-wrap: anywhere;
+}
 .package-heading h2 {
     margin: 0;
     font-size: clamp(23px, 2.4vw, 30px);
@@ -45,6 +57,27 @@
 .package-share-manual input { width: 100%; border: 1px solid #ccdcec; border-radius: 4px; padding: 4px; }
 
 .package-body h3 { margin: 20px 0 6px; font-size: 17px; font-weight: 700; }
+.package-availability {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 3px 9px;
+    border-radius: 999px;
+    background: #def3ea;
+    color: #185c49;
+    font-size: 13px;
+    font-weight: 650;
+    line-height: 1.4;
+}
+.package-availability::before {
+    content: '';
+    width: 7px;
+    height: 7px;
+    flex: none;
+    border-radius: 50%;
+    background: currentColor;
+}
+.package-availability--empty { background: #edf1f5; color: #4d5e72; }
 .package-body p, .package-body li { color: #395069; line-height: 1.6; font-size: 16px; white-space: pre-line; }
 .package-body ul { padding-left: 22px; list-style: disc; }
 .package-body li::marker { color: #1171bf; }
@@ -230,7 +263,7 @@
 .gallery-toolbar button:hover { background: #e9f2fc; }
 .gallery-credits { margin-right: auto; }
 .gallery-credits a, .package-detail-link { color: #0c609c; text-decoration: underline; text-underline-offset: 3px; }
-.departure-tabs { overflow: auto; padding: 4px 2px 10px; border-bottom: 1px solid #dbe3ed; }
+.departure-tabs { overflow: auto; padding: 4px 2px 10px; }
 .departure-tabs button { display: grid; flex: 0 0 auto; padding: 9px 16px; border-radius: 10px; text-align: start; border: 1px solid #cbd9e7; background: white; }
 .departure-tabs button[aria-selected=true] { background: #eaf4ff; color: #084e8d; border-color: #78a9dc; }
 .departure-tabs .program-price { margin-top: 4px; font-size: 13px; }

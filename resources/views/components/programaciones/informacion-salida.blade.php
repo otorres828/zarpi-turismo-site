@@ -1,4 +1,4 @@
-{{-- INFO DE LA SALIDA — Descripción, itinerario y fechas comunes a todos sus paquetes. --}}
+{{-- INFO DE LA SALIDA — Categoría del paquete elegido, descripción, itinerario y fechas. --}}
 @props(['programacion', 'paquete'])
 
 @php
@@ -7,7 +7,10 @@
 @endphp
 
 <div class="package-heading">
-    <h2 id="package-title">Sobre esta salida</h2>
+    <div>
+        <p class="departure-category">{{ $paquete['categoria_nombre'] }} · {{ $programacion['destino'] }}, Venezuela</p>
+        <h2 id="package-title">Sobre esta salida</h2>
+    </div>
     <x-programaciones.compartir-paquete :programacion="$programacion" :paquete="$paquete" />
 </div>
 
