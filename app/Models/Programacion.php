@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 
 class Programacion extends ModelHelper
@@ -26,6 +27,11 @@ class Programacion extends ModelHelper
     protected function casts(): array
     {
         return ['asientos_totales' => 'integer', 'estatus' => 'integer', 'habilitar_comentarios' => 'boolean'];
+    }
+
+    public function destino(): BelongsTo
+    {
+        return $this->belongsTo(Destino::class);
     }
 
     public function guias(): BelongsToMany

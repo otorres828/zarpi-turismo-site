@@ -2,8 +2,10 @@
 
 namespace App\Services;
 
+use App\Models\Agencia;
 use App\Models\Pasaje;
 use App\Models\Reserva;
+use App\Support\ImagenCatalogo;
 use Carbon\Carbon;
 use RuntimeException;
 
@@ -20,9 +22,17 @@ class GoogleWalletService
         }
 
         $credenciales = self::credenciales();
+        $reserva->loadMissing([
+            'agencia:id,nombre,logo,logo_header,logo_footer,sidebar_fondo',
+            'programacion:id,destino_id',
+            'programacion.destino:id,agencia_id,foto_1,foto_2,foto_3,foto_4,foto_5,foto_6,foto_7,foto_8',
+        ]);
+
+        $agencia = $reserva->agencia;
+        $destino = $reserva->programacion?->destino;
         $snapshot = $reserva->snapshot_json ?? [];
         $viajero = $pasaje->viajero ?? [];
-        $nombre = trim(($viajero['nombre'] ?? '').' '.($viajero['apellido'] ?? ''));
+        $nombre = trim(($viajero['nombre'] ?? '').' '.($viajero['apellido'] ?? '')) ?: 'Boleto #'.$pasaje->id;
         $salida = Carbon::make(data_get($snapshot, 'programacion.salida_at'))?->setTimezone('America/Caracas');
         $llegada = Carbon::make(data_get($snapshot, 'programacion.fin_at'))?->setTimezone('America/Caracas');
 
@@ -30,23 +40,17 @@ class GoogleWalletService
             'id' => config('services.google_wallet.issuer_id').'.zarpi_pasaje_'.$pasaje->id,
             'classId' => config('services.google_wallet.class_id'),
             'state' => 'ACTIVE',
-            'hexBackgroundColor' => '#0e3d69',
+            'hexBackgroundColor' => $agencia?->colores_sidebar['fondo'] ?? Agencia::COLORES_SIDEBAR['fondo'],
             'cardTitle' => [
                 'defaultValue' => [
                     'language' => 'es',
-                    'value' => data_get($snapshot, 'agencia.nombre') ?: 'Zarpi Travel',
+                    'value' => $agencia?->nombre ?: (data_get($snapshot, 'agencia.nombre') ?: 'Zarpi Travel'),
                 ],
             ],
             'header' => [
                 'defaultValue' => [
                     'language' => 'es',
                     'value' => data_get($snapshot, 'programacion.nombre') ?: 'Viaje reservado',
-                ],
-            ],
-            'subheader' => [
-                'defaultValue' => [
-                    'language' => 'es',
-                    'value' => $nombre ?: 'Boleto #'.$pasaje->id,
                 ],
             ],
             'barcode' => [
@@ -56,14 +60,25 @@ class GoogleWalletService
             ],
         ];
 
+        if ($agencia !== null) {
+            $logo = self::imagenPublica('logos', $agencia->id, [$agencia->logo, $agencia->logo_header, $agencia->logo_footer]);
+            if ($logo !== null) {
+                $objeto['logo'] = $logo;
+            }
+        }
+
+        if ($destino !== null) {
+            $fotos = array_map(fn (int $n) => $destino->{'foto_'.$n}, [...range(2, 8), 1]);
+            $banner = self::imagenPublica('destinos', $destino->agencia_id, $fotos);
+            if ($banner !== null) {
+                $objeto['heroImage'] = $banner;
+            }
+        }
+
+        // El nombre y las fechas se muestran en los detalles de Wallet.
+        $detalles = $nombre;
         if ($salida instanceof Carbon && $llegada instanceof Carbon) {
-            $objeto['textModulesData'] = [
-                [
-                    'id' => 'horarios',
-                    'header' => 'Fechas del viaje',
-                    'body' => 'Salida: '.self::formatearFecha($salida)."\n".'Finalización: '.self::formatearFecha($llegada),
-                ],
-            ];
+            $detalles .= "\n".'Salida: '.self::formatearFecha($salida)."\n".'Finalización: '.self::formatearFecha($llegada);
             $objeto['validTimeInterval'] = [
                 'start' => [
                     'date' => $salida->copy()->utc()->format('Y-m-d\TH:i:s\Z'),
@@ -73,6 +88,10 @@ class GoogleWalletService
                 ],
             ];
         }
+
+        $objeto['textModulesData'] = [
+            ['id' => 'viajero', 'header' => 'Viajero', 'body' => $detalles],
+        ];
 
         $payload = [
             'iss' => $credenciales['client_email'],
@@ -90,6 +109,19 @@ class GoogleWalletService
         ];
 
         $jwt = self::firmarJwt($payload, $credenciales['private_key']);
+
+        // Conserva las imágenes siempre que el enlace web entre en el límite de Google.
+        if (strlen($jwt) > 1800) {
+            unset($objeto['barcode']['alternateText']);
+            $payload['payload']['genericObjects'] = [$objeto];
+            $jwt = self::firmarJwt($payload, $credenciales['private_key']);
+        }
+
+        if (strlen($jwt) > 1800 && isset($objeto['heroImage'])) {
+            unset($objeto['heroImage']);
+            $payload['payload']['genericObjects'] = [$objeto];
+            $jwt = self::firmarJwt($payload, $credenciales['private_key']);
+        }
 
         return 'https://pay.google.com/gp/v/save/'.$jwt;
     }
@@ -154,7 +186,7 @@ class GoogleWalletService
             'typ' => 'JWT',
         ], JSON_THROW_ON_ERROR));
 
-        $body = self::base64Url(json_encode($payload, JSON_THROW_ON_ERROR));
+        $body = self::base64Url(json_encode($payload, JSON_THROW_ON_ERROR | JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE));
         $contenido = $header.'.'.$body;
 
         if (! openssl_sign($contenido, $firma, $privateKey, OPENSSL_ALGO_SHA256)) {
@@ -167,6 +199,18 @@ class GoogleWalletService
     protected static function base64Url(string $valor): string
     {
         return rtrim(strtr(base64_encode($valor), '+/', '-_'), '=');
+    }
+
+    protected static function imagenPublica(string $carpeta, int $agencia, array $archivos): ?array
+    {
+        foreach ($archivos as $archivo) {
+            $url = ImagenCatalogo::url($carpeta, $agencia, $archivo);
+            if ($url !== null && parse_url($url, PHP_URL_SCHEME) === 'https') {
+                return ['sourceUri' => ['uri' => $url]];
+            }
+        }
+
+        return null;
     }
 
     protected static function formatearFecha(?Carbon $fecha): string

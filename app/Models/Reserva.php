@@ -93,7 +93,7 @@ class Reserva extends ModelHelper
             ->where('codigo_referencia', Str::upper(trim($codigoReferencia)))
             ->when($tienda !== null, fn ($query) => $query->where('agencia_id', $tienda))
             ->firstOrFail([
-                'id', 'usuario_id', 'programacion_id', 'codigo_referencia', 'estado_pago',
+                'id', 'usuario_id', 'agencia_id', 'programacion_id', 'codigo_referencia', 'estado_pago',
                 'fecha_expiracion', 'tipos_cambios_id', 'tipo_cambio', 'snapshot_json',
                 'monto_paquete', 'descuento_aplicado', 'tasa_servicio', 'monto_total',
             ]);
@@ -102,6 +102,11 @@ class Reserva extends ModelHelper
     public function getEtiquetaEstadoAttribute(): string
     {
         return self::ETIQUETAS_ESTADO[$this->estado_pago] ?? 'Estado por confirmar';
+    }
+
+    public function agencia(): BelongsTo
+    {
+        return $this->belongsTo(Agencia::class);
     }
 
     public function programacion(): BelongsTo
