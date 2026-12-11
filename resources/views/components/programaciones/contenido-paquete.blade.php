@@ -20,12 +20,6 @@
             <dd>Desde {{ $paquete['edad_minima_meses'] / 12 }} años{{ isset($paquete['edad_maxima_meses']) ? ' hasta '.$paquete['edad_maxima_meses'] / 12 .' años' : ', sin máximo definido' }}</dd>
         </div>
     @endif
-    @if (isset($paquete['permite_infantes']))
-        <div>
-            <dt>Infantes</dt>
-            <dd>{{ $paquete['permite_infantes'] ? (!empty($paquete['permite_infante_gratis']) ? 'Permitidos, no pagan' : 'Permitidos, pagan') : 'No permitidos' }}</dd>
-        </div>
-    @endif
 </dl>
 
 <x-programaciones.condiciones-paquete :$paquete />
