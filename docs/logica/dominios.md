@@ -21,7 +21,7 @@ Los IDs y destinos son ejemplos. La asociación real depende de `agencias` en la
 
 Para BeachCamp se guarda exactamente `beachcamp.zarpitravel.com`, sin `https://`, puerto, ruta ni barra final. El nombre anterior `beachcamp.zarpitrave.com`, sin la l de travel, no coincide. Los aliases www tampoco se resuelven automáticamente.
 
-Un dominio conectado puede devolver 404 si no coincide con una agencia activa y habilitada o si el recurso solicitado no pertenece a esa tienda.
+Un dominio desconocido o un recurso ajeno a la tienda devuelve 404. Si el dominio pertenece a una agencia inactiva o bloqueada por cobranza, muestra una pantalla de mantenimiento con HTTP 503.
 
 ## Recorrido de /destinos, archivo por archivo
 
@@ -77,14 +77,13 @@ Si `$host` está en esa lista, continúa sin seleccionar una agencia: `id()` ser
 Archivo: [app/Http/Middleware/ResolveAgenciaDomain.php:31](../../app/Http/Middleware/ResolveAgenciaDomain.php#L31).
 
 ```php
-$agencia = Agencia::query()->where('dominio', $host)
-    ->where('estatus', 1)
-    ->whereNull('bloqueada_por_cobranza_at')
-    ->first(['id', 'nombre', 'logo', 'telefono_publico', 'sidebar_fondo', 'sidebar_texto', 'sidebar_activo', 'sidebar_texto_activo']);
+$agencia = Agencia::searchHost($host);
 abort_unless($agencia, 404);
 ```
 
-`$agencia` es el registro encontrado en `agencias`. Debe coincidir con `$host`, tener `estatus = 1` y no estar bloqueado por cobranza. Un host desconocido devuelve 404, en vez de abrir el catálogo general.
+`$agencia` es el registro de `agencias` cuyo dominio coincide con `$host`. `searchHost()` recupera también `estatus` y `bloqueada_por_cobranza_at`, para distinguir un dominio desconocido de una tienda suspendida.
+
+Si `estatus !== 1` o `bloqueada_por_cobranza_at !== null`, el middleware devuelve `resources/views/agencias/mantenimiento.blade.php` con HTTP **503**, `Retry-After: 300` y caché desactivada. La pantalla muestra nombre y logo de la agencia, sin publicar el motivo del bloqueo. Es independiente del layout de compra y detiene las rutas y actualizaciones Livewire antes de ejecutar sus acciones. Al reactivar la agencia y retirar el bloqueo, la siguiente petición vuelve a funcionar sin cambiar DNS ni rutas.
 
 ### 5. Guardar tienda_agencia dentro de la petición
 

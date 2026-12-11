@@ -311,7 +311,31 @@ class TiendaAgenciaTest extends TestCase
     {
         $this->get('http://desconocido.com/resultados')->assertNotFound();
         DB::table('agencias')->where('id', 1)->update(['bloqueada_por_cobranza_at' => now()]);
-        $this->get('http://beachcamp.zarpitravel.com/')->assertNotFound();
+        $this->get('http://beachcamp.zarpitravel.com/')->assertStatus(503)->assertSee('Estamos en mantenimiento')->assertDontSee('Salida BeachCamp');
+    }
+
+    public function test_agencia_inactiva_o_bloqueada_muestra_mantenimiento_en_toda_la_tienda(): void
+    {
+        $host = 'http://beachcamp.zarpitravel.com';
+        $paginaActiva = $this->get($host.'/resultados')->assertOk();
+        foreach ([
+            ['estatus' => 2, 'bloqueada_por_cobranza_at' => null],
+            ['estatus' => 1, 'bloqueada_por_cobranza_at' => now()],
+        ] as $estado) {
+            DB::table('agencias')->where('id', 1)->update($estado + ['logo_header' => 'header.webp']);
+            foreach (['/', '/destinos', '/resultados', '/iniciar-sesion', '/cuenta/mis-reservas', '/programaciones/201?opcion=301'] as $ruta) {
+                $this->get($host.$ruta)->assertStatus(503)
+                    ->assertHeader('Retry-After', '300')
+                    ->assertSee('Estamos en mantenimiento')->assertSee('BeachCamp')
+                    ->assertSee('/logos/1/header.webp')->assertDontSee('cobranza')
+                    ->assertDontSee('Salida BeachCamp')->assertDontSee('wire:snapshot', false);
+            }
+            // Una pestaña abierta antes del bloqueo tampoco puede actualizar el catálogo.
+            $this->update($paginaActiva, [], ['busqueda' => 'Salida'])->assertStatus(503);
+            $this->get('http://localhost/')->assertOk()->assertDontSee('Estamos en mantenimiento');
+        }
+        DB::table('agencias')->where('id', 1)->update(['estatus' => 1, 'bloqueada_por_cobranza_at' => null]);
+        $this->get($host.'/resultados')->assertOk()->assertSee('Salida BeachCamp')->assertDontSee('Estamos en mantenimiento');
     }
 
     public function test_catalogo_general_conserva_ambas_agencias(): void

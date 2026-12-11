@@ -91,8 +91,6 @@ class Agencia extends ModelHelper
     public static function searchHost(string $host): ?self
     {
         return self::query()->where('dominio', $host)
-            ->where('estatus', 1)
-            ->whereNull('bloqueada_por_cobranza_at')
-            ->first(['id', 'nombre', 'logo', 'logo_header', 'logo_footer', 'favicon', 'telefono_publico', 'sidebar_fondo', 'sidebar_texto', 'sidebar_activo', 'sidebar_texto_activo']);
+            ->first(['id', 'nombre', 'estatus', 'bloqueada_por_cobranza_at', 'logo', 'logo_header', 'logo_footer', 'favicon', 'telefono_publico', 'sidebar_fondo', 'sidebar_texto', 'sidebar_activo', 'sidebar_texto_activo']);
     }
 }

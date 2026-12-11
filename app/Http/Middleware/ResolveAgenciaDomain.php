@@ -27,10 +27,19 @@ class ResolveAgenciaDomain
         }
 
         // Los dominios de tiendas se registran en agencias.dominio, no en PLATFORM_HOSTS.
-        // Exigimos una coincidencia y una agencia activa sin bloqueo por cobranza; de lo contrario, 404.
+        // Primero identificamos el dominio, incluso si la agencia está temporalmente desactivada.
         $agencia = Agencia::searchHost($host);
-        
+
         abort_unless($agencia, 404);
+
+        // Un dominio conocido suspendido muestra mantenimiento; nunca continúa al catálogo general.
+        // No publicamos si la suspensión corresponde al estado o a cobranza.
+        if ($agencia->estatus !== 1 || $agencia->bloqueada_por_cobranza_at !== null) {
+            return response()->view('agencias.mantenimiento', [
+                'nombre' => $agencia->nombre,
+                'logo' => ImagenCatalogo::url('logos', $agencia->id, $agencia->logo_header ?: $agencia->logo),
+            ], 503, ['Retry-After' => '300', 'Cache-Control' => 'no-store, private']);
+        }
 
         // 'tienda_agencia' es un atributo interno del servidor; no es un parámetro del navegador.
         // TiendaAgencia::datos() e id() lo leen sin volver a consultar la base de datos.
