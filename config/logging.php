@@ -135,6 +135,12 @@ return [
             'path' => storage_path('logs/laravel.log'),
         ],
 
+        'ipblock' => [
+           'driver' => 'daily',
+            'path' => storage_path('logs/ipblock/ipblock.log'),
+            'days' => 14,
+        ],
+
     ],
 
 ];

@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Middleware\ResolveAgenciaDomain;
+use App\Support\LivewireIpBlocker;
 use Illuminate\Contracts\Auth\Middleware\AuthenticatesRequests;
 use Illuminate\Foundation\Application;
 use Illuminate\Foundation\Configuration\Exceptions;
@@ -23,6 +24,25 @@ return Application::configure(basePath: dirname(__DIR__))
         );
     })
     ->withExceptions(function (Exceptions $exceptions): void {
+
+        $exceptions->report(function (Throwable $e) {
+
+            $request = request();
+            $ipBlocker = app(LivewireIpBlocker::class);
+
+            // Guardar el bloqueo antes de continuar con el registro y el correo de errores.
+            if ($ipBlocker->shouldBlock($e, $request)) {
+                $ipBlocker->block($e, $request);
+            }
+        });
+
+        // La petición que activó el bloqueo recibe 403; las siguientes se rechazan por middleware.
+        $exceptions->render(function (Throwable $e, Request $request) {
+            if (app(LivewireIpBlocker::class)->shouldBlock($e, $request)) {
+                return response()->json(['message' => 'IP bloqueada permanentemente.'], 403);
+            }
+        });
+
         $exceptions->shouldRenderJsonWhen(
             fn (Request $request) => $request->is('api/*') || $request->expectsJson(),
         );
