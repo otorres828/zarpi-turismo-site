@@ -6,6 +6,7 @@ use App\Models\Reserva;
 use App\Support\ActionRateLimiter;
 use App\Traits\TraitReserva;
 use Carbon\CarbonImmutable;
+use Illuminate\Contracts\Encryption\DecryptException;
 use Illuminate\Database\Eloquent\ModelNotFoundException;
 use Illuminate\Database\QueryException;
 use Illuminate\Http\Client\ConnectionException;
@@ -290,7 +291,7 @@ class ReservaService
                 'estado' => 404,
                 'mensaje' => 'No encontramos una reserva con ese código. Revisa el código e inténtalo de nuevo.',
             ] + $vacia;
-        } catch (QueryException $excepcion) {
+        } catch (DecryptException | QueryException $excepcion) {
             report($excepcion);
 
             return ['estado' => 503, 'mensaje' => 'No pudimos consultar la reserva. Puedes reintentar.'] + $vacia;

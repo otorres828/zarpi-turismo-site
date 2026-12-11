@@ -13,8 +13,11 @@ use App\Models\User;
 use App\Models\Viajero;
 use App\Services\HomeService;
 use App\Services\ReservaService;
+use Illuminate\Contracts\Encryption\DecryptException;
 use Illuminate\Database\Schema\Blueprint;
+use Illuminate\Encryption\Encrypter;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Exceptions;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Schema;
 use Illuminate\Support\Str;
@@ -197,6 +200,35 @@ class TiendaAgenciaTest extends TestCase
         $this->assertStringNotContainsString('Viaje reservado de prueba', $ajena->getContent());
         $this->assertStringNotContainsString('Boleto QR', $ajena->getContent());
         $this->assertStringNotContainsString('V123456', $ajena->getContent());
+    }
+
+    public function test_consulta_publica_maneja_pasajeros_cifrados_con_otra_clave(): void
+    {
+        Exceptions::fake();
+        $this->reserva(1, 1, 1);
+
+        $viajero = ['nombre' => 'Ana', 'apellido' => 'Prueba', 'tipo_pasajero' => 'adulto'];
+        $pasaje = Pasaje::create(['reserva_id' => 1, 'viajero' => $viajero]);
+        $claveAnterior = random_bytes(32);
+        $cifradorAnterior = new Encrypter($claveAnterior, config('app.cipher'));
+        DB::table('pasajes')->where('id', $pasaje->id)->update([
+            'viajero' => $cifradorAnterior->encryptString(json_encode($viajero, JSON_THROW_ON_ERROR)),
+        ]);
+
+        $pagina = $this->get('http://beachcamp.zarpitravel.com/consultar-viaje')->assertOk();
+        $acciones = [['method' => 'consultar', 'params' => []]];
+        $respuesta = $this->update($pagina, $acciones, ['codigoReferencia' => 'RESERVA-1'])->assertOk();
+
+        $html = $respuesta->json('components.0.effects.html');
+        $this->assertStringContainsString('No pudimos consultar la reserva. Puedes reintentar.', $html);
+        $this->assertStringNotContainsString('The MAC is invalid.', $html);
+        $this->assertStringNotContainsString('Boleto QR', $html);
+        $this->assertTrue($respuesta->headers->hasCacheControlDirective('no-store'));
+        Exceptions::assertReported(DecryptException::class);
+
+        app('encrypter')->previousKeys([$claveAnterior]);
+        $recuperada = $this->update($respuesta, $acciones)->assertOk();
+        $this->assertStringContainsString('Boleto QR de Ana Prueba', $recuperada->json('components.0.effects.html'));
     }
 
     public function test_consulta_publica_muestra_el_estado_de_los_boletos(): void
