@@ -49,7 +49,7 @@
             <x-home.header />
         @endif
 
-        <x-layout.content>
+        <x-layout.content :class="$__env->yieldContent('clase-contenido')">
 
             {{ $slot }}
 

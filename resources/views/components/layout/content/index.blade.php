@@ -1,4 +1,4 @@
-<div class="flex-1">
+<div {{ $attributes->class('flex-1') }}>
 
     {{ $slot }}
 

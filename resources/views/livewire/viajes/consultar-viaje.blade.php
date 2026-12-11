@@ -3,8 +3,9 @@
     Componentes: x-reservas.consulta-formulario y x-reservas.consulta-resultado.
 --}}
 @section('title', 'Consultar viaje')
+@section('clase-contenido', 'flex flex-col')
 
-<main class="bg-[#f5f7f9] py-8 font-display text-slate-950 sm:py-12">
+<main class="flex-1 bg-[#f5f7f9] py-8 font-display text-slate-950 sm:py-12">
     <div class="home-container">
         <x-reservas.consulta-formulario :$errorConsulta />
 
