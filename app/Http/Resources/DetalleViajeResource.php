@@ -53,8 +53,8 @@ class DetalleViajeResource extends JsonResource
             'galeria' => $galeria,
             'fecha' => $inicio->locale('es')->isoFormat('D MMM YYYY'),
             'mes_salida' => $inicio->month,
-            'salida_at' => $inicio->format('d/m/Y h:i A'),
-            'fin_at' => $fin->format('d/m/Y h:i A'),
+            'salida_at' => $inicio->format('d/m/Y'),
+            'fin_at' => $fin->format('d/m/Y'),
             'encuentro' => implode(' · ', array_filter([
                 $datos['encuentro']['nombre'] ?? null,
                 $datos['encuentro']['direccion'] ?? null,

@@ -11,26 +11,25 @@
     <x-programaciones.compartir-paquete :programacion="$programacion" :paquete="$paquete" />
 </div>
 
-<dl class="package-facts">
-    @if (filled($descripcion) || filled($itinerario))
+@if (filled($descripcion) || filled($itinerario))
+    <div class="program-overview">
         @if (filled($descripcion))
-            <div >
-                    <p>{{ $descripcion }}</p>
-            </div>
+            <p>{{ $descripcion }}</p>
         @endif
+
         @if (filled($itinerario))
-            <div >
-                    <p>{{ $itinerario }}</p>
-            </div>
+            <p class="program-itinerary">{{ $itinerario }}</p>
         @endif
-    
-    @endif
+    </div>
+@endif
+
+<dl class="package-facts program-dates">
     <div>
-        <dt>Fecha y hora de inicio</dt>
+        <dt>Fecha de inicio</dt>
         <dd>{{ $programacion['salida_at'] }}</dd>
     </div>
     <div>
-        <dt>Fecha y hora de finalización</dt>
+        <dt>Fecha de finalización</dt>
         <dd>{{ $programacion['fin_at'] }}</dd>
     </div>
 </dl>

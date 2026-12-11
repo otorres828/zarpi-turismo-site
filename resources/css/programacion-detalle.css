@@ -51,15 +51,8 @@
 .package-facts { display: flex; gap: 16px 32px; flex-wrap: wrap; margin: 20px 0; padding-block: 17px; border-block: 1px solid #dbe3ed; }
 .package-facts dt { font-size: 13px; color: #53657a; }
 .package-facts dd { margin: 3px 0 0; font-weight: 650; font-size: 15px; }
-.package-heading + .package-facts {
-    margin: 12px 0 18px;
-    padding: 0;
-    border: 0;
-    row-gap: 14px;
-}
-.package-heading + .package-facts > div:has(> p) { flex: 0 0 100%; min-width: 0; }
-.package-heading + .package-facts p {
-    max-width: 74ch;
+.program-overview { display: grid; gap: 14px; margin-top: 12px; }
+.program-overview p {
     margin: 0;
     color: #395069;
     font-size: 16px;
@@ -67,13 +60,20 @@
     white-space: pre-line;
     overflow-wrap: anywhere;
 }
-.package-heading + .package-facts > div:has(> p) + div:has(> p) {
+.program-overview p:not(.program-itinerary) { max-width: 74ch; }
+.program-itinerary {
     padding: 12px clamp(12px, 2vw, 18px);
     border-inline-start: 3px solid #86b5df;
     border-radius: 0 10px 10px 0;
     background: #edf4fc;
 }
-.package-heading + .package-facts dd { font-variant-numeric: tabular-nums; }
+.program-dates {
+    margin: 14px 0 18px;
+    padding-block: 14px 0;
+    border-block-end: 0;
+}
+.program-dates dd { font-variant-numeric: tabular-nums; }
+.package-body > .package-facts { padding-block-start: 0; border-block-start: 0; }
 .package-notes {
     display: grid;
     gap: 8px;

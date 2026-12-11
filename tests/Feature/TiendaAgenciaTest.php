@@ -275,6 +275,8 @@ class TiendaAgenciaTest extends TestCase
         $salida = DB::table('programaciones')->where('id', 201);
         $salida->update([
             'descripcion' => 'Dos días de navegación por Mochima.',
+            'salida_at' => '2030-01-08 15:30:00',
+            'fin_at' => '2030-01-09 16:15:00',
             'itinerario' => "Día 1: traslado a la costa.\nDía 2: paseo por las islas.",
         ]);
         DB::table('paquetes')->where('id', 101)->update(['descripcion' => 'Descripción del paquete individual.']);
@@ -290,16 +292,16 @@ class TiendaAgenciaTest extends TestCase
         foreach ([301, 303] as $opcion) {
             $this->get($url.$opcion)->assertOk()->assertSeeInOrder([
                 'aria-label="Paquetes de esta salida"', 'Paquete BeachCamp', 'Paquete Pareja',
-                'Sobre esta salida', 'Dos días de navegación por Mochima.', 'Itinerario',
+                'Sobre esta salida', 'Dos días de navegación por Mochima.',
                 'Día 1: traslado a la costa.', 'Día 2: paseo por las islas.',
-                'Fecha y hora de inicio', 'Fecha y hora de finalización', 'Sobre este paquete',
+                'Fecha de inicio', '<dd>08/01/2030</dd>', 'Fecha de finalización', '<dd>09/01/2030</dd>', 'Duración',
             ], false)->assertDontSee('Descripción del paquete individual.')->assertDontSee('Descripción del paquete pareja.');
         }
 
         $salida->update(['descripcion' => null, 'itinerario' => null]);
         $this->get($url.'301')->assertOk()
-            ->assertSeeInOrder(['Fecha y hora de inicio', 'Sobre este paquete', 'Descripción del paquete individual.'])
-            ->assertDontSee('Sobre esta salida')->assertDontSee('Itinerario');
+            ->assertSeeInOrder(['Sobre esta salida', 'Fecha de inicio', 'Descripción del paquete individual.'])
+            ->assertDontSee('Día 1: traslado a la costa.');
     }
 
     public function test_panel_muestra_precios_en_bolivares_con_el_cambio_de_la_agencia(): void
