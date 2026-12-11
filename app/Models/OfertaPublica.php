@@ -153,7 +153,7 @@ class OfertaPublica extends Model
                 'agencias.tipo_cambio as tipo_cambio_agencia',
                 'oferta.id as opcion', 'oferta.precio', 'oferta.imagen', 'oferta.imagen_banner', 'oferta.minimo_reserva',
                 'paquetes.id as paquete_id', 'paquetes.nombre as paquete', 'paquetes.personas_incluidas',
-                'paquetes.dias', 'paquetes.noches', 'paquetes.descripcion', 'paquetes.requisitos',
+                'paquetes.dias', 'paquetes.noches', 'paquetes.descripcion',
                 'paquetes.recomendaciones', 'paquetes.politicas', 'paquetes.edad_minima_meses',
                 'paquetes.edad_maxima_meses', 'paquetes.permite_ninos', 'paquetes.permite_infantes',
                 'paquetes.permite_infante_gratis', 'paquetes.edad_maxima_infante_meses',

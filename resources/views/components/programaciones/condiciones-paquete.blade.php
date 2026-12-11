@@ -5,8 +5,7 @@
     $secciones = array_filter([
         'servicios_incluidos' => ['Servicios incluidos', 'task_alt'],
         'politicas' => ['Políticas', 'policy'],
-        'requisitos' => ['Requisitos', 'checklist'],
-        'recomendaciones' => ['Recomendaciones', 'lightbulb'],
+        'recomendaciones' => ['Requisitos y Recomendaciones', 'checklist'],
         'condiciones_infantes' => ['Condiciones para infantes', 'child_care'],
     ], fn (string $campo) => filled($paquete[$campo] ?? null), ARRAY_FILTER_USE_KEY);
 @endphp

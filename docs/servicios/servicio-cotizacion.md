@@ -6,7 +6,7 @@ Archivo: [CotizacionService.php](../../app/Services/CotizacionService.php).
 
 Un ID no numérico, una salida sin ofertas publicadas o un slug que no coincida devuelve estado 404. Un error de consulta SQL se reporta y devuelve 503. `DetalleViaje` convierte el 404 en una respuesta HTTP 404 y permite reintentar los errores de consulta.
 
-`SalidaCollection` agrupa las ofertas por salida. El servicio añade los servicios incluidos desde `paquete_servicios`, requisitos, recomendaciones, políticas y edades. Las políticas del paquete tienen como respaldo las de la agencia. Calcula los cupos disponibles desde la capacidad y la consulta de retenidos, sin modificar reservas.
+`SalidaCollection` agrupa las ofertas por salida. El servicio añade los servicios incluidos desde `paquete_servicios`, el texto de requisitos y recomendaciones, las políticas y las edades. Las políticas del paquete tienen como respaldo las de la agencia. Calcula los cupos disponibles desde la capacidad y la consulta de retenidos, sin modificar reservas.
 
 `DetalleViajeResource` adapta el resultado a la pantalla: identidad, fechas, galería y ofertas. En el componente, `detalle['paquetes']` queda indexado por `programacion_paquetes.id`. `opcion` selecciona ese ID; sin opción se escoge la oferta más barata, y una opción ajena devuelve 404.
 

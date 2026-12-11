@@ -32,7 +32,7 @@ class TiendaAgenciaTest extends TestCase
             'agencias' => 'nombre slug dominio logo logo_header logo_footer favicon telefono_publico tipo_cambio sidebar_fondo sidebar_texto sidebar_activo sidebar_texto_activo estatus bloqueada_por_cobranza_at politicas terminos',
             'destinos' => 'agencia_id nombre estado estatus foto_1 foto_2 foto_3 foto_4 foto_5 foto_6 foto_7 foto_8',
             'paquete_categorias' => 'nombre slug icono orden',
-            'paquetes' => 'agencia_id nombre paquete_categoria_id estatus personas_incluidas dias noches descripcion requisitos recomendaciones politicas edad_minima_meses edad_maxima_meses permite_ninos permite_infantes permite_infante_gratis edad_maxima_infante_meses edad_maxima_nino_meses edad_maxima_gratis_meses max_infantes_gratis condiciones_infantes duracion_minutos',
+            'paquetes' => 'agencia_id nombre paquete_categoria_id estatus personas_incluidas dias noches descripcion recomendaciones politicas edad_minima_meses edad_maxima_meses permite_ninos permite_infantes permite_infante_gratis edad_maxima_infante_meses edad_maxima_nino_meses edad_maxima_gratis_meses max_infantes_gratis condiciones_infantes duracion_minutos',
             'programaciones' => 'nombre descripcion itinerario destino_id paquete_id estatus salida_at fin_at capacidad_personas encuentro_json instrucciones habilitar_comentarios',
             'programacion_paquetes' => 'programacion_id paquete_id precio imagen imagen_banner estatus habilitar_ventas minimo_reserva',
             'paquete_servicios' => 'paquete_id nombre orden',
@@ -266,7 +266,11 @@ class TiendaAgenciaTest extends TestCase
 
     public function test_detalle_selecciona_la_oferta_y_no_el_id_del_paquete(): void
     {
-        $this->get('http://beachcamp.zarpitravel.com/programaciones/201?opcion=301')->assertOk()->assertSee('Paquete BeachCamp')->assertSessionHas('url.intended', 'http://beachcamp.zarpitravel.com/programaciones/201?opcion=301');
+        DB::table('paquetes')->where('id', 101)->update(['recomendaciones' => "Presentar identificación.\nLlevar agua."]);
+        $this->get('http://beachcamp.zarpitravel.com/programaciones/201?opcion=301')->assertOk()
+            ->assertSee('Paquete BeachCamp')
+            ->assertSeeInOrder(['Requisitos y Recomendaciones', 'Presentar identificación.', 'Llevar agua.'])
+            ->assertSessionHas('url.intended', 'http://beachcamp.zarpitravel.com/programaciones/201?opcion=301');
         $this->get('http://beachcamp.zarpitravel.com/programaciones/201?opcion=101')->assertNotFound();
     }
 
@@ -878,7 +882,10 @@ class TiendaAgenciaTest extends TestCase
         DB::table('reservas')->where('id', 1)->update([
             'tipos_cambios_id' => 1, 'monto_total' => 95,
             'snapshot_json' => json_encode(['paquetes_comprados' => [
-                ['programacion_paquete_id' => 301, 'nombre' => 'Paquete de prueba', 'cantidad' => 1],
+                [
+                    'programacion_paquete_id' => 301, 'nombre' => 'Paquete de prueba', 'cantidad' => 1,
+                    'requisitos' => 'Presentar identificación.', 'recomendaciones' => 'Llevar agua.',
+                ],
             ]]),
         ]);
         DB::table('reserva_paquetes')->insert([
@@ -895,7 +902,9 @@ class TiendaAgenciaTest extends TestCase
         $this->get('http://beachcamp.zarpitravel.com/cuenta/mis-reservas/1')->assertOk()
             ->assertSee('Paquete de prueba')->assertSee('$95.00', false)->assertSee('Bs. 9.500,00')
             ->assertSee('PAGO-PRUEBA')->assertSee('100,00 Bs/USD')->assertSee('Ana Prueba')
-            ->assertSee('Boleto QR de Ana Prueba')->assertSee('data:image/svg+xml;base64,', false);
+            ->assertSee('Boleto QR de Ana Prueba')->assertSee('data:image/svg+xml;base64,', false)
+            ->assertSeeInOrder(['<h4>Requisitos y Recomendaciones</h4>', 'Presentar identificación.', 'Llevar agua.'], false)
+            ->assertDontSee('<h4>Requisitos</h4>', false);
     }
 
     public function test_carrusel_solo_publica_puntuaciones_generales_de_tres_a_cinco(): void

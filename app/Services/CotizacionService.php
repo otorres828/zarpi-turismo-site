@@ -49,7 +49,7 @@ class CotizacionService
 
             foreach ($filas as $i => $fila) {
                 $salida['paquetes'][$i] += Arr::only((array) $fila, [
-                    'descripcion', 'requisitos', 'recomendaciones', 'duracion_minutos',
+                    'descripcion', 'recomendaciones', 'duracion_minutos',
                     'edad_minima_meses', 'edad_maxima_meses', 'permite_ninos', 'permite_infantes',
                     'permite_infante_gratis', 'edad_maxima_infante_meses', 'edad_maxima_nino_meses',
                     'edad_maxima_gratis_meses', 'max_infantes_gratis', 'condiciones_infantes',
