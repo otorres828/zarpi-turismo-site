@@ -12,7 +12,7 @@ Clase: [DetalleViaje](../../../app/Livewire/Viajes/DetalleViaje.php). Vista: [li
 
 `$detalle['paquetes']` se indexa por el ID de oferta (`programacion_paquetes.id`). Sin opción se elige la de menor precio. Una oferta no incluida o una salida ajena al dominio devuelve 404. `ConTienda` evita reutilizar estado en otro contexto de dominio.
 
-Galería, pestañas, condiciones, servicios y resumen son componentes Blade. `seleccionarPaquete()` comprueba la opción, actualiza el origen de regreso y reinicia la cantidad. `recordarOrigen()` guarda `url.intended` cuando no hay usuario autenticado.
+Galería, pestañas, condiciones, servicios y resumen son componentes Blade. Los servicios incluidos, las políticas, los requisitos, las recomendaciones, las condiciones para infantes y los extras opcionales se muestran en un acordeón que omite secciones vacías. `seleccionarPaquete()` comprueba la opción, actualiza el origen de regreso y reinicia la cantidad. `recordarOrigen()` guarda `url.intended` cuando no hay usuario autenticado.
 
 ## Selección en sesión
 

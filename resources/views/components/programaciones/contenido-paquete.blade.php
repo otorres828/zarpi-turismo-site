@@ -1,6 +1,7 @@
 {{--
     CONTENIDO DEL PAQUETE
     Muestra los servicios, condiciones de participación y extras disponibles.
+    - <x-programaciones.condiciones-paquete />: acordeón de servicios, condiciones y extras.
 --}}
 @props(['paquete', 'duracion'])
 
@@ -27,32 +28,8 @@
     @endif
 </dl>
 
-@if (!empty($paquete['servicios_incluidos']))
-    <h3>Servicios incluidos</h3>
-    <ul>
-        @foreach ($paquete['servicios_incluidos'] as $servicio)
-            <li>{{ $servicio }}</li>
-        @endforeach
-    </ul>
-@endif
-<div class="package-notes">
-    @foreach (['politicas' => 'Políticas', 'requisitos' => 'Requisitos', 'recomendaciones' => 'Recomendaciones', 'condiciones_infantes' => 'Condiciones para infantes'] as $campo => $etiqueta)
-        @if (!empty($paquete[$campo]))
-            <div>
-                <h3>{{ $etiqueta }}</h3>
-                <p>{{ $paquete[$campo] }}</p>
-            </div>
-        @endif
-    @endforeach
-</div>
-@if (!empty($paquete['extras_json']))
-    <h3>Extras opcionales</h3>
-    <ul>
-        @foreach ($paquete['extras_json'] as $extra)
-            <li>{{ $extra['nombre'] }} {{ $extra['descripcion'] ?? '' }}</li>
-        @endforeach
-    </ul>
-@endif
+<x-programaciones.condiciones-paquete :$paquete />
+
 @if (!empty($paquete['credito_banner']))
     <small>
         Foto del banner de <a href="{{ $paquete['credito_banner']['url'] }}">{{ $paquete['credito_banner']['autor'] }}</a>
