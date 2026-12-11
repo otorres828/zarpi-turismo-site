@@ -7,10 +7,8 @@
 @endphp
 
 <div class="package-heading">
-    <div>
-        <p class="departure-category">{{ $paquete['categoria_nombre'] }} · {{ $programacion['destino'] }}, Venezuela</p>
-        <h2 id="package-title">Sobre esta salida</h2>
-    </div>
+    <p class="departure-category">{{ $paquete['categoria_nombre'] }} · {{ $programacion['destino'] }}, Venezuela</p>
+    <h2 id="package-title">Sobre esta salida</h2>
     <x-programaciones.compartir-paquete :programacion="$programacion" :paquete="$paquete" />
 </div>
 
