@@ -23,12 +23,9 @@
 
                 <div class="program-columns">
                     <div>
-                        <x-programaciones.informacion-salida
-                            :descripcion="$detalle['descripcion'] ?? null"
-                            :itinerario="$detalle['itinerario'] ?? null"
-                        />
-
                         <x-programaciones.pestanas-salida :paquetes="$detalle['paquetes']" :activo="$paqueteId" :$cambio />
+
+                        <x-programaciones.informacion-salida :programacion="$detalle" :paquete="$paquete" />
 
                         <div id="condiciones-paquete" wire:key="condiciones-{{ $paqueteId }}" role="tabpanel"
                             aria-labelledby="opcion-{{ $paqueteId }}">

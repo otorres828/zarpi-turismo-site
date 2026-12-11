@@ -1,21 +1,36 @@
-{{-- INFO DE LA SALIDA — Presentación e itinerario comunes a todos sus paquetes. --}}
-@props(['descripcion', 'itinerario'])
+{{-- INFO DE LA SALIDA — Descripción, itinerario y fechas comunes a todos sus paquetes. --}}
+@props(['programacion', 'paquete'])
 
-@if (filled($descripcion) || filled($itinerario))
-    <div class="program-overview">
+@php
+    $descripcion = $programacion['descripcion'] ?? null;
+    $itinerario = $programacion['itinerario'] ?? null;
+@endphp
+
+<div class="package-heading">
+    <h2 id="package-title">Sobre esta salida</h2>
+    <x-programaciones.compartir-paquete :programacion="$programacion" :paquete="$paquete" />
+</div>
+
+<dl class="package-facts">
+    @if (filled($descripcion) || filled($itinerario))
         @if (filled($descripcion))
-            <section class="program-description" aria-labelledby="descripcion-salida-titulo">
-                <h2 id="descripcion-salida-titulo">Sobre esta salida</h2>
-                <p>{{ $descripcion }}</p>
-            </section>
-        @endif
-
-        @if (filled($itinerario))
-            <div class="package-notes">
-                <x-programaciones.seccion-acordeon titulo="Itinerario" icono="route">
-                    <p>{{ $itinerario }}</p>
-                </x-programaciones.seccion-acordeon>
+            <div >
+                    <p>{{ $descripcion }}</p>
             </div>
         @endif
+        @if (filled($itinerario))
+            <div >
+                    <p>{{ $itinerario }}</p>
+            </div>
+        @endif
+    
+    @endif
+    <div>
+        <dt>Fecha y hora de inicio</dt>
+        <dd>{{ $programacion['salida_at'] }}</dd>
     </div>
-@endif
+    <div>
+        <dt>Fecha y hora de finalización</dt>
+        <dd>{{ $programacion['fin_at'] }}</dd>
+    </div>
+</dl>

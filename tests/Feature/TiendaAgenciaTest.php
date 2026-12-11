@@ -289,14 +289,17 @@ class TiendaAgenciaTest extends TestCase
         $url = 'http://beachcamp.zarpitravel.com/programaciones/201?opcion=';
         foreach ([301, 303] as $opcion) {
             $this->get($url.$opcion)->assertOk()->assertSeeInOrder([
+                'aria-label="Paquetes de esta salida"', 'Paquete BeachCamp', 'Paquete Pareja',
                 'Sobre esta salida', 'Dos días de navegación por Mochima.', 'Itinerario',
-                'Día 1: traslado a la costa.', 'Día 2: paseo por las islas.', 'Sobre este paquete',
+                'Día 1: traslado a la costa.', 'Día 2: paseo por las islas.',
+                'Fecha y hora de inicio', 'Fecha y hora de finalización', 'Sobre este paquete',
             ], false)->assertDontSee('Descripción del paquete individual.')->assertDontSee('Descripción del paquete pareja.');
         }
 
         $salida->update(['descripcion' => null, 'itinerario' => null]);
         $this->get($url.'301')->assertOk()
-            ->assertSee('Descripción del paquete individual.')->assertDontSee('Sobre esta salida')->assertDontSee('Itinerario');
+            ->assertSeeInOrder(['Fecha y hora de inicio', 'Sobre este paquete', 'Descripción del paquete individual.'])
+            ->assertDontSee('Sobre esta salida')->assertDontSee('Itinerario');
     }
 
     public function test_panel_muestra_precios_en_bolivares_con_el_cambio_de_la_agencia(): void
