@@ -8,6 +8,11 @@ class TipoCambio extends ModelHelper
 
     public const FUENTES = ['bcv_usd' => 'BCV USD', 'bcv_eur' => 'BCV EUR', 'binance' => 'Binance'];
 
+    public static function vigente(): ?self
+    {
+        return self::query()->latest('timestamp')->latest('id')->first();
+    }
+
     public function valorPara(string $fuente): ?string
     {
         $valor = match ($fuente) {

@@ -23,16 +23,18 @@
 
                 <div class="program-columns">
                     <div>
-                        <x-programaciones.pestanas-salida :paquetes="$detalle['paquetes']" :activo="$paqueteId" />
+                        <x-programaciones.pestanas-salida :paquetes="$detalle['paquetes']" :activo="$paqueteId" :$cambio />
 
                         <div id="condiciones-paquete" wire:key="condiciones-{{ $paqueteId }}" role="tabpanel"
                             aria-labelledby="opcion-{{ $paqueteId }}">
                             <x-programaciones.paquete :paquete="$paquete" :programacion="$detalle" />
                         </div>
                     </div>
-                    <x-programaciones.resumen :paquete="$paquete" :carrito="$carrito"
-                        :total-centavos="$totalCentavos" :ventas-web="$detalle['habilitar_ventas']"
-                        :cupos-disponibles="$detalle['cupos_disponibles']" />
+                    <x-programaciones.resumen
+                        :$paquete :$carrito :$totalCentavos :$cambio :$referenciaCambio
+                        :ventas-web="$detalle['habilitar_ventas']"
+                        :cupos-disponibles="$detalle['cupos_disponibles']"
+                    />
                 </div>
                 
             @endif

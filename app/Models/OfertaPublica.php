@@ -149,6 +149,7 @@ class OfertaPublica extends Model
                 'destinos.foto_1', 'destinos.foto_2', 'destinos.foto_3', 'destinos.foto_4',
                 'destinos.foto_5', 'destinos.foto_6', 'destinos.foto_7', 'destinos.foto_8',
                 'agencias.id as agencia_id', 'agencias.nombre as agencia', 'agencias.politicas as politicas_agencia',
+                'agencias.tipo_cambio as tipo_cambio_agencia',
                 'oferta.id as opcion', 'oferta.precio', 'oferta.imagen', 'oferta.imagen_banner', 'oferta.minimo_reserva',
                 'paquetes.id as paquete_id', 'paquetes.nombre as paquete', 'paquetes.personas_incluidas',
                 'paquetes.dias', 'paquetes.noches', 'paquetes.descripcion', 'paquetes.requisitos',

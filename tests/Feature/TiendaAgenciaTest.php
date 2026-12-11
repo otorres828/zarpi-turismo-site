@@ -29,7 +29,7 @@ class TiendaAgenciaTest extends TestCase
         $this->withoutVite();
         config(['tiendas.platform_hosts' => ['localhost'], 'session.driver' => 'array']);
         foreach ([
-            'agencias' => 'nombre slug dominio logo logo_header logo_footer favicon telefono_publico sidebar_fondo sidebar_texto sidebar_activo sidebar_texto_activo estatus bloqueada_por_cobranza_at politicas terminos',
+            'agencias' => 'nombre slug dominio logo logo_header logo_footer favicon telefono_publico tipo_cambio sidebar_fondo sidebar_texto sidebar_activo sidebar_texto_activo estatus bloqueada_por_cobranza_at politicas terminos',
             'destinos' => 'agencia_id nombre estado estatus foto_1 foto_2 foto_3 foto_4 foto_5 foto_6 foto_7 foto_8',
             'paquete_categorias' => 'nombre slug icono orden',
             'paquetes' => 'agencia_id nombre paquete_categoria_id estatus personas_incluidas dias noches descripcion requisitos recomendaciones politicas edad_minima_meses edad_maxima_meses permite_ninos permite_infantes permite_infante_gratis edad_maxima_infante_meses edad_maxima_nino_meses edad_maxima_gratis_meses max_infantes_gratis condiciones_infantes extras_json duracion_minutos',
@@ -43,7 +43,7 @@ class TiendaAgenciaTest extends TestCase
             'reserva_paquetes' => 'reserva_id numero programacion_paquete_id personas_incluidas precio descuento tasa_servicio',
             'pagos_reservas' => 'reserva_id tipos_cambios_id dato_bancario_id tipo_pago referencia_pago fecha_pago monto_usd estatus',
             'datos_bancarios' => 'banco',
-            'tipos_cambios' => 'valor_usd valor_eur valor_bnb',
+            'tipos_cambios' => 'valor_usd valor_eur valor_bnb timestamp',
             'banner_tops' => 'agencia_id principal estatus titulo subtitulo imagen',
             'banners_destacados' => 'agencia_id principal estatus programacion_paquete_id titulo_resaltado color_titulo_resaltado titulo subtitulo precio titulo_boton link imagen',
             'valoraciones' => 'programacion_id reserva_id usuario_id puntuacion comentario_general incomodidades mejoras',
@@ -268,6 +268,31 @@ class TiendaAgenciaTest extends TestCase
     {
         $this->get('http://beachcamp.zarpitravel.com/programaciones/201?opcion=301')->assertOk()->assertSee('Paquete BeachCamp')->assertSessionHas('url.intended', 'http://beachcamp.zarpitravel.com/programaciones/201?opcion=301');
         $this->get('http://beachcamp.zarpitravel.com/programaciones/201?opcion=101')->assertNotFound();
+    }
+
+    public function test_panel_muestra_precios_en_bolivares_con_el_cambio_de_la_agencia(): void
+    {
+        DB::table('agencias')->where('id', 1)->update(['tipo_cambio' => 'bcv_eur']);
+        DB::table('agencias')->where('id', 2)->update(['tipo_cambio' => 'binance']);
+        DB::table('tipos_cambios')->insert([
+            ['id' => 1, 'timestamp' => now(), 'valor_usd' => '700.00', 'valor_eur' => '400.13', 'valor_bnb' => null],
+            ['id' => 2, 'timestamp' => now()->subDay(), 'valor_usd' => '500.00', 'valor_eur' => '300.00', 'valor_bnb' => '900.00'],
+        ]);
+        DB::table('programacion_paquetes')->where('id', 301)->update(['precio' => '50.13']);
+        DB::table('paquetes')->insert(['id' => 103, 'agencia_id' => 1, 'nombre' => 'Pareja', 'paquete_categoria_id' => 1, 'estatus' => 1, 'personas_incluidas' => 2]);
+        DB::table('programacion_paquetes')->insert(['id' => 303, 'programacion_id' => 201, 'paquete_id' => 103, 'precio' => '80.27', 'estatus' => 1, 'habilitar_ventas' => 1]);
+        $this->withSession(['turismo.selecciones.201' => [301 => 2, 303 => 1]]);
+
+        $this->get('http://localhost/programaciones/201?opcion=301')->assertOk()
+            ->assertSee('Tasa BCV EUR · 1 USD = Bs. 400,13')
+            ->assertSee('USD 50.13')->assertSee('Bs. 20.058,51')
+            ->assertSee('USD 100.26')->assertSee('Bs. 40.117,03')
+            ->assertSee('USD 180.53')->assertSee('Bs. 72.235,46');
+        $this->get('http://beachcamp.zarpitravel.com/programaciones/201?opcion=303')->assertOk()
+            ->assertSee('Tasa BCV EUR')->assertSee('USD 80.27')->assertSee('Bs. 32.118,43');
+        $this->get('http://montana.com/programaciones/202?opcion=302')->assertOk()
+            ->assertSee('USD 100.00')->assertSee('Equivalente en bolívares no disponible.')
+            ->assertDontSee('Bs. 90.000,00');
     }
 
     public function test_ventas_web_cerradas_conservan_el_precio_y_bloquean_la_seleccion(): void

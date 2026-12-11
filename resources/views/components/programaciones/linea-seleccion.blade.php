@@ -1,12 +1,19 @@
 {{-- LÍNEA DE SELECCIÓN — Cantidad, importe y acción para quitar este paquete. --}}
-@props(['clave', 'linea'])
+@props(['clave', 'linea', 'cambio'])
 
 <li class="cart-line" wire:key="carrito-{{ $clave }}">
-    <div>
+    <div class="cart-line-package">
         <strong>{{ $linea['paquete'] }}</strong>
-        <small>{{ $linea['cantidad'] }} × USD {{ number_format($linea['precio_centavos'] / 100, 2) }}</small>
+        <div class="cart-line-unit">
+            <span>{{ $linea['cantidad'] }} ×</span>
+            <x-programaciones.precio :usd="bcdiv($linea['precio_centavos'], 100, 2)" :$cambio />
+        </div>
     </div>
-    <b>USD {{ number_format($linea['cantidad'] * $linea['precio_centavos'] / 100, 2) }}</b>
+    <x-programaciones.precio
+        :usd="bcdiv($linea['cantidad'] * $linea['precio_centavos'], 100, 2)"
+        :$cambio
+        class="cart-line-subtotal"
+    />
     <button
         type="button"
         class="cart-remove"

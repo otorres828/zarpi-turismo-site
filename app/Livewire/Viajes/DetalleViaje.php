@@ -5,6 +5,7 @@ namespace App\Livewire\Viajes;
 use App\Http\Resources\DetalleViajeResource;
 use App\Livewire\Concerns\ConTienda;
 use App\Models\OfertaPublica;
+use App\Models\TipoCambio;
 use App\Services\CotizacionService;
 use App\Support\SeleccionSalida;
 use Illuminate\Support\Facades\Auth;
@@ -189,8 +190,12 @@ class DetalleViaje extends Component
         $paquetes = $this->detalle['paquetes'] ?? [];
         $cantidades = SeleccionSalida::cantidades($this->detalle['id'] ?? 0, $paquetes);
         $carrito = SeleccionSalida::lineas($cantidades, $this->detalle);
+        $fuente = $this->detalle['tipo_cambio'] ?? 'bcv_usd';
+        $cambio = $this->detalle === [] ? null : TipoCambio::vigente()?->valorPara($fuente);
 
         return view('livewire.viajes.detalle', [
+            'cambio' => $cambio,
+            'referenciaCambio' => TipoCambio::FUENTES[$fuente] ?? null,
             'paquete' => $paquetes[$this->paqueteId] ?? null,
             'carrito' => $carrito,
             'totalCentavos' => collect($carrito)->sum(fn ($linea) => $linea['cantidad'] * $linea['precio_centavos']),
