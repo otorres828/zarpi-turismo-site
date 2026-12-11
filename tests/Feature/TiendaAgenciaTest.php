@@ -231,6 +231,25 @@ class TiendaAgenciaTest extends TestCase
         $this->assertStringContainsString('Boleto QR de Ana Prueba', $recuperada->json('components.0.effects.html'));
     }
 
+    public function test_consulta_publica_explica_por_que_wallet_esta_deshabilitado(): void
+    {
+        config(['services.google_wallet.issuer_id' => null, 'services.google_wallet.class_id' => null]);
+        $this->reserva(1, 1, 1);
+        Pasaje::create(['reserva_id' => 1, 'viajero' => ['nombre' => 'Ana', 'apellido' => 'Prueba']]);
+
+        $pagina = $this->get('http://beachcamp.zarpitravel.com/consultar-viaje')->assertOk();
+        $respuesta = $this->update($pagina, [['method' => 'consultar', 'params' => []]], [
+            'codigoReferencia' => 'RESERVA-1',
+        ])->assertOk();
+
+        $html = $respuesta->json('components.0.effects.html');
+        $this->assertStringContainsString('Falta GOOGLE_WALLET_ISSUER_ID.', $html);
+        $this->assertStringContainsString('Falta GOOGLE_WALLET_CLASS_ID.', $html);
+        $this->assertStringContainsString('Boleto QR de Ana Prueba', $html);
+        $this->assertStringContainsString('Descargar QR', $html);
+        $this->assertStringNotContainsString('https://pay.google.com/gp/v/save/', $html);
+    }
+
     public function test_consulta_publica_muestra_el_estado_de_los_boletos(): void
     {
         $host = 'beachcamp.zarpitravel.com';
