@@ -8,28 +8,72 @@
     class="catalog-filter-mobile"
     x-data="{
         vacios() {
-            return { destinosSeleccionados: [], agenciasSeleccionadas: [], categoriasSeleccionadas: [], mes: '', precioHasta: '', busqueda: '' };
+            return { categoriasSeleccionadas: [], agenciasSeleccionadas: [], destinosSeleccionados: [], mes: '', precioHasta: '', busqueda: '' };
         },
         borrador: {},
-        init() {
-            this.borrador = this.vacios();
-        },
+        opciones: { categorias: [], agencias: [], destinos: [] },
+        cargando: false,
+        aplicando: false,
+        errorOpciones: '',
+        solicitud: 0,
+        init() { this.borrador = this.vacios(); },
         abrir() {
+            this.solicitud++;
+            this.cargando = false;
+            this.errorOpciones = '';
             const filtros = this.vacios();
             for (const campo of Object.keys(filtros)) {
                 const valor = this.$wire.$get(campo);
                 filtros[campo] = Array.isArray(filtros[campo]) ? Object.values(valor ?? {}).map(String) : valor;
             }
             this.borrador = filtros;
+            this.opciones = {
+                categorias: Object.values(this.$wire.$get('categorias') ?? {}),
+                agencias: Object.values(this.$wire.$get('agencias') ?? {}),
+                destinos: Object.values(this.$wire.$get('destinos') ?? {})
+            };
             this.$refs.dialogo.showModal();
             this.$refs.campos.scrollTop = 0;
         },
-        aplicar() {
-            for (const [campo, valor] of Object.entries(this.borrador)) {
-                this.$wire.$set(campo, valor, false);
+        cambiarNivel(campo) {
+            if (campo === 'categoriasSeleccionadas') {
+                this.borrador.agenciasSeleccionadas = [];
+                this.borrador.destinosSeleccionados = [];
+                this.opciones.agencias = [];
+            } else if (campo === 'agenciasSeleccionadas') {
+                this.borrador.destinosSeleccionados = [];
             }
-            this.$refs.dialogo.close();
-            this.$wire.$refresh();
+            this.opciones.destinos = [];
+            this.actualizarOpciones();
+        },
+        async actualizarOpciones() {
+            const solicitud = ++this.solicitud;
+            this.cargando = true;
+            this.errorOpciones = '';
+            try {
+                const opciones = await this.$wire.opcionesBorrador(this.borrador.categoriasSeleccionadas, this.borrador.agenciasSeleccionadas);
+                if (solicitud !== this.solicitud) return;
+                this.opciones = opciones;
+                this.errorOpciones = opciones.error ?? '';
+            } catch (error) {
+                if (solicitud === this.solicitud) this.errorOpciones = 'No pudimos actualizar las opciones. Intenta de nuevo.';
+            } finally {
+                if (solicitud === this.solicitud) this.cargando = false;
+            }
+        },
+        limpiar() {
+            this.borrador = this.vacios();
+            this.actualizarOpciones();
+        },
+        async aplicar() {
+            if (this.cargando || this.aplicando || this.errorOpciones) return;
+            this.aplicando = true;
+            try {
+                await this.$wire.aplicarFiltros(this.borrador);
+                this.$refs.dialogo.close();
+            } finally {
+                this.aplicando = false;
+            }
         }
     }"
     x-on:abrir-filtros-catalogo.window="abrir()"
@@ -53,12 +97,14 @@
             </header>
 
             <div class="home-filter-fields" x-ref="campos">
+                <p class="home-filter-list-empty" role="status" x-show="cargando" x-cloak>Actualizando opciones…</p>
+                <p class="home-filter-list-error" role="alert" x-show="errorOpciones" x-text="errorOpciones" x-cloak></p>
                 <x-results.campos-catalogo :destinos="$destinos" :agencias="$agencias" :categorias="$categorias" :movil="true" />
             </div>
 
             <footer class="catalog-filter-actions">
-                <button type="button" x-on:click="borrador = vacios()">Limpiar</button>
-                <button type="submit" class="home-button">Aplicar filtros</button>
+                <button type="button" x-on:click="limpiar()" :disabled="aplicando">Limpiar</button>
+                <button type="submit" class="home-button" :disabled="cargando || aplicando || !!errorOpciones">Aplicar filtros</button>
             </footer>
         </form>
     </dialog>

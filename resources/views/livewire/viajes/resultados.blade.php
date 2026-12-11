@@ -11,7 +11,7 @@
             <header class="home-results-heading">
                 <p class="home-eyebrow">ENCUENTRA TU PRÓXIMA EXPERIENCIA</p>
                 <h1>{{ $titulo }}</h1>
-                <p>Filtra por destino, agencia, categoría, fecha o precio y encuentra tu próxima salida.</p>
+                <p>Elige una categoría, agencia o destino y afina por fecha o precio.</p>
             </header>
 
             @if ($errorCatalogo)
@@ -23,7 +23,7 @@
                     :destinos="$destinos"
                     :agencias="$agencias"
                     :categorias="$categorias"
-                    :selecciones="['destinosSeleccionados' => $destinosSeleccionados, 'agenciasSeleccionadas' => $agenciasSeleccionadas]"
+                    :selecciones="['destinosSeleccionados' => $destinosSeleccionados, 'agenciasSeleccionadas' => $agenciasSeleccionadas, 'categoriasSeleccionadas' => $categoriasSeleccionadas]"
                 />
 
                 <section class="home-results-content" aria-labelledby="home-results-title">

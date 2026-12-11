@@ -9,12 +9,14 @@
         <div class="home-container">
             @if ($errorCotizacion)
                 <button class="home-button" type="button" wire:click="cargarCotizacion">Volver a cargar la salida</button>
-            @elseif ($mostrarViajeros && auth('web')->check())
+            @elseif ($detalle['habilitar_ventas'] && $mostrarViajeros && auth('web')->check())
                 <livewire:programaciones.viajeros :agencia="$agencia" :programacion_id="$detalle['id']" />
             @else
                 <nav class="program-nav" aria-label="Ruta de navegación">
                     <a href="{{ route('resultados') }}" wire:navigate>← Volver a resultados</a>
-                    <a href="#seleccion">Ver selección</a>
+                    @if ($detalle['habilitar_ventas'])
+                        <a href="#seleccion">Ver selección</a>
+                    @endif
                 </nav>
 
                 <x-programaciones.galeria-destino :programacion="$detalle" />
@@ -29,7 +31,7 @@
                         </div>
                     </div>
                     <x-programaciones.resumen :paquete="$paquete" :carrito="$carrito"
-                        :total-centavos="$totalCentavos" />
+                        :total-centavos="$totalCentavos" :ventas-web="$detalle['habilitar_ventas']" />
                 </div>
                 
             @endif

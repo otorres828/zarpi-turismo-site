@@ -58,6 +58,7 @@ class DetalleViajeResource extends JsonResource
                 $datos['encuentro']['direccion'] ?? null,
             ])) ?: null,
             'instrucciones' => $datos['instrucciones'] ?? null,
+            'habilitar_ventas' => $datos['habilitar_ventas'],
             'cupos_disponibles' => $datos['cupos_disponibles'] ?? null,
             'paquetes' => $paquetes,
         ];

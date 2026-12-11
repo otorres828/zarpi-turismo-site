@@ -5,9 +5,9 @@ namespace App\Livewire\Viajes;
 use App\Http\Resources\OfertaCardResource;
 use App\Livewire\Concerns\ConTienda;
 use App\Models\OfertaPublica;
-use App\Models\PaqueteCategoria;
 use Illuminate\Database\QueryException;
 use Livewire\Attributes\Layout;
+use Livewire\Attributes\Renderless;
 use Livewire\Attributes\Url;
 use Livewire\Component;
 
@@ -67,8 +67,10 @@ class Resultados extends Component
         $this->destinosSeleccionados = (array) ($consulta['destino'] ?? $this->destinosSeleccionados);
         $this->agenciasSeleccionadas = (array) ($consulta['agencia'] ?? $this->agenciasSeleccionadas);
 
-        $this->cargarOpcionesFiltros();
-        $this->applySearch();
+        $this->normalizarSelecciones();
+        if ($this->cargarOpcionesFiltros()) {
+            $this->applySearch();
+        }
     }
 
     public function render()
@@ -125,16 +127,21 @@ class Resultados extends Component
         }
     }
 
-    private function cargarOpcionesFiltros(): void
+    private function cargarOpcionesFiltros(): bool
     {
         try {
-            $opciones = OfertaPublica::opcionesFiltros();
+            $opciones = OfertaPublica::opcionesFiltros($this->categoriasSeleccionadas, $this->agenciasSeleccionadas);
             $this->destinos = $opciones['destinos'];
             $this->agencias = $opciones['agencias'];
-            $this->categorias = PaqueteCategoria::searchHome();
+            $this->categorias = $opciones['categorias'];
+
+            return true;
         } catch (QueryException $e) {
             report($e);
+            $this->destinos = $this->agencias = $this->categorias = [];
             $this->errorCatalogo = 'No pudimos cargar los filtros del catálogo. Intenta de nuevo en un momento.';
+
+            return false;
         }
     }
 
@@ -157,23 +164,70 @@ class Resultados extends Component
             $this->precioHasta = '';
         }
 
-        $categoriasValidas = array_column($this->categorias, 'id');
-        $this->categoriasSeleccionadas = array_values(array_intersect($this->categoriasSeleccionadas, $categoriasValidas));
+        $this->normalizarSelecciones();
+        if ($campo === 'categoriasSeleccionadas') {
+            $this->agenciasSeleccionadas = [];
+            $this->destinosSeleccionados = [];
+        } elseif ($campo === 'agenciasSeleccionadas') {
+            $this->destinosSeleccionados = [];
+        }
+
+        if (in_array($campo, ['categoriasSeleccionadas', 'agenciasSeleccionadas'], true) && ! $this->cargarOpcionesFiltros()) {
+            return;
+        }
 
         $this->pagina = 1;
         $this->applySearch();
     }
 
+    // El diálogo móvil consulta opciones sin cambiar el catálogo ni los filtros aplicados.
+    #[Renderless]
+    public function opcionesBorrador(array $categorias = [], array $agencias = []): array
+    {
+        try {
+            return OfertaPublica::opcionesFiltros($this->ids($categorias), $this->ids($agencias));
+        } catch (QueryException $exception) {
+            report($exception);
+
+            return ['categorias' => [], 'agencias' => [], 'destinos' => [], 'error' => 'No pudimos actualizar las opciones. Intenta de nuevo.'];
+        }
+    }
+
+    // Aplicación atómica: no dispara los reinicios de padres sobre las selecciones del mismo borrador.
+    public function aplicarFiltros(array $filtros): void
+    {
+        $this->categoriasSeleccionadas = $this->ids((array) ($filtros['categoriasSeleccionadas'] ?? []));
+        $this->agenciasSeleccionadas = $this->ids((array) ($filtros['agenciasSeleccionadas'] ?? []));
+        $this->destinosSeleccionados = $this->ids((array) ($filtros['destinosSeleccionados'] ?? []));
+        $mes = $filtros['mes'] ?? '';
+        $this->mes = is_scalar($mes) && ctype_digit((string) $mes) && (int) $mes >= 1 && (int) $mes <= 12 ? (string) $mes : '';
+        $precio = $filtros['precioHasta'] ?? '';
+        $this->precioHasta = is_scalar($precio) && is_numeric($precio) && (float) $precio >= 0 ? (string) $precio : '';
+        $this->busqueda = is_string($filtros['busqueda'] ?? null) ? mb_substr(trim($filtros['busqueda']), 0, 255) : '';
+        $this->pagina = 1;
+        $this->errorCatalogo = '';
+
+        if ($this->cargarOpcionesFiltros()) {
+            $this->applySearch();
+        }
+    }
+
     public function limpiarFiltros(): void
     {
-        $this->destinosSeleccionados = [];
-        $this->agenciasSeleccionadas = [];
-        $this->categoriasSeleccionadas = [];
-        $this->precioHasta = '';
-        $this->mes = '';
-        $this->busqueda = '';
-        $this->pagina = 1;
+        $this->aplicarFiltros([]);
+    }
 
-        $this->applySearch();
+    private function normalizarSelecciones(): void
+    {
+        $this->categoriasSeleccionadas = $this->ids($this->categoriasSeleccionadas);
+        $this->agenciasSeleccionadas = $this->ids($this->agenciasSeleccionadas);
+        $this->destinosSeleccionados = $this->ids($this->destinosSeleccionados);
+    }
+
+    private function ids(array $valores): array
+    {
+        // No eliminamos IDs ajenos por intersección: deben producir cero resultados, no ampliar la búsqueda.
+        return array_values(array_unique(array_map('intval', array_filter($valores,
+            fn ($id) => (is_int($id) || is_string($id)) && ctype_digit((string) $id) && (int) $id > 0))));
     }
 }

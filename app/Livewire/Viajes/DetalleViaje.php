@@ -4,6 +4,7 @@ namespace App\Livewire\Viajes;
 
 use App\Http\Resources\DetalleViajeResource;
 use App\Livewire\Concerns\ConTienda;
+use App\Models\OfertaPublica;
 use App\Services\CotizacionService;
 use App\Support\SeleccionSalida;
 use Illuminate\Support\Facades\Auth;
@@ -100,6 +101,10 @@ class DetalleViaje extends Component
     #[On('cliente-autenticado-reserva')]
     public function continuar(): void
     {
+        if (! $this->actualizarVentasWeb()) {
+            return;
+        }
+
         if (! Auth::guard('web')->check()) {
             $this->mostrarLogin = true;
 
@@ -122,6 +127,10 @@ class DetalleViaje extends Component
 
     public function agregar(): void
     {
+        if (! $this->actualizarVentasWeb()) {
+            return;
+        }
+
         abort_unless(isset($this->detalle['paquetes'][$this->paqueteId]), 404);
         $id = $this->paqueteId;
         $paquete = $this->detalle['paquetes'][$id];
@@ -152,6 +161,22 @@ class DetalleViaje extends Component
         unset($seleccion[$id]);
         session()->put('turismo.selecciones.'.$this->detalle['id'], $seleccion);
         session()->forget('turismo.viajeros.'.$this->detalle['id'].'.'.$id);
+    }
+
+    private function actualizarVentasWeb(): bool
+    {
+        if ($this->detalle === []) {
+            return false;
+        }
+
+        $abiertas = OfertaPublica::publicadas()
+            ->where('salida.id', $this->detalle['id'])
+            ->where('salida.habilitar_ventas', true)
+            ->exists();
+
+        $this->detalle['habilitar_ventas'] = $abiertas;
+
+        return $abiertas;
     }
 
     public function render()

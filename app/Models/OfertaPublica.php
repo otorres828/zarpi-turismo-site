@@ -110,27 +110,32 @@ class OfertaPublica extends Model
             ->paginate($perPage, ['*'], 'pagina', $page);
     }
 
-    public static function opcionesFiltros(): array
+    // Categorías → agencias → destinos. Cada nivel usa solo sus selecciones superiores.
+    // publicadas() mantiene siempre el aislamiento del dominio de agencia.
+    public static function opcionesFiltros(array $categoriasSeleccionadas = [], array $agenciasSeleccionadas = []): array
     {
         $base = self::publicadas();
+        $categorias = (clone $base)->whereNotNull('categoria.id')
+            ->select('categoria.id', 'categoria.nombre')->distinct()
+            ->orderBy('categoria.nombre')->orderBy('categoria.id')->get()
+            ->map(fn ($fila) => (array) $fila)->all();
 
-        $destinos = (clone $base)
-            ->select('destinos.id', 'destinos.nombre')
-            ->distinct()
-            ->orderBy('destinos.nombre')
-            ->get()
-            ->map(fn ($fila) => (array) $fila)
-            ->all();
+        $porCategoria = (clone $base)
+            ->when($categoriasSeleccionadas !== [], fn ($query) => $query->whereIn('categoria.id', $categoriasSeleccionadas));
+        $agencias = (clone $porCategoria)->select('agencias.id', 'agencias.nombre')->distinct()
+            ->orderBy('agencias.nombre')->orderBy('agencias.id')->get()
+            ->map(fn ($fila) => (array) $fila)->all();
 
-        $agencias = (clone $base)
-            ->select('agencias.id', 'agencias.nombre')
-            ->distinct()
-            ->orderBy('agencias.nombre')
-            ->get()
-            ->map(fn ($fila) => (array) $fila)
-            ->all();
+        $destinos = (clone $porCategoria)
+            ->when($agenciasSeleccionadas !== [], fn ($query) => $query->whereIn('agencias.id', $agenciasSeleccionadas))
+            ->select('destinos.id', 'destinos.nombre', 'agencias.nombre as agencia')->distinct()
+            ->orderBy('destinos.nombre')->orderBy('agencias.nombre')->orderBy('destinos.id')->get()
+            ->map(fn ($fila) => [
+                'id' => $fila->id,
+                'nombre' => TiendaAgencia::id() === null ? $fila->nombre.' · '.$fila->agencia : $fila->nombre,
+            ])->all();
 
-        return compact('destinos', 'agencias');
+        return compact('categorias', 'agencias', 'destinos');
     }
 
     public static function detalle(int|string $salidaId): Builder
@@ -139,7 +144,7 @@ class OfertaPublica extends Model
             ->where('salida.id', $salidaId)
             ->select([
                 'salida.id', 'salida.nombre', 'salida.salida_at', 'salida.fin_at',
-                'salida.capacidad_personas', 'salida.encuentro_json', 'salida.instrucciones',
+                'salida.capacidad_personas', 'salida.encuentro_json', 'salida.instrucciones', 'salida.habilitar_ventas',
                 'destinos.id as destino_id', 'destinos.nombre as destino',
                 'destinos.foto_1', 'destinos.foto_2', 'destinos.foto_3', 'destinos.foto_4',
                 'destinos.foto_5', 'destinos.foto_6', 'destinos.foto_7', 'destinos.foto_8',

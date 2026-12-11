@@ -5,6 +5,7 @@ namespace Tests\Feature;
 use App\Livewire\Auth\CerrarSesion;
 use App\Livewire\Perfil\Inicio;
 use App\Models\BannerDestacado;
+use App\Models\OfertaPublica;
 use App\Models\Pasaje;
 use App\Models\Programacion;
 use App\Models\Reserva;
@@ -51,10 +52,13 @@ class TiendaAgenciaTest extends TestCase
             'valoraciones_guias' => 'valoracion_id usuario_agencia_id puntuacion sentimiento comentario',
             'paginas_legales' => 'slug contenido',
         ] as $name => $columns) {
-            Schema::create($name, function (Blueprint $table) use ($columns) {
+            Schema::create($name, function (Blueprint $table) use ($columns, $name) {
                 $table->id();
                 foreach (explode(' ', $columns) as $column) {
                     $table->text($column)->nullable();
+                }
+                if ($name === 'programaciones') {
+                    $table->boolean('habilitar_ventas')->default(true);
                 }
                 $table->timestamps();
             });
@@ -92,8 +96,12 @@ class TiendaAgenciaTest extends TestCase
 
     private function update(TestResponse $page, array $calls = [], array $updates = [], string $host = 'beachcamp.zarpitravel.com', ?string $componentName = null): TestResponse
     {
-        preg_match_all('/wire:snapshot="([^"]+)"/', $page->getContent(), $matches);
-        $snapshots = array_map(fn ($snapshot) => html_entity_decode($snapshot, ENT_QUOTES), $matches[1]);
+        if (str_contains($page->headers->get('Content-Type', ''), 'application/json')) {
+            $snapshots = array_column($page->json('components'), 'snapshot');
+        } else {
+            preg_match_all('/wire:snapshot="([^"]+)"/', $page->getContent(), $matches);
+            $snapshots = array_map(fn ($snapshot) => html_entity_decode($snapshot, ENT_QUOTES), $matches[1]);
+        }
         $snapshot = collect($snapshots)->first(fn ($snapshot) => $componentName === null || json_decode($snapshot, true)['memo']['name'] === $componentName);
         $this->assertNotNull($snapshot);
 
@@ -260,6 +268,36 @@ class TiendaAgenciaTest extends TestCase
     {
         $this->get('http://beachcamp.zarpitravel.com/programaciones/201?opcion=301')->assertOk()->assertSee('Paquete BeachCamp')->assertSessionHas('url.intended', 'http://beachcamp.zarpitravel.com/programaciones/201?opcion=301');
         $this->get('http://beachcamp.zarpitravel.com/programaciones/201?opcion=101')->assertNotFound();
+    }
+
+    public function test_ventas_web_cerradas_conservan_el_precio_y_bloquean_la_seleccion(): void
+    {
+        $host = 'beachcamp.zarpitravel.com';
+        $url = 'http://'.$host.'/programaciones/201?opcion=301';
+        $salida = DB::table('programaciones')->where('id', 201);
+        $abierta = $this->get($url)->assertOk()->assertSee('Añadir a mi selección');
+
+        $salida->update(['habilitar_ventas' => false]);
+        $this->get('http://'.$host.'/resultados')->assertOk()->assertSee('Salida BeachCamp');
+        $this->get($url)->assertOk()
+            ->assertSee('USD 50.00')
+            ->assertSee('Ventas web no disponibles para esta salida.')
+            ->assertDontSee('Ver selección')
+            ->assertDontSee('Añadir a mi selección');
+
+        // Las acciones también comprueban el estado con la página abierta antes del cambio.
+        $agregar = [['method' => 'agregar', 'params' => []]];
+        $bloqueada = $this->update($abierta, $agregar, [], $host, 'viajes.detalle-viaje')->assertOk()
+            ->assertSessionMissing('turismo.selecciones.201');
+        $this->assertStringContainsString('Ventas web no disponibles', $bloqueada->json('components.0.effects.html'));
+        $continuar = [['method' => 'continuar', 'params' => []]];
+        $respuesta = $this->update($abierta, $continuar, [], $host, 'viajes.detalle-viaje')->assertOk();
+        $this->assertFalse(json_decode($respuesta->json('components.0.snapshot'), true)['data']['mostrarLogin']);
+
+        $salida->update(['habilitar_ventas' => true]);
+        $reabierta = $this->get($url)->assertOk()->assertSee('Añadir a mi selección')->assertDontSee('Ventas web no disponibles');
+        $this->update($reabierta, $agregar, [], $host, 'viajes.detalle-viaje')->assertOk()
+            ->assertSessionHas('turismo.selecciones.201.301', 1);
     }
 
     public function test_salidas_ofertas_y_agencias_ajenas_devuelven_404(): void
@@ -794,5 +832,117 @@ class TiendaAgenciaTest extends TestCase
         DB::table('banner_tops')->where('id', 4)->update(['estatus' => 2]);
         $this->get('http://beachcamp.zarpitravel.com/')->assertOk()->assertSee('Descubre la Magia de Venezuela')
             ->assertSee('/assets/img/home/hero-turismo.png', false)->assertDontSee('Título actualizado en CRM');
+    }
+
+    private function prepararFiltrosDependientes(): void
+    {
+        DB::table('destinos')->whereIn('id', [1, 2])->update(['nombre' => 'Mochima']);
+        DB::table('paquete_categorias')->insert(['id' => 3, 'nombre' => 'Sin salidas', 'slug' => 'sin-salidas']);
+        DB::table('destinos')->insert(['id' => 3, 'agencia_id' => 1, 'nombre' => 'Choroní', 'estatus' => 1]);
+        DB::table('paquetes')->insert(['id' => 103, 'agencia_id' => 1, 'nombre' => 'Cultural BeachCamp', 'paquete_categoria_id' => 2, 'estatus' => 1, 'personas_incluidas' => 1]);
+        DB::table('programaciones')->insert(['id' => 203, 'nombre' => 'Salida cultural BeachCamp', 'destino_id' => 3, 'paquete_id' => 103, 'estatus' => 1, 'salida_at' => now()->addMonth(), 'fin_at' => now()->addMonth()->addDay(), 'capacidad_personas' => 50]);
+        DB::table('programacion_paquetes')->insert(['id' => 303, 'programacion_id' => 203, 'paquete_id' => 103, 'precio' => 75, 'estatus' => 1, 'habilitar_ventas' => 1]);
+    }
+
+    private function datosResultados(TestResponse $response): array
+    {
+        if (str_contains($response->headers->get('Content-Type', ''), 'application/json')) {
+            $snapshot = $response->json('components.0.snapshot');
+        } else {
+            preg_match('/wire:snapshot="([^"]+)"/', $response->getContent(), $coincidencia);
+            $snapshot = html_entity_decode($coincidencia[1], ENT_QUOTES);
+        }
+
+        return json_decode($snapshot, true)['data'];
+    }
+
+    public function test_opciones_del_catalogo_siguen_categoria_agencia_destino(): void
+    {
+        $this->prepararFiltrosDependientes();
+        $opciones = OfertaPublica::opcionesFiltros();
+        $this->assertEqualsCanonicalizing([1, 2], array_column($opciones['categorias'], 'id'));
+        $this->assertContains('Mochima · BeachCamp', array_column($opciones['destinos'], 'nombre'));
+        $this->assertContains('Mochima · Montaña', array_column($opciones['destinos'], 'nombre'));
+        $categoriaUno = OfertaPublica::opcionesFiltros([1]);
+        $this->assertEquals([1], array_column($categoriaUno['agencias'], 'id'));
+        $this->assertEquals([1], array_column($categoriaUno['destinos'], 'id'));
+        $categoriaDos = OfertaPublica::opcionesFiltros([2], [1]);
+        $this->assertEqualsCanonicalizing([1, 2], array_column($categoriaDos['agencias'], 'id'));
+        $this->assertEquals([3], array_column($categoriaDos['destinos'], 'id'));
+        $multiples = OfertaPublica::opcionesFiltros([1, 2], [1, 2]);
+        $this->assertEqualsCanonicalizing([1, 2, 3], array_column($multiples['destinos'], 'id'));
+    }
+
+    public function test_cambiar_padres_limpia_dependientes_y_conserva_fecha_y_precio(): void
+    {
+        config(['security.livewire_allowed_origins' => 'http://localhost']);
+        $this->prepararFiltrosDependientes();
+        $mes = (string) now()->addMonth()->month;
+        $page = $this->get('http://localhost/resultados?categoriasSeleccionadas[]=2&agencia[]=1&destino[]=3&precioHasta=500&mes='.$mes)->assertOk();
+        $datos = $this->datosResultados($page);
+        $this->assertSame([2], $datos['categoriasSeleccionadas'][0]);
+        $this->assertSame([1], $datos['agenciasSeleccionadas'][0]);
+        $this->assertSame([3], $datos['destinosSeleccionados'][0]);
+        $response = $this->update($page, [], ['categoriasSeleccionadas' => [1]], 'localhost')->assertOk();
+        $datos = $this->datosResultados($response);
+        $this->assertSame([], $datos['agenciasSeleccionadas'][0]);
+        $this->assertSame([], $datos['destinosSeleccionados'][0]);
+        $this->assertSame('500', $datos['precioHasta']);
+        $this->assertSame($mes, $datos['mes']);
+        $this->assertSame(1, $datos['pagina']);
+        $response = $this->update($response, [], ['categoriasSeleccionadas' => [2]], 'localhost')->assertOk();
+        $response = $this->update($response, [], ['agenciasSeleccionadas' => [2]], 'localhost')->assertOk();
+        $response = $this->update($response, [], ['destinosSeleccionados' => [2]], 'localhost')->assertOk();
+        $response = $this->update($response, [], ['agenciasSeleccionadas' => [1]], 'localhost')->assertOk();
+        $datos = $this->datosResultados($response);
+        $this->assertSame([2], $datos['categoriasSeleccionadas'][0]);
+        $this->assertSame([], $datos['destinosSeleccionados'][0]);
+        $this->assertStringContainsString('Choroní', $response->json('components.0.effects.html'));
+        $response = $this->update($response, [['method' => 'limpiarFiltros', 'params' => []]], [], 'localhost')->assertOk();
+        $datos = $this->datosResultados($response);
+        $this->assertSame([], $datos['categoriasSeleccionadas'][0]);
+        $this->assertSame([], $datos['agenciasSeleccionadas'][0]);
+        $this->assertSame('', $datos['precioHasta']);
+        $this->assertSame(3, $datos['totalResultados']);
+    }
+
+    public function test_borrador_movil_no_modifica_resultados_y_se_aplica_completo(): void
+    {
+        config(['security.livewire_allowed_origins' => 'http://localhost']);
+        $this->prepararFiltrosDependientes();
+        $page = $this->get('http://localhost/resultados?categoriasSeleccionadas[]=1&agencia[]=1&destino[]=1')->assertOk();
+        $response = $this->update($page, [['method' => 'opcionesBorrador', 'params' => [[2], [2]]]], [], 'localhost')->assertOk();
+        $opciones = $response->json('components.0.effects.returns.0');
+        $this->assertEquals([2], array_column($opciones['destinos'], 'id'));
+        $this->assertArrayNotHasKey('html', $response->json('components.0.effects'));
+        $datos = $this->datosResultados($response);
+        $this->assertSame([1], $datos['categoriasSeleccionadas'][0]);
+        $this->assertSame([1], $datos['agenciasSeleccionadas'][0]);
+        $this->assertSame([1], $datos['destinosSeleccionados'][0]);
+        $response = $this->update($response, [['method' => 'aplicarFiltros', 'params' => [[
+            'categoriasSeleccionadas' => [2], 'agenciasSeleccionadas' => [2], 'destinosSeleccionados' => [2], 'precioHasta' => '100',
+        ]]]], [], 'localhost')->assertOk();
+        $datos = $this->datosResultados($response);
+        $this->assertSame([2], $datos['categoriasSeleccionadas'][0]);
+        $this->assertSame([2], $datos['agenciasSeleccionadas'][0]);
+        $this->assertSame([2], $datos['destinosSeleccionados'][0]);
+        $this->assertSame(1, $datos['totalResultados']);
+    }
+
+    public function test_opciones_y_borrador_no_salen_de_la_agencia_del_dominio(): void
+    {
+        $this->prepararFiltrosDependientes();
+        $page = $this->get('http://beachcamp.zarpitravel.com/resultados?categoriasSeleccionadas[]=2')->assertOk()
+            ->assertDontSee('aria-label="Agencias"', false);
+        $datos = $this->datosResultados($page);
+        $this->assertStringNotContainsString('Mochima · Montaña', $page->getContent());
+        $response = $this->update($page, [['method' => 'opcionesBorrador', 'params' => [[2], [2]]]])->assertOk();
+        $opciones = $response->json('components.0.effects.returns.0');
+        $this->assertEquals([1], array_column($opciones['agencias'], 'id'));
+        $this->assertSame([], $opciones['destinos']);
+        $response = $this->update($response, [['method' => 'aplicarFiltros', 'params' => [[
+            'categoriasSeleccionadas' => [2], 'agenciasSeleccionadas' => [2],
+        ]]]])->assertOk();
+        $this->assertSame(0, $this->datosResultados($response)['totalResultados']);
     }
 }

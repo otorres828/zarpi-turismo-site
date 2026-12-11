@@ -62,6 +62,7 @@ class CotizacionService
             }
 
             $primera = $filas->first();
+            $salida['habilitar_ventas'] = (bool) $primera->habilitar_ventas;
             $salida['cupos_disponibles'] = max(0, $primera->capacidad_personas - $primera->retenidos);
             $salida['encuentro'] = json_decode($primera->encuentro_json ?? 'null', true);
             $salida['instrucciones'] = $primera->instrucciones;

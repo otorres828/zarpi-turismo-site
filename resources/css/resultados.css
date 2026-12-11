@@ -151,3 +151,16 @@
     .catalog-filter-actions button[type=button] { color: #0755a3; font-weight: 700; }
     .catalog-filter-actions .home-button { flex: 1; }
 }
+
+/* Listas dependientes con búsqueda local: se limita la lista, no el campo de búsqueda. */
+.zarpi-home .home-filter-options { max-height: none; overflow: visible; }
+.home-filter-list { display: grid; gap: 8px; padding-bottom: 8px; }
+.home-filter-list-options { max-height: 13rem; overflow-y: auto; overscroll-behavior: contain; }
+.zarpi-home .home-filter-options .home-filter-option-search { display: block; width: 100%; min-height: 38px; height: auto; padding: 8px 10px; border: 1px solid #dce5ef; border-radius: 8px; background: #fff; color: #091c3b; font: inherit; font-size: 13px; }
+.home-filter-list-empty { margin: 6px 0; color: #637189; font-size: 12px; line-height: 1.5; }
+.home-filter-list-error { color: #9c3931; font-size: 13px; }
+.catalog-filter-actions button:disabled { opacity: .55; cursor: wait; }
+@media (max-width: 640px) {
+    .home-filter-list-options { max-height: 16rem; }
+    .zarpi-home .catalog-filter-mobile .home-filter-option-search { font-size: 16px; }
+}

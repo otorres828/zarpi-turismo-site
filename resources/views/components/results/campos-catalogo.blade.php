@@ -23,89 +23,22 @@
         $contexto = $movil ? 'movil' : 'escritorio';
     @endphp
     
-    @if (TiendaAgencia::id() === null)
-        {{-- Filtro: Agencias --}}
-        <details
-            class="home-filter-accordion"
-            wire:key="filtro-{{ $contexto }}-agenciasSeleccionadas"
-            wire:ignore.self
-            @if (!empty($selecciones['agenciasSeleccionadas'])) open @endif
-        >
-            <summary>Agencias</summary>
-
-            <div class="home-filter-options" role="group" aria-label="Agencias">
-
-                <x-results.opciones-catalogo 
-                    :opciones="$agencias" 
-                    modelo="agenciasSeleccionadas" 
-                    :movil="$movil" 
-                />
-
+    {{-- Los niveles se presentan en el mismo orden que sus dependencias. --}}
+    @foreach ([
+        ['categorias', 'Categorías', 'categoriasSeleccionadas', $categorias, false],
+        ['agencias', 'Agencias', 'agenciasSeleccionadas', $agencias, true],
+        ['destinos', 'Destinos', 'destinosSeleccionados', $destinos, true],
+    ] as [$grupo, $etiqueta, $modelo, $opciones, $buscable])
+        @continue($grupo === 'agencias' && TiendaAgencia::id() !== null)
+        <details class="home-filter-accordion" wire:key="filtro-{{ $contexto }}-{{ $modelo }}" wire:ignore.self
+            @if ($grupo === 'categorias' || !empty($selecciones[$modelo])) open @endif>
+            <summary>{{ $etiqueta }}</summary>
+            <div class="home-filter-options" role="group" aria-label="{{ $etiqueta }}">
+                <x-results.opciones-catalogo :$opciones :$modelo :$movil :$grupo :$etiqueta :$buscable />
             </div>
-            
         </details>
-    
-    @endif
+    @endforeach
 
-    {{-- Filtro: Destinos --}}
-    <details
-        class="home-filter-accordion"
-        wire:key="filtro-{{ $contexto }}-destinosSeleccionados"
-        wire:ignore.self
-        @if (!empty($selecciones['destinosSeleccionados'])) open @endif
-    >
-        <summary>Destinos</summary>
-
-        <div class="home-filter-options" role="group" aria-label="Destinos">
-
-            <x-results.opciones-catalogo 
-            :opciones="$destinos" 
-            modelo="destinosSeleccionados" 
-            :movil="$movil" 
-            />
-
-        </div>
-
-    </details>
-
-    {{-- Filtro: Categorías (fieldset fijo en escritorio, acordeón desplegable en móvil) --}}
-    @if (!$movil)
-
-        <fieldset class="home-results-category-filter">
-
-            <legend>Categorías</legend>
-
-            <x-results.opciones-catalogo 
-            :opciones="$categorias" 
-            modelo="categoriasSeleccionadas" 
-            :movil="$movil" 
-            />
-        </fieldset>
-
-    @else
-
-        <details
-            class="home-filter-accordion"
-            wire:key="filtro-movil-categoriasSeleccionadas"
-            wire:ignore.self
-            @if (!empty($selecciones['categoriasSeleccionadas'])) open @endif
-        >
-            <summary>Categorías</summary>
-
-            <div class="home-filter-options" role="group" aria-label="Categorías">
-
-                <x-results.opciones-catalogo 
-                    :opciones="$categorias" 
-                    modelo="categoriasSeleccionadas" 
-                    :movil="$movil" 
-                />
-
-            </div>
-
-        </details>
-
-    @endif
-    
     {{-- Filtro: Fecha (mes de salida) --}}
     <label class="home-filter-label" for="filtro-mes{{ $sufijo }}">Fecha (mes)</label>
     <select id="filtro-mes{{ $sufijo }}" @if ($movil) x-model="borrador.mes" @else wire:model.live.change="mes" @endif>

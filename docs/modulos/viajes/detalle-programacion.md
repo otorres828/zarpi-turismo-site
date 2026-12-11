@@ -16,6 +16,8 @@ Galería, pestañas, condiciones, servicios y resumen son componentes Blade. `se
 
 ## Selección en sesión
 
+Una programación con ventas web cerradas conserva su ficha y los precios de los paquetes publicados. El resumen muestra el estado de las ventas y oculta la selección hasta que la agencia las habilite. Las acciones consultan el estado actual antes de avanzar o guardar una selección.
+
 `agregar()` valida un entero de 1 a 99 y el máximo acumulado por oferta. Guarda cantidades en `turismo.selecciones.{programacionId}`. `quitar()` elimina una oferta y su estado de viajeros asociado. `SeleccionSalida` conserva solo ofertas incluidas en el detalle y prepara el resumen con sus precios del servidor.
 
 Esta selección no crea una fila en `reservas`, no retiene cupos, no genera pasajes y no realiza cobros. Una disponibilidad mostrada no confirma inventario hasta implementar el paso de compra correspondiente.
