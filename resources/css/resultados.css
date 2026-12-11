@@ -6,7 +6,7 @@
 .zarpi-home .home-results-heading .home-eyebrow { margin-bottom: 10px; }
 .zarpi-home .home-results-heading h1 { margin: 0; color: #091c3b; font-size: clamp(30px, 3vw, 42px); font-weight: 800; letter-spacing: -1.2px; line-height: 1.15; }
 .zarpi-home .home-results-heading > p:last-child { margin: 10px 0 0; color: #637189; font-size: 15px; }
-.zarpi-home .home-results-layout { display: grid; grid-template-columns: 250px minmax(0, 1fr); align-items: start; gap: 24px; }
+.zarpi-home .home-results-layout { display: grid; grid-template-columns: 290px minmax(0, 1fr); align-items: start; gap: 24px; }
 .zarpi-home .home-results-filters { position: sticky; top: 20px; padding: 20px; border: 1px solid #dfe8f3; border-radius: 16px; background: #fff; box-shadow: 0 8px 24px #091c3b08; }
 .zarpi-home .home-filter-fields { display: flex; flex-direction: column; gap: 10px; }
 .zarpi-home .home-results-filter-heading { display: flex; align-items: center; justify-content: space-between; margin-bottom: 6px; }
@@ -71,7 +71,7 @@
     .zarpi-home .home-results-skeleton-circle { animation: none; }
 }
 @media (max-width: 900px) {
-    .zarpi-home .home-results-layout { grid-template-columns: 220px minmax(0, 1fr); gap: 16px; }
+    .zarpi-home .home-results-layout { grid-template-columns: 250px minmax(0, 1fr); gap: 16px; }
     .zarpi-home .home-results-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
 @media (max-width: 640px) {
@@ -154,8 +154,11 @@
 
 /* Listas dependientes con búsqueda local: se limita la lista, no el campo de búsqueda. */
 .zarpi-home .home-filter-options { max-height: none; overflow: visible; }
-.home-filter-list { display: grid; gap: 8px; padding-bottom: 8px; }
-.home-filter-list-options { max-height: 13rem; overflow-y: auto; overscroll-behavior: contain; }
+.home-filter-list { display: grid; min-width: 0; gap: 8px; padding-bottom: 8px; }
+.home-filter-list-options { min-width: 0; max-height: 13rem; padding: 2px; overflow-y: auto; overscroll-behavior: contain; }
+.zarpi-home .home-filter-list-options label { padding-block: 4px; }
+.zarpi-home .home-filter-list-options input[type=checkbox] { margin: 0; }
+.zarpi-home .home-filter-list-options label > span { min-width: 0; overflow-wrap: anywhere; }
 .zarpi-home .home-filter-options .home-filter-option-search { display: block; width: 100%; min-height: 38px; height: auto; padding: 8px 10px; border: 1px solid #dce5ef; border-radius: 8px; background: #fff; color: #091c3b; font: inherit; font-size: 13px; }
 .home-filter-list-empty { margin: 6px 0; color: #637189; font-size: 12px; line-height: 1.5; }
 .home-filter-list-error { color: #9c3931; font-size: 13px; }
