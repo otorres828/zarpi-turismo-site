@@ -66,10 +66,9 @@
     </section>
 @else
     <section class="home-hero" aria-labelledby="hero-title">
-        <img class="home-hero-image" src="{{ $banner['imagen_url'] }}" alt="" width="1376" height="768" fetchpriority="high">
+        <img class="home-hero-image" src="{{ $banner['imagen_url'] }}" alt="" width="1920" height="800" fetchpriority="high">
 
         <div class="home-container home-hero-content">
-            <p class="home-eyebrow">{{ $agencia['nombre'] }}</p>
             <h1 id="hero-title" class="home-agency-title">{{ $banner['titulo'] ?? 'Tu próxima aventura empieza aquí.' }}</h1>
             @if (filled($banner['subtitulo'] ?? null))
                 <p class="home-hero-description">{{ $banner['subtitulo'] }}</p>
