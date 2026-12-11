@@ -771,4 +771,28 @@ class TiendaAgenciaTest extends TestCase
                 ->assertDontSee('General 1')->assertDontSee('General 2')->assertDontSee('General 5.1');
         }
     }
+
+    public function test_hero_agencia_usa_banner_top_principal_activo_y_no_muestra_buscador(): void
+    {
+        DB::table('banner_tops')->insert([
+            ['id' => 1, 'agencia_id' => 2, 'principal' => 1, 'estatus' => 1, 'titulo' => 'Banner ajeno', 'subtitulo' => '', 'imagen' => 'ajeno.webp'],
+            ['id' => 2, 'agencia_id' => 1, 'principal' => 1, 'estatus' => 2, 'titulo' => 'Banner inactivo', 'subtitulo' => '', 'imagen' => 'inactivo.webp'],
+            ['id' => 3, 'agencia_id' => 1, 'principal' => 0, 'estatus' => 1, 'titulo' => 'Banner secundario', 'subtitulo' => '', 'imagen' => 'secundario.webp'],
+            ['id' => 4, 'agencia_id' => 1, 'principal' => 1, 'estatus' => 1, 'titulo' => 'Viaja con BeachCamp', 'subtitulo' => 'Una experiencia publicada en el CRM.', 'imagen' => 'hero-beachcamp.webp'],
+        ]);
+        foreach (['http://localhost/agencias/beachcamp', 'http://beachcamp.zarpitravel.com/'] as $url) {
+            $this->get($url)->assertOk()->assertSee('Viaja con BeachCamp')
+                ->assertSee('Una experiencia publicada en el CRM.')
+                ->assertSee('/banners/1/hero-beachcamp.webp', false)
+                ->assertDontSee('Banner ajeno')->assertDontSee('Banner inactivo')->assertDontSee('Banner secundario')
+                ->assertDontSee('role="search"', false)->assertDontSee('Encuentra tu próxima experiencia');
+        }
+        $this->get('http://localhost/')->assertOk()->assertSee('role="search"', false)->assertDontSee('Viaja con BeachCamp');
+        DB::table('banner_tops')->where('id', 4)->update(['titulo' => 'Título actualizado en CRM', 'imagen' => null]);
+        $this->get('http://beachcamp.zarpitravel.com/')->assertOk()->assertSee('Título actualizado en CRM')
+            ->assertSee('/assets/img/home/hero-turismo.png', false);
+        DB::table('banner_tops')->where('id', 4)->update(['estatus' => 2]);
+        $this->get('http://beachcamp.zarpitravel.com/')->assertOk()->assertSee('Descubre la Magia de Venezuela')
+            ->assertSee('/assets/img/home/hero-turismo.png', false)->assertDontSee('Título actualizado en CRM');
+    }
 }

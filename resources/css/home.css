@@ -865,3 +865,12 @@
     .home-review { flex-basis: 100%; min-height: 270px; padding: 24px; }
     .home-reviews-carousel { gap: 16px; }
 }
+
+/* El hero de agencia presenta el banner del CRM sin reservar espacio para un buscador. */
+.home-agency-page .home-hero-content { display: flex; flex-direction: column; justify-content: center; min-height: 400px; padding-block: 56px; }
+.home-agency-page .home-hero-description { max-width: 660px; margin-bottom: 0; }
+@media (max-width: 640px) {
+    .home-agency-page .home-hero-content { min-height: 300px; padding-block: 36px; }
+    .home-agency-page .home-hero-image { height: 100%; inset: 0; object-position: center; }
+    .home-agency-page .home-hero::after { background: linear-gradient(90deg, #f2f7fbf2, #f2f7fbc9 55%, #f2f7fb66); }
+}

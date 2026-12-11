@@ -4,7 +4,7 @@
 
     Componentes utilizados:
     - <x-agencias.header />: Identidad de la agencia y navegación en el layout.
-    - <x-home.hero />: Banner de la agencia y búsqueda local.
+    - <x-home.hero />: Banner principal de la agencia, sin buscador.
     - <x-home.estado-carga />: Error de consulta y reintento.
     - <x-home.programaciones />: Carrusel y tarjetas compartidos con el home general.
     - <x-home.banner-destacado />: Promoción configurada en la agencia.

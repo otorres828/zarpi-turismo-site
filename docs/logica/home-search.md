@@ -20,6 +20,6 @@ Elegir un enlace navega con Livewire. Enviar el formulario hace GET a `/resultad
 
 ## Interacción en el home de agencia
 
-La variante de agencia usa su banner y la propiedad Alpine `busqueda`. `coincide()` y `hayCoincidencias()` filtran localmente sus tarjetas y el formulario desplaza a `#proximos-viajes`; no utiliza el formulario de terminales ni crea una reserva.
+El hero de agencia muestra el banner principal de `BannerTop`, sin buscador. El estado Alpine compartido sigue disponible para desplazar los carruseles; la búsqueda del hero solo se presenta en Zarpi.
 
 El dominio fija el catálogo permitido antes de preparar los datos. Ver [Dominios](dominios.md) y [Home](../home/README.md).

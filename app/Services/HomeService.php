@@ -4,6 +4,7 @@ namespace App\Services;
 
 use App\Http\Resources\OfertaCardResource;
 use App\Models\BannerDestacado;
+use App\Models\BannerTop;
 use App\Models\OfertaPublica;
 use App\Support\ImagenCatalogo;
 use App\Support\TiendaAgencia;
@@ -66,9 +67,7 @@ class HomeService
         $agencia = $this->agenciasPublicas()->where('id', $agenciaId)->first(['id', 'nombre', 'logo', 'telefono_publico']);
         abort_unless($agencia, 404);
 
-        $banner = DB::table('banner_tops')
-            ->where(['agencia_id' => $agenciaId, 'principal' => 1, 'estatus' => 1])
-            ->first(['titulo', 'subtitulo', 'imagen']);
+        $banner = BannerTop::searchPrincipalAgency($agenciaId);
 
         $destacado = $this->bannerDestacado($agenciaId);
 
@@ -92,12 +91,7 @@ class HomeService
                 'telefono_publico' => $agencia->telefono_publico,
                 'logo_url' => ImagenCatalogo::url('logos', $agenciaId, $agencia->logo),
             ],
-            'banner_home' => [
-                'titulo' => $banner->titulo ?? 'Descubre la Magia de Venezuela',
-                'subtitulo' => $banner->subtitulo ?? 'Experiencias premium en el Caribe. Tu aventura comienza aquí.',
-                'imagen_url' => ImagenCatalogo::url('banners', $agenciaId, $banner->imagen ?? null)
-                    ?? preg_replace('~/api/?$~', '', rtrim(config('services.api.base_url'), '/')).'/assets/img/banners/default.png',
-            ],
+            'banner_home' => $banner,
             'proximos_viajes' => $this->proximosViajes($agenciaId),
             'banner_destacado' => $destacado,
             'valoraciones' => $this->mejoresValoraciones($agenciaId),
