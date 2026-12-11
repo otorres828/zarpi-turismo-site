@@ -286,7 +286,7 @@ class TiendaAgenciaTest extends TestCase
             'descripcion' => 'Dos días de navegación por Mochima.',
             'salida_at' => '2030-01-08 15:30:00',
             'fin_at' => '2030-01-09 16:15:00',
-            'itinerario' => "Día 1: traslado a la costa.\nDía 2: paseo por las islas.",
+            'itinerario' => "Día 1: traslado a la costa.\n08:30 salida.\nDía 2: paseo por las islas <con guía>.",
         ]);
         DB::table('paquetes')->where('id', 101)->update(['descripcion' => 'Descripción del paquete individual.']);
         DB::table('paquetes')->insert([
@@ -302,15 +302,21 @@ class TiendaAgenciaTest extends TestCase
             $this->get($url.$opcion)->assertOk()->assertSeeInOrder([
                 'aria-label="Paquetes de esta salida"', 'Paquete BeachCamp', 'Paquete Pareja',
                 $categoria.' · Destino BeachCamp, Venezuela', 'Sobre esta salida', 'Dos días de navegación por Mochima.',
-                'Día 1: traslado a la costa.', 'Día 2: paseo por las islas.',
+                '<strong>Día 1:</strong> traslado a la costa.', '08:30 salida.',
+                '<strong>Día 2:</strong> paseo por las islas &lt;con guía&gt;.',
                 'Fecha de inicio', '<dd>08/01/2030</dd>', 'Fecha de finalización', '<dd>09/01/2030</dd>', 'Duración',
             ], false)->assertDontSee('Descripción del paquete individual.')->assertDontSee('Descripción del paquete pareja.');
         }
 
+        $salida->update(['itinerario' => "Días\tZona\tEnfoque principal\n1\tMochima\tLlegada"]);
+        $this->get($url.'301')->assertOk()
+            ->assertSeeInOrder(["<strong>Días\tZona\tEnfoque principal</strong>", "1\tMochima\tLlegada"], false)
+            ->assertDontSee('<strong>1', false);
+
         $salida->update(['descripcion' => null, 'itinerario' => null]);
         $this->get($url.'301')->assertOk()
             ->assertSeeInOrder(['Sobre esta salida', 'Fecha de inicio', 'Descripción del paquete individual.'])
-            ->assertDontSee('Día 1: traslado a la costa.');
+            ->assertDontSee('class="program-itinerary"', false);
     }
 
     public function test_panel_muestra_precios_en_bolivares_con_el_cambio_de_la_agencia(): void

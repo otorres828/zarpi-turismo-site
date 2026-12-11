@@ -109,12 +109,15 @@
     overflow-wrap: anywhere;
 }
 .program-overview p:not(.program-itinerary) { max-width: 74ch; }
-.program-itinerary {
+.program-overview .program-itinerary {
+    white-space: pre-wrap;
+    tab-size: 2;
     padding: 12px clamp(12px, 2vw, 18px);
     border-inline-start: 3px solid #86b5df;
     border-radius: 0 10px 10px 0;
     background: #edf4fc;
 }
+.program-itinerary strong { color: #102746; font-weight: 700; }
 .program-dates {
     margin: 14px 0 18px;
     padding-block: 14px 0;

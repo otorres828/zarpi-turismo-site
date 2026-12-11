@@ -19,7 +19,17 @@
         @endif
 
         @if (filled($itinerario))
-            <p class="program-itinerary">{{ $itinerario }}</p>
+            @php
+                $itinerarioFormateado = preg_replace(
+                    '/(
+                        \A[^\t\r\n]+(?:\t[^\t\r\n]+)+(?=\R[^\t\r\n]+\t)
+                        | ^(?!\h*\d{1,2}:\d{2})[^:\t\r\n]{2,35}:
+                    )/mux',
+                    '<strong>$1</strong>',
+                    e($itinerario),
+                );
+            @endphp
+            <p class="program-itinerary">{!! $itinerarioFormateado !!}</p>
         @endif
     </div>
 @endif
