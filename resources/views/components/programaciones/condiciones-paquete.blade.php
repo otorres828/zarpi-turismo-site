@@ -15,36 +15,33 @@
 @if ($secciones)
     <div class="package-notes">
         @foreach ($secciones as $campo => [$etiqueta, $icono])
-            <details name="condiciones-paquete-{{ $paquete['id'] }}" wire:key="condicion-{{ $paquete['id'] }}-{{ $campo }}" wire:ignore.self>
-                <summary>
-                    <span class="package-note-icon material-symbols-outlined" aria-hidden="true">{{ $icono }}</span>
-                    <span>{{ $etiqueta }}</span>
-                    <span class="package-note-toggle" aria-hidden="true"></span>
-                </summary>
-
-                <div class="package-note-content">
-                    @if ($campo === 'servicios_incluidos')
-                        <ul>
-                            @foreach ($paquete[$campo] as $servicio)
-                                <li>{{ $servicio }}</li>
-                            @endforeach
-                        </ul>
-                    @elseif ($campo === 'extras_json')
-                        <ul>
-                            @foreach ($paquete[$campo] as $extra)
-                                <li>
-                                    <strong>{{ $extra['nombre'] }}</strong>
-                                    @if (filled($extra['descripcion'] ?? null))
-                                        <span class="package-extra-description">{{ $extra['descripcion'] }}</span>
-                                    @endif
-                                </li>
-                            @endforeach
-                        </ul>
-                    @else
-                        <p>{{ $paquete[$campo] }}</p>
-                    @endif
-                </div>
-            </details>
+            <x-programaciones.seccion-acordeon
+                :titulo="$etiqueta"
+                :$icono
+                name="condiciones-paquete-{{ $paquete['id'] }}"
+                wire:key="condicion-{{ $paquete['id'] }}-{{ $campo }}"
+            >
+                @if ($campo === 'servicios_incluidos')
+                    <ul>
+                        @foreach ($paquete[$campo] as $servicio)
+                            <li>{{ $servicio }}</li>
+                        @endforeach
+                    </ul>
+                @elseif ($campo === 'extras_json')
+                    <ul>
+                        @foreach ($paquete[$campo] as $extra)
+                            <li>
+                                <strong>{{ $extra['nombre'] }}</strong>
+                                @if (filled($extra['descripcion'] ?? null))
+                                    <span class="package-extra-description">{{ $extra['descripcion'] }}</span>
+                                @endif
+                            </li>
+                        @endforeach
+                    </ul>
+                @else
+                    <p>{{ $paquete[$campo] }}</p>
+                @endif
+            </x-programaciones.seccion-acordeon>
         @endforeach
     </div>
 @endif

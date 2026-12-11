@@ -145,6 +145,7 @@ class OfertaPublica extends Model
             ->select([
                 'salida.id', 'salida.nombre', 'salida.salida_at', 'salida.fin_at',
                 'salida.capacidad_personas', 'salida.encuentro_json', 'salida.instrucciones', 'salida.habilitar_ventas',
+                'salida.descripcion as descripcion_salida', 'salida.itinerario',
                 'destinos.id as destino_id', 'destinos.nombre as destino',
                 'destinos.foto_1', 'destinos.foto_2', 'destinos.foto_3', 'destinos.foto_4',
                 'destinos.foto_5', 'destinos.foto_6', 'destinos.foto_7', 'destinos.foto_8',

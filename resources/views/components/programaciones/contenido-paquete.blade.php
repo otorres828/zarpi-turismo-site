@@ -3,9 +3,9 @@
     Muestra los servicios, condiciones de participación y extras disponibles.
     - <x-programaciones.condiciones-paquete />: acordeón de servicios, condiciones y extras.
 --}}
-@props(['paquete', 'duracion'])
+@props(['paquete', 'duracion', 'mostrarDescripcion' => true])
 
-@if (!empty($paquete['descripcion']))
+@if ($mostrarDescripcion && filled($paquete['descripcion'] ?? null))
     <p>{{ $paquete['descripcion'] }}</p>
 @endif
 

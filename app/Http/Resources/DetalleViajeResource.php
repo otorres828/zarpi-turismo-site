@@ -42,6 +42,8 @@ class DetalleViajeResource extends JsonResource
         return [
             'id' => $datos['id'],
             'nombre' => $datos['nombre'],
+            'descripcion' => $datos['descripcion'] ?? null,
+            'itinerario' => $datos['itinerario'] ?? null,
             'slug' => $datos['slug'] ?? null,
             'agencia_id' => $datos['agencia']['id'],
             'agencia' => $datos['agencia']['nombre'],

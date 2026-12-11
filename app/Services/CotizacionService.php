@@ -62,6 +62,8 @@ class CotizacionService
             }
 
             $primera = $filas->first();
+            $salida['descripcion'] = $primera->descripcion_salida;
+            $salida['itinerario'] = $primera->itinerario;
             $salida['habilitar_ventas'] = (bool) $primera->habilitar_ventas;
             $salida['tipo_cambio'] = $primera->tipo_cambio_agencia ?? 'bcv_usd';
             $salida['cupos_disponibles'] = max(0, $primera->capacidad_personas - $primera->retenidos);

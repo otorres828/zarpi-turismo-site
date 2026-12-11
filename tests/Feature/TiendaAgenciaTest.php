@@ -33,7 +33,7 @@ class TiendaAgenciaTest extends TestCase
             'destinos' => 'agencia_id nombre estado estatus foto_1 foto_2 foto_3 foto_4 foto_5 foto_6 foto_7 foto_8',
             'paquete_categorias' => 'nombre slug icono orden',
             'paquetes' => 'agencia_id nombre paquete_categoria_id estatus personas_incluidas dias noches descripcion requisitos recomendaciones politicas edad_minima_meses edad_maxima_meses permite_ninos permite_infantes permite_infante_gratis edad_maxima_infante_meses edad_maxima_nino_meses edad_maxima_gratis_meses max_infantes_gratis condiciones_infantes extras_json duracion_minutos',
-            'programaciones' => 'nombre destino_id paquete_id estatus salida_at fin_at capacidad_personas encuentro_json instrucciones habilitar_comentarios',
+            'programaciones' => 'nombre descripcion itinerario destino_id paquete_id estatus salida_at fin_at capacidad_personas encuentro_json instrucciones habilitar_comentarios',
             'programacion_paquetes' => 'programacion_id paquete_id precio imagen imagen_banner estatus habilitar_ventas minimo_reserva',
             'paquete_servicios' => 'paquete_id nombre orden',
             'reservas' => 'usuario_id agencia_id programacion_id codigo_referencia snapshot_json estado_pago fecha_compra monto_total fecha_expiracion cupos_retenidos tipos_cambios_id tipo_cambio comprador_json fecha_pagado personas_incluidas',
@@ -268,6 +268,35 @@ class TiendaAgenciaTest extends TestCase
     {
         $this->get('http://beachcamp.zarpitravel.com/programaciones/201?opcion=301')->assertOk()->assertSee('Paquete BeachCamp')->assertSessionHas('url.intended', 'http://beachcamp.zarpitravel.com/programaciones/201?opcion=301');
         $this->get('http://beachcamp.zarpitravel.com/programaciones/201?opcion=101')->assertNotFound();
+    }
+
+    public function test_descripcion_e_itinerario_de_la_salida_se_comparten_entre_paquetes(): void
+    {
+        $salida = DB::table('programaciones')->where('id', 201);
+        $salida->update([
+            'descripcion' => 'Dos días de navegación por Mochima.',
+            'itinerario' => "Día 1: traslado a la costa.\nDía 2: paseo por las islas.",
+        ]);
+        DB::table('paquetes')->where('id', 101)->update(['descripcion' => 'Descripción del paquete individual.']);
+        DB::table('paquetes')->insert([
+            'id' => 103, 'agencia_id' => 1, 'nombre' => 'Paquete Pareja', 'paquete_categoria_id' => 1,
+            'estatus' => 1, 'personas_incluidas' => 2, 'descripcion' => 'Descripción del paquete pareja.',
+        ]);
+        DB::table('programacion_paquetes')->insert([
+            'id' => 303, 'programacion_id' => 201, 'paquete_id' => 103, 'precio' => 80, 'estatus' => 1, 'habilitar_ventas' => 1,
+        ]);
+
+        $url = 'http://beachcamp.zarpitravel.com/programaciones/201?opcion=';
+        foreach ([301, 303] as $opcion) {
+            $this->get($url.$opcion)->assertOk()->assertSeeInOrder([
+                'Sobre esta salida', 'Dos días de navegación por Mochima.', 'Itinerario',
+                'Día 1: traslado a la costa.', 'Día 2: paseo por las islas.', 'Sobre este paquete',
+            ], false)->assertDontSee('Descripción del paquete individual.')->assertDontSee('Descripción del paquete pareja.');
+        }
+
+        $salida->update(['descripcion' => null, 'itinerario' => null]);
+        $this->get($url.'301')->assertOk()
+            ->assertSee('Descripción del paquete individual.')->assertDontSee('Sobre esta salida')->assertDontSee('Itinerario');
     }
 
     public function test_panel_muestra_precios_en_bolivares_con_el_cambio_de_la_agencia(): void

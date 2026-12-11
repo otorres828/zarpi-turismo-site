@@ -13,6 +13,23 @@
 .program-columns { display: grid; grid-template-columns: minmax(0, 1fr) minmax(290px, 392px); gap: clamp(24px, 4vw, 58px); align-items: start; margin: 28px auto 0; }
 .package-departure { display: flex; align-items: center; gap: 8px; color: #305270; font-size: 15px; font-weight: 650; }
 .package-departure span { font-size: 20px; color: #0869b8; }
+.program-overview { margin-bottom: 20px; }
+.program-overview .package-notes { margin-top: 10px; }
+.program-description {
+    padding: clamp(16px, 2.5vw, 24px);
+    border: 1px solid #dce6f0;
+    border-radius: 14px;
+    background: #fff;
+}
+.program-description h2 { margin: 0 0 8px; font-size: clamp(20px, 2vw, 25px); font-weight: 750; line-height: 1.2; }
+.program-description p, .program-overview .package-note-content p {
+    max-width: 72ch;
+    margin: 0;
+    color: #395069;
+    line-height: 1.6;
+    white-space: pre-line;
+    overflow-wrap: anywhere;
+}
 .package-body { padding-top: 14px; }
 .package-body h2, .program-related h2 { margin: 0 0 14px; font-size: clamp(23px, 2.3vw, 30px); font-weight: 750; letter-spacing: -.025em; line-height: 1.2; }
 
