@@ -2,6 +2,7 @@
 @props(['valoraciones' => []])
 
 @if ($valoraciones)
+
     <section id="valoraciones" class="home-reviews" aria-labelledby="valoraciones-title">
 
         <div class="home-container">
@@ -62,4 +63,5 @@
         </div>
 
     </section>
+
 @endif

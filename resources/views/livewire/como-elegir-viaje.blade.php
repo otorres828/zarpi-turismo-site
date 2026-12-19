@@ -3,6 +3,7 @@
 <div class="zarpi-home">
 
     <main class="home-guide-page">
+
         <section class="home-guide-hero">
 
             <div class="home-container home-guide-hero-content">
@@ -21,8 +22,10 @@
             <div class="home-container">
 
                 <header class="home-guide-section-heading">
+
                     <p class="home-eyebrow">TRES PASOS PARA EMPEZAR</p>
                     <h2 id="home-guide-steps-title">De la idea a tu próxima aventura.</h2>
+
                 </header>
 
                 <div class="home-guide-steps">
@@ -32,12 +35,16 @@
                         ['calendar_month', '02', 'Compara las salidas', 'Revisa las fechas, la duración y el precio de cada programación. Cada agencia publica sus paquetes y explica cuántas personas incluye.'],
                         ['fact_check', '03', 'Revisa los detalles', 'Antes de decidir, lee las condiciones, recomendaciones y datos de encuentro que publica la agencia para esa salida.'],
                     ] as [$icon, $number, $title, $description])
+
                         <article class="home-guide-step">
+
                             <span class="home-guide-step-number">{{ $number }}</span>
                             <span class="material-symbols-outlined home-guide-step-icon" aria-hidden="true">{{ $icon }}</span>
                             <h3>{{ $title }}</h3>
                             <p>{{ $description }}</p>
+
                         </article>
+
                     @endforeach
 
                 </div>
@@ -86,6 +93,7 @@
             </div>
 
         </section>
+
     </main>
 
 </div>

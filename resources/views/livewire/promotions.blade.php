@@ -1,5 +1,7 @@
 <main class="max-w-[1280px] mx-auto px-6 py-8">
+
 @include('partials.errors')
+
       <section class="relative mb-12 rounded-3xl overflow-hidden min-h-[400px] flex items-center justify-center text-center p-8 bg-slate-900">
 
         <div class="absolute inset-0 z-0 opacity-60">

@@ -1,4 +1,5 @@
 <nav class="home-mobile-nav font-display" aria-label="Navegación móvil">
+
     <a href="{{ route('home') }}" wire:navigate @if(request()->routeIs('home')) aria-current="page" @endif>
         <span class="material-symbols-outlined" aria-hidden="true">home</span>
         <span>Inicio</span>
@@ -19,4 +20,5 @@
         <span class="material-symbols-outlined" aria-hidden="true">person</span>
         <span>Cuenta</span>
     </a>
+
 </nav>

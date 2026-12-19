@@ -28,6 +28,16 @@
         $contexto = $movil ? 'movil' : 'escritorio';
     @endphp
 
+    {{-- Filtro: Búsqueda por texto (destino, salida o agencia) --}}
+    <label class="home-filter-label" for="filtro-busqueda{{ $sufijo }}">Buscar</label>
+    <input
+        id="filtro-busqueda{{ $sufijo }}"
+        class="home-filter-search"
+        type="search"
+        placeholder="Destino, salida o agencia"
+        @if ($movil) x-model="borrador.busqueda" @else wire:model.live.debounce.400ms="busqueda" @endif
+    >
+
     @if (TiendaAgencia::id() === null)
         <label class="home-filter-label" for="filtro-estado-origen{{ $sufijo }}">Estado de origen</label>
         <select
@@ -81,8 +91,10 @@
         ['destinos', 'Destinos', 'destinosSeleccionados', $destinos, true],
     ] as [$grupo, $etiqueta, $modelo, $opciones, $buscable])
         @continue($grupo === 'agencias' && TiendaAgencia::id() !== null)
+
         <details class="home-filter-accordion" wire:key="filtro-{{ $contexto }}-{{ $modelo }}" wire:ignore.self
             @if ($grupo === 'categorias' || !empty($selecciones[$modelo])) open @endif>
+
             <summary>{{ $etiqueta }}</summary>
 
             <div class="home-filter-options" role="group" aria-label="{{ $etiqueta }}">
@@ -99,6 +111,7 @@
             </div>
 
         </details>
+
     @endforeach
 
     {{-- Filtro: Fecha (mes de salida) --}}
@@ -126,15 +139,5 @@
         >
 
     </div>
-
-    {{-- Filtro: Búsqueda por texto (destino, salida o agencia) --}}
-    <label class="home-filter-label" for="filtro-busqueda{{ $sufijo }}">Buscar</label>
-    <input
-        id="filtro-busqueda{{ $sufijo }}"
-        class="home-filter-search"
-        type="search"
-        placeholder="Destino, salida o agencia"
-        @if ($movil) x-model="borrador.busqueda" @else wire:model.live.debounce.400ms="busqueda" @endif
-    >
 
 </div>

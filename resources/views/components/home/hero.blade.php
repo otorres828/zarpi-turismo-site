@@ -2,6 +2,7 @@
 @props(['agencia' => [], 'banner' => [], 'origenes' => [], 'estadosDestino' => []])
 
 @if (!$agencia)
+
     <section class="home-discover" aria-labelledby="hero-title">
 
         <div class="home-container">
@@ -93,8 +94,11 @@
         </div>
 
     </section>
+
 @else
+
     <section class="home-hero" aria-labelledby="hero-title">
+
         <img class="home-hero-image" src="{{ $banner['imagen_url'] }}" alt="" width="1920" height="800" fetchpriority="high">
 
         <div class="home-container home-hero-content">
@@ -107,4 +111,5 @@
         </div>
 
     </section>
+
 @endif

@@ -2,10 +2,13 @@
 @props(['paquetes'])
 
 @if ($paquetes)
+
     <section aria-labelledby="consulta-paquetes-titulo" class="space-y-3">
+
         <h2 id="consulta-paquetes-titulo" class="text-lg font-bold text-slate-950">Paquetes de la reserva</h2>
 
         @foreach ($paquetes as $paquete)
+
             <article class="flex flex-col overflow-hidden rounded-3xl border border-slate-200 bg-white shadow-sm sm:flex-row">
 
                 <div class="flex min-w-0 flex-1 items-center gap-3 p-5 sm:p-6">
@@ -26,8 +29,12 @@
                     </div>
 
                 @endisset
+
             </article>
+
         @endforeach
+
     </section>
+
 @endif
 

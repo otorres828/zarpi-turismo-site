@@ -2,6 +2,7 @@
 @props(['titulo', 'padre' => null])
 
 <nav class="cuenta-migas" aria-label="Ruta de la cuenta">
+
     <ol>
         <li><a href="{{ route('cuenta.index') }}" wire:navigate>Mi cuenta</a></li>
         @if ($padre)
@@ -15,4 +16,5 @@
             <span aria-current="page">{{ $titulo }}</span>
         </li>
     </ol>
+
 </nav>

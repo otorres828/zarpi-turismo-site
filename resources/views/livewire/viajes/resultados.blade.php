@@ -84,15 +84,18 @@
                             @empty
 
                                 <div class="home-results-empty">
+
                                     <span class="material-symbols-outlined" aria-hidden="true">travel_explore</span>
                                     <h2>No encontramos salidas con esos filtros</h2>
                                     <p>Prueba con otra categoría, agencia o rango de precio.</p>
                                     <button type="button" x-on:click="window.matchMedia('(max-width: 640px)').matches ? $dispatch('abrir-filtros-catalogo') : $wire.limpiarFiltros()" x-text="window.matchMedia('(max-width: 640px)').matches ? 'Editar filtros' : 'Quitar filtros'">Quitar filtros</button>
+
                                 </div>
 
                             @endforelse
 
                         </div>
+
                     </div>
 
                     <div wire:loading.block style="display: none" role="status" aria-label="Cargando resultados">

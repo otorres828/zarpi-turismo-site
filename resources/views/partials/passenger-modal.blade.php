@@ -49,7 +49,9 @@
                 </div>
 
             @else
+
                 <fieldset wire:key="adult-fields">
+
                     <legend class="mb-1.5 text-sm font-semibold">Documento de identidad <span class="text-primary">*</span></legend>
 
                     <div class="flex gap-2">
@@ -64,7 +66,9 @@
                     <p id="passenger-document-error" class="mt-1 text-sm text-red-600 dark:text-red-400">@error('draft.docNumber'){{ $message }}@enderror</p>
                     @error('draft.docPrefix')<p role="alert" class="mt-1 text-sm text-red-600 dark:text-red-400">{{ $message }}</p>@enderror
                     <p class="mt-2 text-xs text-slate-500 dark:text-slate-400">V: venezolano · E: extranjero · P: pasaporte</p>
+
                 </fieldset>
+
             @endif
 
             <div class="flex flex-wrap items-center gap-3 border-t border-slate-100 pt-5 dark:border-slate-700">

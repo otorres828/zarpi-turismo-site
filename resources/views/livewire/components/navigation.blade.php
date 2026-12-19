@@ -1,6 +1,7 @@
 <div>
 
     @if (in_array($pathname, ['/checkout/pasajeros', '/checkout/pagar']))
+
         <header
             class="sticky top-0 z-50 w-full border-b border-[#f0f3f4] dark:border-[#2d3439] bg-slate-50/80 dark:bg-background-dark/80 backdrop-blur-md">
 
@@ -31,6 +32,7 @@
             </div>
 
         </header>
+
     @elseif(in_array($pathname, ['/resultados', '/viaje']))
         @include('partials.result-header')
     @else

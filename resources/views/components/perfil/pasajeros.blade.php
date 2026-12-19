@@ -1,6 +1,8 @@
 {{-- Participantes de la reserva y boletos emitidos para la compra confirmada. --}}
 @props(['pasajeros', 'unidades', 'contenidos', 'pendiente'])
+
 <section class="viajero-panel">
+
     <h2>Pasajeros ({{ count($pasajeros) }})</h2>
     @if ($pendiente)
         <p>La agencia está revisando el pago. Los códigos QR estarán disponibles cuando confirme la compra.</p>
@@ -11,6 +13,7 @@
             $unidad = $unidades->get($pasajero['reserva_paquete_id']);
             $qr = $pasajero['qr'] ?? null;
         @endphp
+
         <article class="comprobante-pasajero">
 
             <div>
@@ -52,8 +55,11 @@
             @if ($qr)
                 <img class="comprobante-qr" src="{{ $qr }}" width="144" height="144" alt="Boleto QR de {{ $nombre }}">
             @endif
+
         </article>
+
     @empty
         <p>Aún no hay pasajeros registrados.</p>
     @endforelse
+
 </section>

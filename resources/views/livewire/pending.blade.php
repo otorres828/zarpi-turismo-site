@@ -1,4 +1,5 @@
 <main class="min-h-screen flex items-center justify-center px-4 py-12 bg-slate-50 dark:bg-background-dark text-slate-800 dark:text-slate-200">
+
 @include('partials.errors')
 
       <div class="w-full max-w-xl bg-white dark:bg-white/5 border border-slate-100 dark:border-white/10 rounded-2xl shadow-xl p-8 text-center space-y-6">

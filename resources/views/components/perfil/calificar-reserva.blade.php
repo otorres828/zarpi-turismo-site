@@ -11,7 +11,9 @@
 
     <dialog id="calificacion-reserva" x-ref="calificacion" wire:ignore.self aria-labelledby="calificacion-titulo"
         class="calificacion-dialog" x-on:close="$refs.contenidoCalificacion.scrollTop = 0">
+
         <form wire:submit="guardarCalificacion">
+
             <header class="calificacion-cabecera">
 
                 <div>
@@ -26,6 +28,7 @@
                 <button type="button" class="calificacion-cerrar" aria-label="Cerrar calificación" x-on:click="$refs.calificacion.close()">
                     <span class="material-symbols-outlined" aria-hidden="true">close</span>
                 </button>
+
             </header>
 
             <div class="calificacion-contenido" x-ref="contenidoCalificacion">
@@ -62,7 +65,9 @@
                 @enderror
 
                 @if ($guias->isNotEmpty())
+
                     <section class="calificacion-guias" aria-labelledby="calificacion-guias-titulo">
+
                         <h3 id="calificacion-guias-titulo">Guías del viaje</h3>
                         <p>Puedes dejar una opinión sobre cada guía.</p>
 
@@ -72,18 +77,24 @@
                                 wire:key="calificacion-guia-{{ $guia->id }}"
                             />
                         @endforeach
+
                     </section>
+
                 @endif
 
             </div>
 
             <footer class="calificacion-acciones">
+
                 <button type="button" class="calificacion-secundario" x-on:click="$refs.calificacion.close()">Cerrar</button>
                 <button type="submit" class="home-button home-button-small" wire:loading.attr="disabled" wire:target="guardarCalificacion">
                     Enviar calificación
                 </button>
+
             </footer>
+
         </form>
+
     </dialog>
 
 </div>

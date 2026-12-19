@@ -10,6 +10,7 @@
 @endphp
 
 <section aria-labelledby="consulta-boletos-titulo" class="space-y-4">
+
     <header class="flex items-end justify-between gap-4">
 
         <div>
@@ -23,6 +24,7 @@
             aria-label="{{ trans_choice('1 pasajero|:count pasajeros', count($pasajeros)) }}">
             {{ count($pasajeros) }}
         </span>
+
     </header>
 
     @if ($pasajeros !== [])
@@ -59,4 +61,5 @@
         </div>
 
     @endif
+
 </section>

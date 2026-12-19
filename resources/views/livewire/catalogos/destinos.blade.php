@@ -10,9 +10,11 @@
         <div class="home-container">
 
             <header class="home-catalog-heading">
+
                 <p class="home-eyebrow">VENEZUELA TE ESPERA</p>
                 <h1>Un destino para cada aventura.</h1>
                 <p>Explora paisajes únicos, encuentra tu próximo lugar favorito y descubre las salidas disponibles.</p>
+
             </header>
 
             <div id="explorar-por-estado" class="home-catalog-state-filter">

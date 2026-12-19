@@ -1,4 +1,5 @@
 <main class="mx-auto max-w-6xl px-4 py-8 pb-32 text-slate-800 dark:text-slate-200 sm:px-6">
+
     @php
         $selectedCount = count($this->selectedPassengers());
         $limit = $this->passengerLimit();
@@ -7,9 +8,11 @@
     @endphp
 
     <header class="mb-7">
+
         <p class="mb-2 text-xs font-bold uppercase tracking-widest text-primary">Tu viaje, paso a paso</p>
         <h1 class="text-2xl font-bold tracking-tight sm:text-3xl">¿Quiénes van a viajar?</h1>
         <p class="mt-2 text-sm text-slate-500 dark:text-slate-400">Agrega a tus pasajeros y selecciona los que viajan contigo.</p>
+
     </header>
 
     <div class="grid items-start gap-6 lg:grid-cols-2">
@@ -72,6 +75,7 @@
             </section>
 
             <section aria-labelledby="contact-title" class="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm dark:border-slate-700 dark:bg-background-dark sm:p-6">
+
                 <h2 id="contact-title" class="flex items-center gap-2 text-lg font-bold"><span class="material-symbols-outlined text-primary" aria-hidden="true">contact_mail</span>Contacto de la reserva</h2>
                 <p class="mb-5 mt-1 text-sm text-slate-500 dark:text-slate-400">Un solo contacto para los boletos de todos los pasajeros.</p>
 
@@ -100,6 +104,7 @@
         </div>
 
         <aside class="space-y-5 lg:sticky lg:top-24">
+
             <section class="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm dark:border-slate-700 dark:bg-background-dark sm:p-6">
 
                 <div class="mb-5 flex items-center justify-between gap-3">
@@ -135,9 +140,11 @@
                 </div>
 
                 <p class="mt-5 flex items-center gap-2 border-t border-slate-100 pt-4 text-sm text-slate-500 dark:border-slate-700 dark:text-slate-400"><span class="material-symbols-outlined text-lg" aria-hidden="true">calendar_month</span>{{ session('selection.fecha') }}</p>
+
             </section>
 
             <section class="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm dark:border-slate-700 dark:bg-background-dark sm:p-6" aria-live="polite">
+
                 <h2 class="mb-5 text-lg font-bold">Resumen de pago</h2>
                 <dl class="space-y-3 text-sm">
 
@@ -161,17 +168,25 @@
 
                 </dl>
                 <p class="mt-2 text-right text-xs text-slate-400">Tarifa de demostración</p>
+
             </section>
 
             <section class="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm dark:border-slate-700 dark:bg-background-dark sm:p-6">
+
                 <h2 class="mb-3 flex items-center gap-2 text-sm font-bold"><span class="material-symbols-outlined text-xl text-primary" aria-hidden="true">sell</span>¿Tienes un cupón de descuento?</h2>
+
                 <form wire:submit="applyCoupon" class="flex gap-2">
+
                     <label for="coupon-code" class="sr-only">Código de descuento</label>
                     <input id="coupon-code" wire:model="coupon" placeholder="Ingresa tu código" class="passenger-input min-w-0 flex-1 uppercase">
                     <button type="submit" wire:loading.attr="disabled" class="rounded-lg bg-primary/10 px-4 text-sm font-bold text-primary hover:bg-primary/20 disabled:opacity-50">Aplicar</button>
+
                 </form>
+
                 @error('coupon')<p role="alert" class="mt-2 text-sm text-red-600 dark:text-red-400">{{ $message }}</p>@enderror
+
             </section>
+
         </aside>
 
     </div>

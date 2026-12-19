@@ -29,12 +29,14 @@
         </div>
 
         <aside class="lg:sticky lg:top-6">
+
             <x-reservas.consulta-compra
                 :precios="$reserva['precios']"
                 :cambio="$reserva['tipo_cambio']['valor_usd']"
                 :cantidad-paquetes="array_sum(array_column($reserva['paquetes_comprados'], 'cantidad'))"
                 :pagada="$reserva['estado_pago'] === \App\Models\Reserva::ESTADO_PAGO_PAGADO"
             />
+
         </aside>
 
     </div>

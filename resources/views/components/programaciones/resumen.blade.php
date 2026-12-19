@@ -11,7 +11,9 @@
 @endphp
 
 <aside id="seleccion" class="program-cart" aria-labelledby="titulo-seleccion">
+
     <header class="program-cart-header">
+
         <h2 id="titulo-seleccion">{{ $paquete['nombre'] }}</h2>
 
         <div class="package-rate">
@@ -25,6 +27,7 @@
         </div>
 
         <p class="package-capacity">{{ trans_choice('1 persona incluida|:count personas incluidas', $paquete['personas_incluidas']) }}</p>
+
     </header>
 
     <div class="program-cart-body">
@@ -32,12 +35,14 @@
         @if (! $ventasWeb)
             <p class="cart-notice">Ventas web no disponibles para esta salida.</p>
         @else
+
             <form
                 wire:submit="agregar"
                 wire:key="cantidad-{{ $paquete['id'] }}-{{ $personasSeleccionadas }}-{{ (int) $cuposDisponibles }}"
                 x-data="{ maximo: @js($maximoPaquetes), get cantidad() { return Number(this.$wire.cantidad); } }"
                 class="package-order"
             >
+
                 <label for="cantidad-paquetes">Cantidad de paquetes</label>
 
                 <div class="package-stepper">
@@ -93,11 +98,14 @@
                     @disabled($maximoPaquetes === 0)
                     x-bind:disabled="!Number.isInteger(cantidad) || cantidad < 1 || cantidad > maximo"
                 >Añadir a mi selección</button>
+
             </form>
 
             <p class="cart-status" role="status">{{ $mensajeSeleccion }}</p>
             @if ($carrito)
+
                 <section class="cart-group" aria-labelledby="titulo-paquetes-seleccionados">
+
                     <h3 id="titulo-paquetes-seleccionados">Tu selección</h3>
                     <ul>
                         @foreach ($carrito as $clave => $linea)
@@ -120,6 +128,7 @@
                     </div>
 
                 </section>
+
             @endif
         @endif
 

@@ -11,7 +11,9 @@
         <div class="hidden lg:flex items-center gap-6">
 
             @if (!$isAuthRoute)
+
                 <nav class="flex items-center gap-8">
+
                     <a href="/consultar-viaje"
                         class="text-sm font-medium hover:text-primary transition-colors cursor-pointer"
                         wire:navigate>Viajes</a>
@@ -20,6 +22,7 @@
                         wire:navigate>Promos</a>
                     <a href="/ayuda" class="text-sm font-medium hover:text-primary transition-colors cursor-pointer"
                         wire:navigate>Ayuda</a>
+
                 </nav>
 
                 <div class="flex items-center gap-3">
@@ -45,8 +48,10 @@
 
 
 @if (!$isAuthRoute && !str_starts_with($pathname, '/checkout/'))
+
     <nav
         class="fixed bottom-0 left-0 right-0 z-40 bg-white dark:bg-background-dark border-t border-gray-100 dark:border-gray-700 flex justify-around items-center h-16 lg:hidden">
+
         <a href="/"
             class="{{ 'flex flex-col items-center text-xs font-medium ' . ($pathname === '/' ? 'text-primary font-bold' : 'text-gray-500') . ' hover:text-primary' }}"
             wire:navigate>
@@ -77,5 +82,7 @@
             <span class="material-symbols-outlined text-2xl">person</span>
             Perfil
         </a>
+
     </nav>
+
 @endif

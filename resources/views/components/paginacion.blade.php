@@ -8,7 +8,9 @@
 @endphp
 
 @if ($totalPaginas > 1)
+
     <nav class="home-results-pagination" aria-label="{{ $etiqueta }}">
+
         @if ($paginaActual > 1)
             <a class="home-results-page-arrow" href="{{ $urlPagina($paginaActual - 1) }}" wire:navigate rel="prev" aria-label="Página anterior">
                 <span class="material-symbols-outlined" aria-hidden="true">chevron_left</span>
@@ -56,5 +58,7 @@
                 <span class="material-symbols-outlined" aria-hidden="true">chevron_right</span>
             </span>
         @endif
+
     </nav>
+
 @endif

@@ -1,11 +1,15 @@
 <main class="max-w-[1200px] mx-auto px-6 py-10">
+
 @include('partials.errors')
+
     <nav class="flex items-center gap-2 text-sm text-[#637f88] dark:text-gray-400 mb-8">
+
         <a href="/" class="hover:text-primary" wire:navigate>Inicio</a>
         <span class="material-symbols-outlined text-xs">chevron_right</span>
         <a href="/ayuda" class="hover:text-primary" wire:navigate>Centro de Ayuda</a>
         <span class="material-symbols-outlined text-xs">chevron_right</span>
         <span class="font-semibold text-primary">Directorio</span>
+
     </nav>
 
     <div class="mb-12">

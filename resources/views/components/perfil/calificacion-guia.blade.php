@@ -4,6 +4,7 @@
 @php($campo = 'guias.'.$guia->id)
 
 <details {{ $attributes->class('calificacion-guia') }} wire:ignore.self>
+
     <summary>
         <span class="calificacion-guia-avatar material-symbols-outlined" aria-hidden="true">person</span>
         <span>{{ $guia->nombre }}</span>

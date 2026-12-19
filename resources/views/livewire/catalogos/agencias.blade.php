@@ -10,10 +10,12 @@
         <div class="home-container">
 
             <header class="home-catalog-heading">
+
                 <p class="home-eyebrow">VIAJA CON QUIEN CONOCE EL DESTINO</p>
                 <h1>Agencias que crean grandes experiencias.</h1>
                 <p>Conoce a las agencias aliadas y encuentra sus próximas salidas por Venezuela.</p>
                 <span class="home-catalog-count">{{ $totalAgencias }} agencias aliadas</span>
+
             </header>
 
             <div class="home-catalog-agencies-grid">

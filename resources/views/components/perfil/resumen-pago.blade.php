@@ -2,6 +2,7 @@
 @props(['reserva', 'cambio', 'fuente', 'pagos'])
 
 <section class="viajero-panel">
+
     <h2>Resumen de la reserva</h2>
 
     <x-perfil.tabla-comprobante
@@ -40,4 +41,5 @@
             :$fuente
         />
     @endif
+
 </section>

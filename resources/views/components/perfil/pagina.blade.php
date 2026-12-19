@@ -26,6 +26,7 @@
 
                 <h1 id="cuenta-titulo">{{ $titulo }}</h1>
                 {{ $slot }}
+
             </section>
 
         </div>

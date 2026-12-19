@@ -2,6 +2,7 @@
 @props(['destacado' => []])
 
 @if ($destacado)
+
     <section class="home-featured" aria-label="Destino destacado">
 
         <div class="home-container">
@@ -42,4 +43,5 @@
         </div>
 
     </section>
+
 @endif

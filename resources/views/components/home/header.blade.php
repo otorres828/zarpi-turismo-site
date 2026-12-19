@@ -1,4 +1,5 @@
 {{-- CABECERA DEL HOME GENERAL DE ZARPI TRAVEL. --}}
+
 <header class="site-header zarpi-header">
 
     <div class="home-container home-nav" style="min-height: 76px;">
@@ -8,10 +9,12 @@
         </a>
 
         <nav class="home-links" aria-label="Navegación principal">
+
             <a href="{{ route('destinos.index') }}" wire:navigate @if (request()->routeIs('destinos.index')) aria-current="page" @endif>Destinos</a>
             <a href="{{ route('agencias.index') }}" wire:navigate @if (request()->routeIs('agencias.index')) aria-current="page" @endif>Agencias</a>
             <a href="{{ route('guia.viaje') }}" wire:navigate @if (request()->routeIs('guia.viaje')) aria-current="page" @endif>Cómo elegir tu viaje</a>
             <x-reservas.enlace-navegacion />
+
         </nav>
 
         <div class="home-account home-desktop-cta">

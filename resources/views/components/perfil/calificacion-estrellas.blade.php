@@ -2,6 +2,7 @@
 @props(['campo', 'etiqueta', 'obligatorio' => false])
 
 <fieldset>
+
     <legend class="calificacion-etiqueta">{{ $etiqueta }}</legend>
 
     <div class="calificacion-estrellas">
@@ -27,4 +28,5 @@
     @error($campo)
         <p role="alert" class="calificacion-error">{{ $message }}</p>
     @enderror
+
 </fieldset>

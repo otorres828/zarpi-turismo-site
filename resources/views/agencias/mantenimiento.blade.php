@@ -19,7 +19,9 @@
     </style>
 </head>
 <body>
+
     <main>
+
         @if ($logo)
             <img class="logo" src="{{ $logo }}" alt="{{ $nombre }}">
         @else
@@ -37,6 +39,8 @@
         <h1>Estamos en mantenimiento</h1>
         <p>La tienda de {{ $nombre }} no está disponible temporalmente.</p>
         <p class="aviso">Por favor, vuelve a intentarlo más tarde.</p>
+
     </main>
+
 </body>
 </html>

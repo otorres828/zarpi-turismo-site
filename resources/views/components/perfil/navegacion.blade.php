@@ -12,6 +12,7 @@
     </div>
 
     <nav class="cuenta-menu" aria-label="Secciones de mi cuenta">
+
         @foreach ([
             ['perfil', 'perfil', 'person', 'Datos de tu cuenta', 'Nombre, correo y contraseña'],
             ['reservas', 'mis-reservas.index', 'confirmation_number', 'Mis reservas', 'Viajes, pasajeros y comprobantes'],
@@ -27,5 +28,7 @@
             </a>
         @endforeach
         <livewire:auth.cerrar-sesion />
+
     </nav>
+
 </aside>

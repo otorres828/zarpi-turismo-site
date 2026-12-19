@@ -11,6 +11,7 @@
     <div x-data="misViajeros(@js($viajeros))">
 
         <section class="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm sm:p-6">
+
             <p role="status" x-text="mensaje" class="mb-3 text-sm font-semibold text-slate-700 empty:hidden"></p>
 
             <div wire:ignore>
@@ -37,6 +38,7 @@
                 </span>
                 <span class="material-symbols-outlined" aria-hidden="true">chevron_right</span>
             </button>
+
         </section>
 
         <x-pasajeros.modal />

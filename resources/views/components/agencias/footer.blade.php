@@ -24,17 +24,21 @@
             </div>
 
             <nav class="home-footer-group" aria-label="Explorar la agencia">
+
                 <h2>Explorar</h2>
                 <a href="{{ route('destinos.index') }}" wire:navigate>Destinos</a>
                 <x-reservas.enlace-navegacion />
                 <a href="{{ request()->routeIs('home', 'agencias.show') ? '#proximos-viajes' : route('resultados', ['agencia' => [$agencia['id']]]) }}">Próximas salidas</a>
+
             </nav>
 
             <nav class="home-footer-group" aria-label="Información de la agencia">
+
                 <h2>Información legal</h2>
                 <a href="{{ route('terminos-condiciones') }}" wire:navigate>Términos y condiciones</a>
                 <a href="{{ route('politicas-privacidad') }}" wire:navigate>Política de privacidad</a>
                 <a href="https://zarpitravel.com">Visitar Zarpi Travel</a>
+
             </nav>
 
         </div>

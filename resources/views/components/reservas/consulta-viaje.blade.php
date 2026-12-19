@@ -10,6 +10,7 @@
 @endphp
 
 <section class="overflow-hidden rounded-3xl border border-slate-200 bg-white shadow-sm">
+
     <header class="flex flex-wrap items-center justify-between gap-3 border-b border-slate-100 px-5 py-5 sm:px-6">
 
         <div class="flex min-w-0 items-center gap-3">
@@ -34,6 +35,7 @@
         @if ($destino)
             <span class="rounded-full bg-blue-50 px-3 py-1.5 text-xs font-bold text-[#0077D4]">{{ $destino }}</span>
         @endif
+
     </header>
 
     <div class="p-5 sm:p-6">
@@ -119,7 +121,9 @@
         @endif
 
         @if ($punto || $direccion || filled($indicaciones))
+
             <details class="mt-5 rounded-2xl border border-slate-200 px-4 py-3 text-sm">
+
                 <summary class="cursor-pointer font-semibold text-slate-900">Punto de encuentro e indicaciones</summary>
                 <dl class="mt-3 space-y-3">
                     @if ($punto || $direccion)
@@ -143,7 +147,9 @@
 
                     @endif
                 </dl>
+
             </details>
+
         @endif
 
     </div>

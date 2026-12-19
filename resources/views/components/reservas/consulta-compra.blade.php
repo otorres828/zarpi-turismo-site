@@ -6,9 +6,12 @@
 @endphp
 
 <section class="overflow-hidden rounded-3xl border border-slate-200 bg-white shadow-sm">
+
     <header class="border-b border-slate-100 px-5 py-5 sm:px-6">
+
         <h2 class="text-lg font-bold text-slate-950">Resumen de compra</h2>
         <p class="mt-1 text-xs text-slate-600">Detalle del importe de la reserva</p>
+
     </header>
 
     <div class="p-5 sm:p-6">

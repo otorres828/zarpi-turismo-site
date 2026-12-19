@@ -19,8 +19,10 @@
         <div class="w-full max-w-[480px] rounded-2xl border border-slate-100 bg-white p-6 sm:p-8">
 
             <nav class="mb-8 flex gap-8 border-b border-slate-200 text-sm font-bold" aria-label="Acceso a la cuenta">
+
                 <a href="{{ route('login') }}" wire:navigate class="pb-4 pt-2 text-slate-500 hover:text-[#0091FF]">Iniciar sesión</a>
                 <span class="border-b-[3px] border-[#0091FF] pb-4 pt-2 text-[#0091FF]" aria-current="page">Crear cuenta</span>
+
             </nav>
 
             <h1 class="text-2xl font-extrabold">Empieza tu próximo viaje</h1>

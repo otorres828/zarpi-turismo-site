@@ -1,4 +1,5 @@
 <main class="bg-slate-50 dark:bg-background-dark text-slate-900 dark:text-slate-100">
+
 @include('partials.errors')
 
       <div class="max-w-6xl mx-auto px-6 py-12 space-y-12">
@@ -81,13 +82,17 @@
           <div class="space-y-4">
 
 @foreach($faqs as $item)
+
 <details class="group border border-slate-200 dark:border-gray-700 rounded-xl px-4 py-3 bg-slate-50/60 dark:bg-gray-900/40">
+
                 <summary class="flex items-center justify-between cursor-pointer text-sm font-semibold text-slate-800 dark:text-slate-100">
                   <span>{{ $item['question'] }}</span>
                   <span class="material-symbols-outlined text-primary transition-transform group-open:rotate-45">add</span>
                 </summary>
                 <p class="mt-2 text-sm text-slate-600 dark:text-slate-300 leading-relaxed">{{ $item['answer'] }}</p>
+
               </details>
+
 @endforeach
 
           </div>

@@ -4,9 +4,11 @@
     seccion="perfil"
     :padre="['perfil', 'Datos de tu cuenta']"
 >
+
     <form class="cuenta-ficha" method="POST" x-data
         x-on:submit.prevent="$wire.actualizarClave($el.elements.current_password.value, $el.elements.password.value, $el.elements.password_confirmation.value)"
     >
+
         <p class="cuenta-instruccion">Al guardar la nueva contraseña, cerraremos esta sesión.</p>
 
         <div class="viajero-fields cuenta-credenciales">
@@ -38,4 +40,5 @@
         </div>
 
     </form>
+
 </x-perfil.pagina>

@@ -7,6 +7,7 @@
     <div class="cuenta-ficha">
 
         @if ($editando)
+
             <form wire:submit="guardar">
 
                 <div class="viajero-fields">
@@ -30,6 +31,7 @@
                 </div>
 
             </form>
+
         @else
 
             <div class="cuenta-ficha-head">

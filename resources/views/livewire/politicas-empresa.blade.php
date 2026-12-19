@@ -6,8 +6,10 @@
     <article class="mx-auto max-w-4xl rounded-2xl border border-slate-200 bg-white p-5 shadow-sm sm:p-8">
 
         <header class="mb-6 border-b border-slate-100 pb-6">
+
             <p class="mb-2 text-sm font-semibold text-[#0091FF]">{{ $nombreEmpresa }}</p>
             <h1 class="text-2xl font-extrabold sm:text-3xl">Políticas de Embarque y Desembarque</h1>
+
         </header>
 
         @if (trim(strip_tags($politicas)) !== '')

@@ -1,6 +1,7 @@
 <span class="sr-only">Actualizando resultados…</span>
 
 @for ($indice = 0; $indice < 6; $indice++)
+
     <article class="home-experience home-results-skeleton-card home-results-skeleton-trip" aria-hidden="true">
 
         <div class="home-results-skeleton-image"></div>
@@ -26,4 +27,5 @@
         </div>
 
     </article>
+
 @endfor

@@ -2,6 +2,7 @@
 @props(['titulo', 'icono'])
 
 <details {{ $attributes }} wire:ignore.self>
+
     <summary>
         <span class="package-note-icon material-symbols-outlined" aria-hidden="true">{{ $icono }}</span>
         <span>{{ $titulo }}</span>

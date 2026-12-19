@@ -94,12 +94,16 @@
     </button>
 
     <dialog id="filtros-catalogo-movil" x-ref="dialogo" wire:ignore.self aria-labelledby="titulo-filtros-movil">
+
         <form x-on:submit.prevent="aplicar()">
+
             <header class="catalog-filter-heading">
+
                 <h2 id="titulo-filtros-movil" tabindex="-1" autofocus>Filtros</h2>
                 <button type="button" aria-label="Cerrar filtros" x-on:click="$refs.dialogo.close()">
                     <span aria-hidden="true">×</span>
                 </button>
+
             </header>
 
             <div class="home-filter-fields" x-ref="campos">
@@ -120,10 +124,14 @@
             </div>
 
             <footer class="catalog-filter-actions">
+
                 <button type="button" x-on:click="limpiar()" :disabled="aplicando">Limpiar</button>
                 <button type="submit" class="home-button" :disabled="cargando || aplicando || !!errorOpciones">Aplicar filtros</button>
+
             </footer>
+
         </form>
+
     </dialog>
 
 </div>

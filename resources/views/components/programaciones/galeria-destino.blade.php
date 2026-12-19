@@ -2,7 +2,9 @@
 @props(['programacion'])
 
 <section class="destination-gallery" aria-label="Fotos de {{ $programacion['destino'] }}" x-data="{ foto: 0 }">
+
     <header class="program-banner">
+
         @foreach ($programacion['galeria'] as $foto)
             <img src="{{ asset($foto['imagen']) }}" alt="{{ $foto['alt'] }}"
                 x-show="foto === {{ $loop->index }}" @unless ($loop->first) style="display: none" @endunless>
@@ -17,6 +19,7 @@
         </div>
 
     </header>
+
     @if (count($programacion['galeria']) > 1)
 
         <div class="gallery-toolbar">
@@ -40,4 +43,5 @@
         </div>
 
     @endif
+
 </section>

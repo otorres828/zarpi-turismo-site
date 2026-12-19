@@ -2,6 +2,7 @@
 @props(['programacion', 'paquete'])
 
 <header class="program-banner">
+
     <img src="{{ $paquete['imagen_banner_url'] }}" alt="" fetchpriority="high">
 
     <div>

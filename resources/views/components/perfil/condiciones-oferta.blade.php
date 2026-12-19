@@ -16,7 +16,9 @@
     $condiciones = array_filter(array_intersect_key($paquete, $secciones));
 @endphp
 @if ($condiciones)
+
     <details class="comprobante-condiciones">
+
         <summary>Condiciones de {{ $paquete['nombre'] ?? 'este paquete' }}</summary>
         @foreach ($secciones as $campo => $titulo)
             @isset($condiciones[$campo])
@@ -28,5 +30,7 @@
                 @endif
             @endisset
         @endforeach
+
     </details>
+
 @endif

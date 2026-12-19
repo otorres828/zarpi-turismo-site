@@ -1,5 +1,6 @@
 {{-- Resumen de una reserva y enlace a su detalle. --}}
 @props(['reserva'])
+
 <article class="reserva-fila">
 
     <div>

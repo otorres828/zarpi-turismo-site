@@ -1,4 +1,5 @@
 <main class="pb-28 flex flex-1 justify-center py-10 px-4 text-slate-800 dark:text-slate-200">
+
 @include('partials.errors')
 
       <div class="layout-content-container flex flex-col max-w-7xl mx-auto w-full gap-8">

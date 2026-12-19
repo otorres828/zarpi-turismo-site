@@ -1,4 +1,5 @@
 <main class="max-w-[1200px] mx-auto px-4 py-8 md:py-12 flex flex-col items-center text-slate-800 dark:text-slate-200">
+
 @include('partials.errors')
 
       <div class="text-center mb-8">

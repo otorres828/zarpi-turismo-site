@@ -24,6 +24,7 @@
     </div>
 
     <form wire:submit="consultar" class="mt-7">
+
         <label for="consulta-localizador" class="mb-2 block text-sm font-bold text-slate-800">Localizador de reserva</label>
 
         <div class="flex flex-col gap-3 sm:flex-row sm:items-center">
@@ -76,6 +77,7 @@
                 Encontrarás el localizador en la confirmación de tu compra.
             </p>
         @enderror
+
     </form>
 
     @if ($errorConsulta !== '')
@@ -84,4 +86,5 @@
             {{ $errorConsulta }}
         </p>
     @endif
+
 </section>

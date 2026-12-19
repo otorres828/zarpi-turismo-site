@@ -170,6 +170,7 @@
             </div>
 
             <fieldset>
+
                 <legend class="mb-1.5 text-sm font-semibold">
                     Documento de identidad
                         <span x-show="formularioLocal.tipo === 'adulto'" class="text-primary">*</span>

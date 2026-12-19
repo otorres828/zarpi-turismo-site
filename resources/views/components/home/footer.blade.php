@@ -26,17 +26,21 @@
             </div>
 
             <nav class="home-footer-group" aria-label="Explorar Zarpi Travel">
+
                 <h2>Explorar</h2>
                 <a href="{{ route('destinos.index') }}" wire:navigate>Destinos</a>
                 <a href="{{ route('agencias.index') }}" wire:navigate>Agencias</a>
                 <a href="{{ route('guia.viaje') }}" wire:navigate>Cómo elegir tu viaje</a>
+
             </nav>
 
             <nav class="home-footer-group" aria-label="Información de Zarpi Travel">
+
                 <h2>Zarpi Travel</h2>
                 <a href="{{ route('sobre-nosotros') }}" wire:navigate>Sobre nosotros</a>
                 <a href="{{ route('terminos-condiciones') }}" wire:navigate>Términos y condiciones</a>
                 <a href="{{ route('politicas-privacidad') }}" wire:navigate>Política de privacidad</a>
+
             </nav>
 
         </div>

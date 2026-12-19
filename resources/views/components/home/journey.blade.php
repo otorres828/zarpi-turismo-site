@@ -1,4 +1,5 @@
 {{-- CÓMO ELEGIR TU VIAJE — Orientación para explorar paquetes turísticos. --}}
+
 <section id="como-viajar" class="home-journey">
 
     <div class="home-container">
@@ -23,12 +24,16 @@
                 ['storefront', '02', 'Conoce a la agencia', 'Explora sus próximas salidas, los paquetes y las personas que incluye cada opción.'],
                 ['landscape', '03', 'Elige tu experiencia', 'Revisa las fechas y los detalles de la salida que más te guste.'],
             ] as [$icon, $number, $title, $description])
+
                 <article class="home-step">
+
                     <span class="home-step-number">{{ $number }}</span>
                     <span class="material-symbols-outlined home-step-icon" aria-hidden="true">{{ $icon }}</span>
                     <h3>{{ $title }}</h3>
                     <p>{{ $description }}</p>
+
                 </article>
+
             @endforeach
 
         </div>
