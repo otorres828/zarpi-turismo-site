@@ -1,5 +1,7 @@
 <section aria-label="Tipo de transporte">
+
     <div class="grid grid-cols-3 overflow-hidden rounded-2xl border border-slate-200/70 bg-white dark:border-slate-700">
+
         <template x-for="option in opcionesTransporte" :key="option.mode">
             <label
                 :title="option.count + (option.count === 1 ? ' opción disponible' : ' opciones disponibles')"
@@ -14,5 +16,7 @@
                         x-text="option.label"></span></span>
             </label>
         </template>
+
     </div>
+
 </section>

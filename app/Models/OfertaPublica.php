@@ -84,7 +84,7 @@ class OfertaPublica extends Model
         }
 
         if (TiendaAgencia::id() === null && ! empty($filters['origen'])) {
-            $query->whereIn('paquetes.estado_origen_id', (array) $filters['origen']);
+            $query->where('paquetes.estado_origen_id', $filters['origen']);
         }
 
         if (! empty($filters['estado_destino'])) {
@@ -137,7 +137,7 @@ class OfertaPublica extends Model
     public static function opcionesFiltros(
         array $categoriasSeleccionadas = [],
         array $agenciasSeleccionadas = [],
-        array $origenesSeleccionados = [],
+        string $estadoOrigen = '',
         string $estadoDestino = '',
     ): array {
         $base = self::publicadas();
@@ -150,7 +150,7 @@ class OfertaPublica extends Model
             ->map(fn ($fila) => (array) $fila)->all();
 
         $porFiltros = (clone $base)
-            ->when(TiendaAgencia::id() === null && $origenesSeleccionados !== [], fn ($query) => $query->whereIn('paquetes.estado_origen_id', $origenesSeleccionados))
+            ->when(TiendaAgencia::id() === null && $estadoOrigen !== '', fn ($query) => $query->where('paquetes.estado_origen_id', $estadoOrigen))
             ->when($estadoDestino !== '', fn ($query) => $query->where('destinos.estado', $estadoDestino))
             ->when($categoriasSeleccionadas !== [], fn ($query) => $query->whereIn('categoria.id', $categoriasSeleccionadas));
         $agencias = (clone $porFiltros)->select('agencias.id', 'agencias.nombre')->distinct()

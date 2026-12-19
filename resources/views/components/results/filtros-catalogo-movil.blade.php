@@ -2,16 +2,16 @@
     FILTROS MÓVILES DEL CATÁLOGO
     Abre un diálogo desde el contador y envía el borrador al confirmar la selección.
 --}}
-@props(['origenes', 'estadosDestino', 'estadoDestino', 'destinos', 'agencias', 'categorias'])
+@props(['origenes', 'estadoOrigen', 'estadosDestino', 'estadoDestino', 'destinos', 'agencias', 'categorias'])
 
 <div
     class="catalog-filter-mobile"
     x-data="{
         vacios() {
-            return { origenesSeleccionados: [], estadoDestino: '', categoriasSeleccionadas: [], agenciasSeleccionadas: [], destinosSeleccionados: [], mes: '', precioHasta: '', busqueda: '' };
+            return { estadoOrigen: '', estadoDestino: '', categoriasSeleccionadas: [], agenciasSeleccionadas: [], destinosSeleccionados: [], mes: '', precioHasta: '', busqueda: '' };
         },
         borrador: {},
-        opciones: { origenes: [], categorias: [], agencias: [], destinos: [] },
+        opciones: { categorias: [], agencias: [], destinos: [] },
         cargando: false,
         aplicando: false,
         errorOpciones: '',
@@ -28,7 +28,6 @@
             }
             this.borrador = filtros;
             this.opciones = {
-                origenes: Object.values(this.$wire.$get('origenes') ?? {}),
                 categorias: Object.values(this.$wire.$get('categorias') ?? {}),
                 agencias: Object.values(this.$wire.$get('agencias') ?? {}),
                 destinos: Object.values(this.$wire.$get('destinos') ?? {})
@@ -37,7 +36,7 @@
             this.$refs.campos.scrollTop = 0;
         },
         cambiarNivel(campo) {
-            if (['origenesSeleccionados', 'estadoDestino', 'categoriasSeleccionadas'].includes(campo)) {
+            if (['estadoOrigen', 'estadoDestino', 'categoriasSeleccionadas'].includes(campo)) {
                 this.borrador.agenciasSeleccionadas = [];
                 this.borrador.destinosSeleccionados = [];
                 this.opciones.agencias = [];
@@ -55,7 +54,7 @@
                 const opciones = await this.$wire.opcionesBorrador(
                     this.borrador.categoriasSeleccionadas,
                     this.borrador.agenciasSeleccionadas,
-                    this.borrador.origenesSeleccionados,
+                    this.borrador.estadoOrigen,
                     this.borrador.estadoDestino
                 );
                 if (solicitud !== this.solicitud) return;
@@ -85,6 +84,7 @@
     x-on:abrir-filtros-catalogo.window="abrir()"
     x-on:resize.window="if ($refs.dialogo.open && !window.matchMedia('(max-width: 640px)').matches) $refs.dialogo.close()"
 >
+
     <button type="button" class="catalog-filter-trigger" aria-haspopup="dialog" aria-controls="filtros-catalogo-movil" x-on:click="abrir()">
         <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
             <path d="M3 7h9m5 0h4M3 17h3m5 0h10" stroke-linecap="round"/>
@@ -103,9 +103,20 @@
             </header>
 
             <div class="home-filter-fields" x-ref="campos">
+
                 <p class="home-filter-list-empty" role="status" x-show="cargando" x-cloak>Actualizando opciones…</p>
                 <p class="home-filter-list-error" role="alert" x-show="errorOpciones" x-text="errorOpciones" x-cloak></p>
-                <x-results.campos-catalogo :$origenes :$estadosDestino :$estadoDestino :$destinos :$agencias :$categorias :movil="true" />
+                <x-results.campos-catalogo
+                    :$origenes
+                    :$estadoOrigen
+                    :$estadosDestino
+                    :$estadoDestino
+                    :$destinos
+                    :$agencias
+                    :$categorias
+                    :movil="true"
+                />
+
             </div>
 
             <footer class="catalog-filter-actions">
@@ -114,4 +125,5 @@
             </footer>
         </form>
     </dialog>
+
 </div>

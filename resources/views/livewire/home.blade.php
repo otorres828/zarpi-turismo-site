@@ -16,7 +16,10 @@
 
     <main>
 
-        <x-home.hero :$origenes :$estadosDestino />
+        <x-home.hero
+            :$origenes
+            :$estadosDestino
+        />
 
         @if (count($programaciones) > 0)
             <x-home.programaciones :programaciones="$programaciones" />

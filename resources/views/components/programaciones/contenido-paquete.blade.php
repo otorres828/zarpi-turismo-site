@@ -10,15 +10,23 @@
 @endif
 
 <dl class="package-facts">
+
     <div>
+
         <dt>Duración</dt>
         <dd>{{ $paquete['duracion'] ?? $duracion }}</dd>
+
     </div>
+
     @if (isset($paquete['edad_minima_meses']))
+
         <div>
+
             <dt>Edades admitidas</dt>
             <dd>Desde {{ $paquete['edad_minima_meses'] / 12 }} años{{ isset($paquete['edad_maxima_meses']) ? ' hasta '.$paquete['edad_maxima_meses'] / 12 .' años' : ', sin máximo definido' }}</dd>
+
         </div>
+
     @endif
 </dl>
 

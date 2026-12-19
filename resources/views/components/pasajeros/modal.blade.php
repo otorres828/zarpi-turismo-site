@@ -10,6 +10,7 @@
     aria-describedby="passenger-modal-description"
     class="passenger-dialog m-auto max-h-[90dvh] w-[calc(100%-2rem)] max-w-lg overflow-y-auto rounded-2xl border-0 bg-white p-0 text-slate-800 shadow-2xl backdrop:bg-slate-950/50 backdrop:backdrop-blur-sm dark:bg-background-dark dark:text-slate-200"
 >
+
     <div class="p-6 sm:p-8">
 
         <div class="mb-6 flex items-start justify-between gap-3">
@@ -61,6 +62,7 @@
                     >
 
                     <div id="validacion-nombre" wire:ignore class="mt-1 text-xs text-red-600"></div>
+
                     <p id="passenger-nombre-error" class="mt-1 text-sm text-red-600 dark:text-red-400">
                         @error('formulario.nombre')
                             {{ $message }}
@@ -89,6 +91,7 @@
                     >
 
                     <div id="validacion-apellido" wire:ignore class="mt-1 text-xs text-red-600"></div>
+
                     <p id="passenger-apellido-error" class="mt-1 text-sm text-red-600 dark:text-red-400">
                         @error('formulario.apellido')
                             {{ $message }}
@@ -104,11 +107,11 @@
             >
 
                 <div>
-    
+
                     <label for="passenger-tipo" class="mb-1.5 block text-sm font-semibold">
                         Tipo de pasajero
                     </label>
-    
+
                     <select
                         id="passenger-tipo"
                         name="tipo"
@@ -120,13 +123,13 @@
                         <option value="nino">Niño (5-17)</option>
                         <option value="infante">Infante (0-4)</option>
                     </select>
-    
+
                     @error('formulario.tipo')
                         <p role="alert" class="mt-1 text-sm text-red-600 dark:text-red-400">
                             {{ $message }}
                         </p>
                     @enderror
-    
+
                 </div>
 
 
@@ -151,7 +154,9 @@
                 />
 
                 <div class="calendario-modal" data-calendario-modal wire:ignore></div>
+
                 <div id="validacion-fechaNacimiento" wire:ignore class="mt-1 text-xs text-red-600"></div>
+
                     <p id="passenger-fechaNacimiento-error" class="mt-1 text-sm text-red-600 dark:text-red-400">
                     @error('formulario.fechaNacimiento')
                         {{ $message }}
@@ -209,6 +214,7 @@
                 </div>
 
                 <div id="validacion-documento" wire:ignore class="mt-1 text-xs text-red-600"></div>
+
                     <p id="passenger-document-error" class="mt-1 text-sm text-red-600 dark:text-red-400">
                     @error('formulario.documento')
                         {{ $message }}
@@ -238,15 +244,17 @@
                     <span x-text="indiceEdicion === null ? 'Agregar viajero' : 'Guardar cambios'"></span>
                 </button>
 
-                
+
 
                 <button type="button" x-on:click="cerrarFormulario()"
                     class="min-h-11 rounded-lg px-3 text-sm font-semibold text-slate-500 hover:bg-slate-100 dark:hover:bg-white/5">
                     Cancelar
                 </button>
+
             </div>
 
         </form>
 
     </div>
+
 </dialog>

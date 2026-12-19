@@ -23,5 +23,5 @@
             <p>{{ $programacion[$campo] }}</p>
         @endif
     @endforeach
-    
+
 </section>

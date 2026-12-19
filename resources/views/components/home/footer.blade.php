@@ -5,9 +5,13 @@
 --}}
 
 <footer id="contacto" class="home-footer">
+
     <div class="home-container">
+
         <div class="home-footer-main">
+
             <div class="home-footer-identity">
+
                 <a href="{{ route('home') }}" wire:navigate aria-label="Zarpi Travel, inicio">
                     <img
                         src="{{ asset('assets/img/logo/icon-header.png') }}"
@@ -18,6 +22,7 @@
                     >
                 </a>
                 <p>Conectamos viajeros con agencias verificadas.</p>
+
             </div>
 
             <nav class="home-footer-group" aria-label="Explorar Zarpi Travel">
@@ -33,11 +38,16 @@
                 <a href="{{ route('terminos-condiciones') }}" wire:navigate>Términos y condiciones</a>
                 <a href="{{ route('politicas-privacidad') }}" wire:navigate>Política de privacidad</a>
             </nav>
+
         </div>
 
         <div class="home-footer-base">
+
             <small>© {{ now()->year }} Zarpi Travel. Todos los derechos reservados.</small>
             <a href="mailto:contacto@zarpitravel.com">contacto@zarpitravel.com</a>
+
         </div>
+
     </div>
+
 </footer>

@@ -38,7 +38,9 @@
     <div class="flex min-h-screen flex-col">
 
         <div class="zarpi-home" style="padding-bottom: 0;">
+
             <x-auth.header />
+
         </div>
 
         <div class="flex flex-1 flex-col">

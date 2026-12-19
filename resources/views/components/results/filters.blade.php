@@ -72,6 +72,7 @@
         <div class="grid grid-cols-2 gap-3">
 
             @foreach (['minUsd' => 'Desde', 'maxUsd' => 'Hasta'] as $field => $label)
+
                 <div>
 
                     <label for="{{ $filterId }}-{{ $field }}" class="text-xs font-medium text-slate-500">{{ $label }}</label>
@@ -84,6 +85,7 @@
                     </div>
 
                 </div>
+
             @endforeach
 
         </div>

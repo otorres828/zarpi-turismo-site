@@ -2,13 +2,23 @@
 @props(['clave', 'linea', 'cambio'])
 
 <li class="cart-line" wire:key="carrito-{{ $clave }}">
+
     <div class="cart-line-package">
+
         <strong>{{ $linea['paquete'] }}</strong>
+
         <div class="cart-line-unit">
+
             <span>{{ $linea['cantidad'] }} ×</span>
-            <x-programaciones.precio :usd="bcdiv($linea['precio_centavos'], 100, 2)" :$cambio />
+            <x-programaciones.precio
+                :usd="bcdiv($linea['precio_centavos'], 100, 2)"
+                :$cambio
+            />
+
         </div>
+
     </div>
+
     <x-programaciones.precio
         :usd="bcdiv($linea['cantidad'] * $linea['precio_centavos'], 100, 2)"
         :$cambio

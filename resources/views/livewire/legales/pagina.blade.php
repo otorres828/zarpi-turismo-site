@@ -8,12 +8,15 @@
 @endpush
 
 <div class="zarpi-home">
+
     <main class="legal-page">
         <article>
             <a class="legal-back" href="{{ route('home') }}" wire:navigate>← Volver al inicio</a>
             <h1>{{ $titulo }}</h1>
             @if (filled($contenido))
+
                 <div class="legal-copy">{!! $contenido !!}</div>
+
             @elseif ($esDocumentoAgencia)
                 <p>Este documento aún no está disponible. Contacta con la agencia para solicitar una copia.</p>
             @else
@@ -21,4 +24,5 @@
             @endif
         </article>
     </main>
+
 </div>

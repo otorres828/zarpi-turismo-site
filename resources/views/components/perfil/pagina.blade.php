@@ -6,6 +6,7 @@
 @endpush
 
 <div class="zarpi-home">
+
     <main class="viajero-page">
 
         <div @class(['viajero-container', 'cuenta-portada' => $seccion === 'inicio'])>
@@ -15,9 +16,12 @@
             @endif
 
             <section class="viajero-content" aria-labelledby="cuenta-titulo">
-                
+
                 @if ($seccion !== 'inicio')
-                    <x-perfil.migas :$titulo :$padre />
+                    <x-perfil.migas
+                        :$titulo
+                        :$padre
+                    />
                 @endif
 
                 <h1 id="cuenta-titulo">{{ $titulo }}</h1>

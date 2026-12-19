@@ -22,6 +22,7 @@
                             <input id="home-busqueda" name="busqueda" x-ref="busquedaHome" type="search" x-model="busqueda" @focus="mostrarSugerencias = true" @input="mostrarSugerencias = true" @keydown.escape="cerrarSugerencias()" placeholder="Un destino, una experiencia o una agencia…" maxlength="100" autocomplete="off" aria-autocomplete="list" aria-controls="home-sugerencias" :aria-expanded="mostrarSugerencias && !origenHome && !estadoDestinoHome && busqueda.trim().length > 0">
 
                             <div id="home-sugerencias" class="home-autocomplete-results" x-show="mostrarSugerencias && !origenHome && !estadoDestinoHome && busqueda.trim().length > 0" x-cloak role="listbox" aria-label="Sugerencias">
+
                                 <template x-for="sugerencia in sugerenciasDisponibles()" :key="sugerencia.url">
                                     <a class="home-autocomplete-option" role="option" :href="sugerencia.url" :aria-selected="false" wire:navigate @click="cerrarSugerencias()">
                                         <span class="material-symbols-outlined" aria-hidden="true" x-text="iconoSugerencia(sugerencia.tipo)"></span>
@@ -30,6 +31,7 @@
                                     </a>
                                 </template>
                                 <p class="home-autocomplete-empty" x-show="sugerenciasDisponibles().length === 0">No encontramos coincidencias. Prueba otro destino o experiencia.</p>
+
                             </div>
 
                         </div>
@@ -37,6 +39,7 @@
                         <button class="home-button" type="submit">Buscar <span class="material-symbols-outlined" aria-hidden="true">search</span></button>
 
                         <div class="home-discover-locations">
+
                             <label class="home-discover-location" for="home-origen">
                                 <span class="material-symbols-outlined" aria-hidden="true">trip_origin</span>
                                 <span>Salgo desde</span>
@@ -58,7 +61,9 @@
                                     @endforeach
                                 </select>
                             </label>
+
                         </div>
+
                     </form>
 
                 </div>
@@ -66,6 +71,7 @@
                 <div class="home-discover-art">
 
                     <img class="home-discover-main" src="{{ asset('assets/img/home/hero-turismo.png') }}" alt="Tepuyes y cascadas de Canaima" width="1376" height="768" fetchpriority="high">
+
                     <div class="home-discover-place">
 
                         <span class="material-symbols-outlined" aria-hidden="true">location_on</span>
@@ -92,10 +98,13 @@
         <img class="home-hero-image" src="{{ $banner['imagen_url'] }}" alt="" width="1920" height="800" fetchpriority="high">
 
         <div class="home-container home-hero-content">
+
             <h1 id="hero-title" class="home-agency-title">{{ $banner['titulo'] ?? 'Tu próxima aventura empieza aquí.' }}</h1>
             @if (filled($banner['subtitulo'] ?? null))
                 <p class="home-hero-description">{{ $banner['subtitulo'] }}</p>
             @endif
+
         </div>
+
     </section>
 @endif

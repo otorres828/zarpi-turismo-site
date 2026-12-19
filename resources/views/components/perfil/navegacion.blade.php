@@ -3,10 +3,14 @@
 @php($usuario = auth('web')->user())
 
 <aside class="cuenta-sidebar" aria-label="Mi cuenta">
+
     <div class="cuenta-saludo">
+
         <span class="material-symbols-outlined cuenta-avatar" aria-hidden="true">person</span>
         <strong>¡Hola, {{ trim($usuario->name.' '.$usuario->lastname) }}!</strong>
+
     </div>
+
     <nav class="cuenta-menu" aria-label="Secciones de mi cuenta">
         @foreach ([
             ['perfil', 'perfil', 'person', 'Datos de tu cuenta', 'Nombre, correo y contraseña'],

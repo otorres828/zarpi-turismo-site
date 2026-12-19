@@ -1,6 +1,8 @@
 {{-- Fila de lectura de un dato de la cuenta. --}}
 @props(['etiqueta', 'icono', 'valor', 'url' => null])
+
 <div class="cuenta-dato">
+
     <dt><span class="material-symbols-outlined" aria-hidden="true">{{ $icono }}</span>{{ $etiqueta }}</dt>
     <dd>
         @if ($url)
@@ -12,4 +14,5 @@
             {{ $valor }}
         @endif
     </dd>
+
 </div>

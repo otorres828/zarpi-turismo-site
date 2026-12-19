@@ -33,10 +33,14 @@
                         <a class="home-destination" id="destino-{{ $destino['id'] }}" href="{{ route('resultados', array_merge($filtros, ['destino' => [$destino['id']]])) }}" wire:navigate aria-label="Descubrir {{ $destino['nombre'] }} con {{ $destino['agencia'] }}">
                             <img src="{{ $destino['imagen_url'] }}" alt="Paisaje de {{ $destino['nombre'] }}" width="800" height="800" loading="lazy">
                             <span class="home-region">{{ $destino['estado'] }}</span>
+
                             <div class="home-destination-caption">
+
                                 <p>{{ $destino['agencia'] }}</p>
                                 <h3>{{ $destino['nombre'] }}</h3>
+
                             </div>
+
                         </a>
                     </li>
                 @empty

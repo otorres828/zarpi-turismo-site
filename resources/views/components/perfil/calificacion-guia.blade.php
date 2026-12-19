@@ -9,10 +9,16 @@
         <span>{{ $guia->nombre }}</span>
         <span class="calificacion-guia-flecha material-symbols-outlined" aria-hidden="true">expand_more</span>
     </summary>
+
     <div class="calificacion-guia-campos">
-        <x-perfil.calificacion-estrellas :campo="$campo.'.puntuacion'" etiqueta="Puntuación del guía (opcional)" />
+
+        <x-perfil.calificacion-estrellas
+            :campo="$campo.'.puntuacion'"
+            etiqueta="Puntuación del guía (opcional)"
+        />
 
         <div>
+
             <label for="guia-sentimiento-{{ $guia->id }}" class="calificacion-etiqueta">Tipo de opinión</label>
             <select id="guia-sentimiento-{{ $guia->id }}" wire:model="{{ $campo }}.sentimiento" class="calificacion-campo"
                 @error($campo.'.sentimiento') aria-invalid="true" @enderror>
@@ -24,8 +30,15 @@
             @error($campo.'.sentimiento')
                 <p role="alert" class="calificacion-error">{{ $message }}</p>
             @enderror
+
         </div>
 
-        <x-perfil.calificacion-comentario :campo="$campo.'.comentario'" etiqueta="Comentario sobre el guía" :opcional="false" />
+        <x-perfil.calificacion-comentario
+            :campo="$campo.'.comentario'"
+            etiqueta="Comentario sobre el guía"
+            :opcional="false"
+        />
+
     </div>
+
 </details>

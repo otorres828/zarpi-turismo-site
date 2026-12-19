@@ -1,10 +1,13 @@
 <header
     class="sticky top-0 z-50 w-full bg-white border-b border-gray-100 font-display text-[#091C3B]">
+
     <div class="home-container flex items-center justify-between gap-4 {{ str_starts_with($pathname, '/checkout/') ? 'min-h-[64px] py-2' : 'min-h-[98px] py-4' }}">
+
         <a href="/" class="mx-auto flex items-center gap-3 focus:outline-none lg:mx-0" aria-label="Ir a inicio" wire:navigate>
             <img class="home-logo" src="{{ asset('assets/img/logo/icon-header.png') }}" alt="Rodando" width="2172"
                 height="724">
         </a>
+
         <div class="hidden lg:flex items-center gap-6">
 
             @if (!$isAuthRoute)
@@ -18,7 +21,9 @@
                     <a href="/ayuda" class="text-sm font-medium hover:text-primary transition-colors cursor-pointer"
                         wire:navigate>Ayuda</a>
                 </nav>
+
                 <div class="flex items-center gap-3">
+
                     @auth <livewire:perfil.cuenta-menu />
                     @else
                         <a href="/iniciar-sesion"
@@ -27,11 +32,15 @@
                         <a href="/registrarse"
                             class="bg-cyan-500 text-white px-3 md:px-6 py-2.5 rounded-xl text-sm font-bold hover:bg-cyan-500/90 transition-all shadow-lg shadow-primary/20"
                         wire:navigate>Registrarse</a> @endauth
+
                 </div>
+
             @endif
 
         </div>
+
     </div>
+
 </header>
 
 

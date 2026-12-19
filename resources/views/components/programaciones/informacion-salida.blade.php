@@ -7,13 +7,20 @@
 @endphp
 
 <div class="package-heading">
+
     <p class="departure-category">{{ $paquete['categoria_nombre'] }} · {{ $programacion['destino'] }}, Venezuela</p>
     <h2 id="package-title">Sobre esta salida</h2>
-    <x-programaciones.compartir-paquete :programacion="$programacion" :paquete="$paquete" />
+    <x-programaciones.compartir-paquete
+        :programacion="$programacion"
+        :paquete="$paquete"
+    />
+
 </div>
 
 @if (filled($descripcion) || filled($itinerario))
+
     <div class="program-overview">
+
         @if (filled($descripcion))
             <p>{{ $descripcion }}</p>
         @endif
@@ -31,16 +38,25 @@
             @endphp
             <p class="program-itinerary">{!! $itinerarioFormateado !!}</p>
         @endif
+
     </div>
+
 @endif
 
 <dl class="package-facts program-dates">
+
     <div>
+
         <dt>Fecha de inicio</dt>
         <dd>{{ $programacion['salida_at'] }}</dd>
+
     </div>
+
     <div>
+
         <dt>Fecha de finalización</dt>
         <dd>{{ $programacion['fin_at'] }}</dd>
+
     </div>
+
 </dl>

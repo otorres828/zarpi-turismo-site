@@ -2,16 +2,22 @@
     @vite('resources/css/agencias.css')
 @endpush
 @section('title', 'Agencias | Zarpi Travel')
+
 <div class="zarpi-home">
+
     <main class="home-catalog-page home-agencies-page">
+
         <div class="home-container">
+
             <header class="home-catalog-heading">
                 <p class="home-eyebrow">VIAJA CON QUIEN CONOCE EL DESTINO</p>
                 <h1>Agencias que crean grandes experiencias.</h1>
                 <p>Conoce a las agencias aliadas y encuentra sus próximas salidas por Venezuela.</p>
                 <span class="home-catalog-count">{{ $totalAgencias }} agencias aliadas</span>
             </header>
+
             <div class="home-catalog-agencies-grid">
+
                 @forelse ($agencias as $agencia)
                     <a class="home-catalog-agency-card" href="{{ route('agencias.show', ['agencia_slug' => $agencia['slug']]) }}" wire:navigate aria-label="Conocer la agencia de {{ $agencia['nombre'] }}">
                         <span class="home-catalog-agency-logo">
@@ -25,7 +31,11 @@
                 @empty
                     <p class="home-empty">Pronto encontrarás aquí nuestras agencias aliadas.</p>
                 @endforelse
+
             </div>
+
         </div>
+
     </main>
+
 </div>

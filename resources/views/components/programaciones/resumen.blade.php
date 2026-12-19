@@ -13,14 +13,22 @@
 <aside id="seleccion" class="program-cart" aria-labelledby="titulo-seleccion">
     <header class="program-cart-header">
         <h2 id="titulo-seleccion">{{ $paquete['nombre'] }}</h2>
+
         <div class="package-rate">
-            <x-programaciones.precio :usd="$paquete['precio']" :$cambio />
+
+            <x-programaciones.precio
+                :usd="$paquete['precio']"
+                :$cambio
+            />
             <span>por paquete</span>
+
         </div>
+
         <p class="package-capacity">{{ trans_choice('1 persona incluida|:count personas incluidas', $paquete['personas_incluidas']) }}</p>
     </header>
 
     <div class="program-cart-body">
+
         @if (! $ventasWeb)
             <p class="cart-notice">Ventas web no disponibles para esta salida.</p>
         @else
@@ -31,7 +39,9 @@
                 class="package-order"
             >
                 <label for="cantidad-paquetes">Cantidad de paquetes</label>
+
                 <div class="package-stepper">
+
                     <button
                         type="button"
                         aria-label="Reducir cantidad"
@@ -54,6 +64,7 @@
                         x-on:click="$wire.$set('cantidad', Math.min(maximo, cantidad + 1), false)"
                         x-bind:disabled="cantidad >= maximo"
                     >+</button>
+
                 </div>
 
                 <p class="cart-inventory">
@@ -90,13 +101,24 @@
                     <h3 id="titulo-paquetes-seleccionados">Tu selección</h3>
                     <ul>
                         @foreach ($carrito as $clave => $linea)
-                            <x-programaciones.linea-seleccion :$clave :$linea :$cambio />
+                            <x-programaciones.linea-seleccion
+                                :$clave
+                                :$linea
+                                :$cambio
+                            />
                         @endforeach
                     </ul>
+
                     <div class="cart-total">
+
                         <span>Subtotal</span>
-                        <x-programaciones.precio :usd="bcdiv($totalCentavos, 100, 2)" :$cambio />
+                        <x-programaciones.precio
+                            :usd="bcdiv($totalCentavos, 100, 2)"
+                            :$cambio
+                        />
+
                     </div>
+
                 </section>
             @endif
         @endif
@@ -108,5 +130,7 @@
                 Equivalente en bolívares no disponible.
             @endif
         </p>
+
     </div>
+
 </aside>

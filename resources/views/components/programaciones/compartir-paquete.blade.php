@@ -18,13 +18,16 @@
 <div class="package-share" x-data="{ abierto: false, copiado: false, manual: false }"
     @click.outside="abierto = false" @focusout="if (!$el.contains($event.relatedTarget)) abierto = false"
     @keydown.escape="if (abierto) { abierto = false; $refs.boton.focus() }">
+
     <button type="button" class="package-share-trigger" x-ref="boton"
         aria-label="Compartir el paquete {{ $paquete['nombre'] }}" title="Compartir paquete"
         :aria-expanded="abierto.toString()" aria-controls="compartir-{{ $paquete['id'] }}"
         @click="abierto = !abierto; manual = false; copiado = false">
         <span class="material-symbols-outlined" aria-hidden="true">share</span>
     </button>
+
     <div class="package-share-panel" id="compartir-{{ $paquete['id'] }}" x-show="abierto" style="display: none">
+
         <button type="button" @click="(async () => { try {
             await navigator.clipboard.writeText($refs.enlace.value); copiado = true; manual = false
         } catch {
@@ -42,5 +45,7 @@
                 {{ $nombre }}
             </a>
         @endforeach
+
     </div>
+
 </div>

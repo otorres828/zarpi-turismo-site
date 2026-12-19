@@ -20,8 +20,8 @@ class Resultados extends Component
     #[Url(except: 1)]
     public int $pagina = 1;
 
-    #[Url(as: 'origen', except: [])]
-    public array $origenesSeleccionados = [];
+    #[Url(as: 'origen', except: '')]
+    public string $estadoOrigen = '';
 
     #[Url(as: 'estado_destino', except: '')]
     public string $estadoDestino = '';
@@ -74,7 +74,7 @@ class Resultados extends Component
     public function mount(): void
     {
         $consulta = request()->query();
-        $this->origenesSeleccionados = (array) ($consulta['origen'] ?? $this->origenesSeleccionados);
+        $this->estadoOrigen = $this->normalizarOrigen($consulta['origen'] ?? $this->estadoOrigen);
         $this->destinosSeleccionados = (array) ($consulta['destino'] ?? $this->destinosSeleccionados);
         $this->agenciasSeleccionadas = (array) ($consulta['agencia'] ?? $this->agenciasSeleccionadas);
 
@@ -88,7 +88,7 @@ class Resultados extends Component
     {
         return view('livewire.viajes.resultados', [
             'filtros' => array_filter([
-                'origen' => $this->origenesSeleccionados,
+                'origen' => $this->estadoOrigen,
                 'estado_destino' => $this->estadoDestino,
                 'destino' => $this->destinosSeleccionados,
                 'agencia' => $this->agenciasSeleccionadas,
@@ -108,7 +108,7 @@ class Resultados extends Component
             $paginador = OfertaPublica::searchStore(
                 search: trim($this->busqueda),
                 filters: [
-                    'origen' => $this->origenesSeleccionados,
+                    'origen' => $this->estadoOrigen,
                     'estado_destino' => $this->estadoDestino,
                     'destino' => $this->destinosSeleccionados,
                     'agencia' => $this->agenciasSeleccionadas,
@@ -148,7 +148,7 @@ class Resultados extends Component
             $opciones = OfertaPublica::opcionesFiltros(
                 $this->categoriasSeleccionadas,
                 $this->agenciasSeleccionadas,
-                $this->origenesSeleccionados,
+                $this->estadoOrigen,
                 $this->estadoDestino,
             );
             $this->origenes = $opciones['origenes'];
@@ -178,7 +178,7 @@ class Resultados extends Component
             return;
         }
 
-        if (! in_array($campo, ['origenesSeleccionados', 'estadoDestino', 'destinosSeleccionados', 'agenciasSeleccionadas', 'categoriasSeleccionadas', 'precioHasta', 'mes', 'busqueda'], true)) {
+        if (! in_array($campo, ['estadoOrigen', 'estadoDestino', 'destinosSeleccionados', 'agenciasSeleccionadas', 'categoriasSeleccionadas', 'precioHasta', 'mes', 'busqueda'], true)) {
             return;
         }
 
@@ -187,14 +187,14 @@ class Resultados extends Component
         }
 
         $this->normalizarSelecciones();
-        if (in_array($campo, ['origenesSeleccionados', 'estadoDestino', 'categoriasSeleccionadas'], true)) {
+        if (in_array($campo, ['estadoOrigen', 'estadoDestino', 'categoriasSeleccionadas'], true)) {
             $this->agenciasSeleccionadas = [];
             $this->destinosSeleccionados = [];
         } elseif ($campo === 'agenciasSeleccionadas') {
             $this->destinosSeleccionados = [];
         }
 
-        if (in_array($campo, ['origenesSeleccionados', 'estadoDestino', 'categoriasSeleccionadas', 'agenciasSeleccionadas'], true) && ! $this->cargarOpcionesFiltros()) {
+        if (in_array($campo, ['estadoOrigen', 'estadoDestino', 'categoriasSeleccionadas', 'agenciasSeleccionadas'], true) && ! $this->cargarOpcionesFiltros()) {
             return;
         }
 
@@ -204,13 +204,13 @@ class Resultados extends Component
 
     // El diálogo móvil consulta opciones sin cambiar el catálogo ni los filtros aplicados.
     #[Renderless]
-    public function opcionesBorrador(array $categorias = [], array $agencias = [], array $origenes = [], string $estadoDestino = ''): array
+    public function opcionesBorrador(array $categorias = [], array $agencias = [], string $estadoOrigen = '', string $estadoDestino = ''): array
     {
         try {
             return OfertaPublica::opcionesFiltros(
                 $this->ids($categorias),
                 $this->ids($agencias),
-                $this->ids($origenes),
+                $this->normalizarOrigen($estadoOrigen),
                 mb_substr(trim($estadoDestino), 0, 255),
             );
         } catch (QueryException $exception) {
@@ -223,7 +223,7 @@ class Resultados extends Component
     // Aplicación atómica: no dispara los reinicios de padres sobre las selecciones del mismo borrador.
     public function aplicarFiltros(array $filtros): void
     {
-        $this->origenesSeleccionados = (array) ($filtros['origenesSeleccionados'] ?? []);
+        $this->estadoOrigen = $this->normalizarOrigen($filtros['estadoOrigen'] ?? '');
         $this->estadoDestino = is_string($filtros['estadoDestino'] ?? null) ? $filtros['estadoDestino'] : '';
         $this->categoriasSeleccionadas = (array) ($filtros['categoriasSeleccionadas'] ?? []);
         $this->agenciasSeleccionadas = (array) ($filtros['agenciasSeleccionadas'] ?? []);
@@ -249,11 +249,16 @@ class Resultados extends Component
 
     private function normalizarSelecciones(): void
     {
-        $this->origenesSeleccionados = TiendaAgencia::id() === null ? $this->ids($this->origenesSeleccionados) : [];
+        $this->estadoOrigen = $this->normalizarOrigen($this->estadoOrigen);
         $this->estadoDestino = mb_substr(trim($this->estadoDestino), 0, 255);
         $this->categoriasSeleccionadas = $this->ids($this->categoriasSeleccionadas);
         $this->agenciasSeleccionadas = $this->ids($this->agenciasSeleccionadas);
         $this->destinosSeleccionados = $this->ids($this->destinosSeleccionados);
+    }
+
+    private function normalizarOrigen(mixed $origen): string
+    {
+        return TiendaAgencia::id() === null ? (string) ($this->ids((array) $origen)[0] ?? '') : '';
     }
 
     private function ids(array $valores): array

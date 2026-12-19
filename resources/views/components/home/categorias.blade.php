@@ -8,6 +8,7 @@
         <div class="home-categories-heading">
 
             <div>
+
                 <h2>¿Qué te mueve?</h2>
 
             </div>

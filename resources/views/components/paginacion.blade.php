@@ -22,6 +22,7 @@
         @endif
 
         <div class="home-results-page-numbers">
+
             @if ($inicio > 1)
                 <a href="{{ $urlPagina(1) }}" wire:navigate>1</a>
                 @if ($inicio > 2)
@@ -41,6 +42,7 @@
                 @endif
                 <a href="{{ $urlPagina($totalPaginas) }}" wire:navigate>{{ $totalPaginas }}</a>
             @endif
+
         </div>
 
         @if ($paginaActual < $totalPaginas)

@@ -12,7 +12,7 @@
         <div class="home-container">
 
             <header class="home-results-heading">
-                
+
                 <p class="home-eyebrow">
                     ENCUENTRA TU PRÓXIMA EXPERIENCIA
                 </p>
@@ -31,13 +31,14 @@
             <div class="home-results-layout">
 
                 <x-results.filtros-catalogo
-                    :origenes="$origenes"
+                    :$origenes
+                    :$estadoOrigen
                     :$estadosDestino
                     :$estadoDestino
                     :destinos="$destinos"
                     :agencias="$agencias"
                     :categorias="$categorias"
-                    :selecciones="['origenesSeleccionados' => $origenesSeleccionados, 'destinosSeleccionados' => $destinosSeleccionados, 'agenciasSeleccionadas' => $agenciasSeleccionadas, 'categoriasSeleccionadas' => $categoriasSeleccionadas]"
+                    :selecciones="['destinosSeleccionados' => $destinosSeleccionados, 'agenciasSeleccionadas' => $agenciasSeleccionadas, 'categoriasSeleccionadas' => $categoriasSeleccionadas]"
                 />
 
                 <section class="home-results-content" aria-labelledby="home-results-title">
@@ -54,16 +55,17 @@
 
                         </p>
 
-                        <x-results.filtros-catalogo-movil 
-                            :$origenes 
-                            :$estadosDestino 
-                            :$estadoDestino 
-                            :$destinos 
-                            :$agencias 
-                            :$categorias 
+                        <x-results.filtros-catalogo-movil
+                            :$origenes
+                            :$estadoOrigen
+                            :$estadosDestino
+                            :$estadoDestino
+                            :$destinos
+                            :$agencias
+                            :$categorias
                         />
-                        
-                        <span>Venezuela 
+
+                        <span>Venezuela
                             <span class="material-symbols-outlined" aria-hidden="true">
                                 location_on
                             </span>
@@ -103,12 +105,12 @@
 
                     </div>
 
-                    <x-paginacion 
-                        :pagina-actual="$paginaActual" 
+                    <x-paginacion
+                        :pagina-actual="$paginaActual"
                         :total-paginas="$totalPaginas"
-                        ruta="resultados" 
-                        etiqueta="Paginación de resultados" 
-                        :filtros="$filtros" 
+                        ruta="resultados"
+                        etiqueta="Paginación de resultados"
+                        :filtros="$filtros"
                     />
 
                 </section>

@@ -1226,17 +1226,27 @@ class TiendaAgenciaTest extends TestCase
 
         $pagina = $this->get('http://localhost/resultados?origen=1&estado_destino=Bol%C3%ADvar')->assertOk();
         $datos = $this->datosResultados($pagina);
-        $this->assertSame([1], $datos['origenesSeleccionados'][0]);
+        $this->assertSame('1', $datos['estadoOrigen']);
         $this->assertSame('Bolívar', $datos['estadoDestino']);
         $this->assertSame(1, $datos['totalResultados']);
-        $pagina->assertSee('Salida BeachCamp')->assertDontSee('Salida Montaña');
+        $pagina->assertSee('Salida BeachCamp')->assertDontSee('Salida Montaña')
+            ->assertSeeInOrder(['id="filtro-estado-origen"', 'id="filtro-estado-destino"'], false)
+            ->assertSeeInOrder(['id="filtro-estado-origen-movil"', 'id="filtro-estado-destino-movil"'], false);
 
-        $borrador = $this->update($pagina, [['method' => 'opcionesBorrador', 'params' => [[], [], [2], 'Distrito Capital']]], [], 'localhost')->assertOk();
+        $anterior = $this->get('http://localhost/resultados?origen%5B0%5D=1&origen%5B1%5D=2')->assertOk();
+        $this->assertSame('1', $this->datosResultados($anterior)['estadoOrigen']);
+        $this->assertSame(1, $this->datosResultados($anterior)['totalResultados']);
+
+        $cambioOrigen = $this->update($pagina, [], ['estadoOrigen' => '2'], 'localhost')->assertOk();
+        $this->assertSame('Bolívar', $this->datosResultados($cambioOrigen)['estadoDestino']);
+        $this->assertSame(0, $this->datosResultados($cambioOrigen)['totalResultados']);
+
+        $borrador = $this->update($pagina, [['method' => 'opcionesBorrador', 'params' => [[], [], '2', 'Distrito Capital']]], [], 'localhost')->assertOk();
         $this->assertEquals([2], array_column($borrador->json('components.0.effects.returns.0.destinos'), 'id'));
         $this->assertSame('Bolívar', $this->datosResultados($borrador)['estadoDestino']);
 
         $aplicado = $this->update($borrador, [['method' => 'aplicarFiltros', 'params' => [[
-            'origenesSeleccionados' => [2], 'estadoDestino' => 'Distrito Capital',
+            'estadoOrigen' => '2', 'estadoDestino' => 'Distrito Capital',
         ]]]], [], 'localhost')->assertOk();
         $this->assertSame(1, $this->datosResultados($aplicado)['totalResultados']);
         $this->assertStringContainsString('Salida Montaña', $aplicado->json('components.0.effects.html'));

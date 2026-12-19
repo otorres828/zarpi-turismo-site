@@ -5,9 +5,13 @@
 @props(['agencia' => []])
 
 <footer id="contacto" class="home-footer" data-agencia style="--footer-fondo: {{ $agencia['colores_sidebar']['fondo'] }}; --footer-texto: {{ $agencia['colores_sidebar']['texto'] }}; --footer-activo: {{ $agencia['colores_sidebar']['activo'] }}; --footer-texto-activo: {{ $agencia['colores_sidebar']['texto_activo'] }};">
+
     <div class="home-container">
+
         <div class="home-footer-main">
+
             <div class="home-footer-identity">
+
                 <a href="{{ route('home') }}" wire:navigate aria-label="{{ $agencia['nombre'] }}, inicio">
                     @if ($agencia['logo_footer_url'] ?? null)
                         <img src="{{ $agencia['logo_footer_url'] }}" alt="{{ $agencia['nombre'] }}" width="254" height="204" loading="lazy">
@@ -16,6 +20,7 @@
                     @endif
                 </a>
                 <p>Tu próxima experiencia comienza aquí.</p>
+
             </div>
 
             <nav class="home-footer-group" aria-label="Explorar la agencia">
@@ -31,15 +36,20 @@
                 <a href="{{ route('politicas-privacidad') }}" wire:navigate>Política de privacidad</a>
                 <a href="https://zarpitravel.com">Visitar Zarpi Travel</a>
             </nav>
+
         </div>
 
         <div class="home-footer-base">
+
             <small>© {{ now()->year }} {{ $agencia['nombre'] }}. Todos los derechos reservados.</small>
             @if ($agencia['telefono_publico'] ?? null)
                 <a href="tel:{{ preg_replace('/[^+0-9]/', '', $agencia['telefono_publico']) }}">
                     {{ $agencia['telefono_publico'] }}
                 </a>
             @endif
+
         </div>
+
     </div>
+
 </footer>

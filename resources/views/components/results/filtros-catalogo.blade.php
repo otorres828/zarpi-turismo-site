@@ -2,7 +2,7 @@
     FILTROS DEL CATÁLOGO
     Consulta las salidas al seleccionar opciones o al terminar de escribir.
 --}}
-@props(['origenes', 'estadosDestino', 'estadoDestino', 'destinos', 'agencias', 'categorias', 'selecciones'])
+@props(['origenes', 'estadoOrigen', 'estadosDestino', 'estadoDestino', 'destinos', 'agencias', 'categorias', 'selecciones'])
 
 <aside class="home-results-filters" aria-label="Filtros de búsqueda">
 
@@ -23,16 +23,17 @@
 
         </div>
 
-        <x-results.campos-catalogo 
-            :origenes="$origenes"
+        <x-results.campos-catalogo
+            :$origenes
+            :$estadoOrigen
             :$estadosDestino
             :$estadoDestino
-            :destinos="$destinos" 
-            :agencias="$agencias" 
-            :categorias="$categorias" 
+            :destinos="$destinos"
+            :agencias="$agencias"
+            :categorias="$categorias"
             :selecciones="$selecciones"
-         />
+        />
 
     </div>
-    
+
 </aside>

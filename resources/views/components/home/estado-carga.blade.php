@@ -2,6 +2,7 @@
 @props(['mensaje' => ''])
 
 @if ($mensaje)
+
     <div class="home-container home-load-error" role="alert">
 
         <span class="material-symbols-outlined" aria-hidden="true">cloud_off</span>
@@ -12,4 +13,5 @@
         </button>
 
     </div>
+
 @endif

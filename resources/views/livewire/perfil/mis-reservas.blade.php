@@ -1,9 +1,9 @@
 {{-- Historial privado de reservas del viajero, filtrado por estado. --}}
 <x-perfil.pagina titulo="Mis reservas">
 
-    <x-perfil.filtro-estado 
-        :estados="$estados" 
-        :activo="$estadoActivo" 
+    <x-perfil.filtro-estado
+        :estados="$estados"
+        :activo="$estadoActivo"
     />
 
     @if ($reservas->isNotEmpty())
@@ -41,14 +41,17 @@
                 <a class="home-button" href="{{ route('resultados') }}" wire:navigate>Explorar salidas</a>
 
             @endif
-            
+
         </section>
 
     @endif
 
     <x-paginacion
-        :pagina-actual="$reservas->currentPage()" :total-paginas="$reservas->lastPage()"
-        ruta="mis-reservas.index" etiqueta="Paginación de mis reservas"
-        :parametro="$reservas->getPageName()" :filtros="$estadoActivo === '' ? [] : ['estado' => $estadoActivo]"
+        :pagina-actual="$reservas->currentPage()"
+        :total-paginas="$reservas->lastPage()"
+        ruta="mis-reservas.index"
+        etiqueta="Paginación de mis reservas"
+        :parametro="$reservas->getPageName()"
+        :filtros="$estadoActivo === '' ? [] : ['estado' => $estadoActivo]"
     />
 </x-perfil.pagina>

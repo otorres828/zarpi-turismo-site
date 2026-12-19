@@ -2,7 +2,10 @@
 @use('Illuminate\Support\Carbon')
 @use('App\Models\Reserva')
 
-<x-perfil.pagina :titulo="''.$reserva->codigo_referencia" :padre="['mis-reservas.index', 'Mis reservas']">
+<x-perfil.pagina
+    :titulo="''.$reserva->codigo_referencia"
+    :padre="['mis-reservas.index', 'Mis reservas']"
+>
 
     <section class="viajero-panel">
 
@@ -24,8 +27,10 @@
             @if (!empty($reserva->comprador_json['nombre']))
 
                 <div>
+
                     <dt>Comprador</dt>
                     <dd>{{ $reserva->comprador_json['nombre'] }}</dd>
+
                 </div>
 
             @endif
@@ -35,8 +40,10 @@
                 @if (!empty($viaje[$campo]))
 
                     <div>
+
                         <dt>{{ $etiqueta }}</dt>
                         <dd>{{ Carbon::parse($viaje[$campo])->format('d/m/Y · H:i') }}</dd>
+
                     </div>
 
                 @endif
@@ -53,8 +60,10 @@
             @if ($reserva->fecha_pagado)
 
                 <div>
+
                     <dt>Fecha de pago</dt>
                     <dd>{{ $reserva->fecha_pagado->format('d/m/Y · H:i') }}</dd>
+
                 </div>
 
             @endif
@@ -62,27 +71,35 @@
             @if ($reserva->estado_pago === Reserva::ESTADO_PAGO_NUEVO && $reserva->fecha_expiracion)
 
                 <div>
+
                     <dt>Vencimiento</dt>
                     <dd>{{ $reserva->fecha_expiracion->format('d/m/Y · H:i') }}</dd>
+
                 </div>
-                
+
             @endif
 
             <div>
+
                 <dt>Paquetes comprados</dt>
                 <dd>{{ $unidades->isNotEmpty() ? $unidades->count() : $paquetes->sum('cantidad') }}</dd>
+
             </div>
 
             <div>
+
                 <dt>Personas incluidas</dt>
                 <dd>{{ $reserva->personas_incluidas }}</dd>
+
             </div>
 
             @if ($lugar = collect($viaje['encuentro'] ?? [])->only(['nombre', 'direccion'])->filter()->implode(' · '))
 
                 <div>
+
                     <dt>Punto de encuentro</dt>
                     <dd>{{ $lugar }}</dd>
+
                 </div>
 
             @endif
@@ -90,8 +107,10 @@
             @if (!empty($viaje['instrucciones']))
 
                 <div>
+
                     <dt>Indicaciones</dt>
                     <dd>{{ $viaje['instrucciones'] }}</dd>
+
                 </div>
 
             @endif
@@ -109,27 +128,31 @@
     @enderror
 
     @if ($puedeCalificar)
-        <x-perfil.calificar-reserva :guias="$guiasDeLaReserva" :viaje="$viaje['nombre'] ?? null" />
+        <x-perfil.calificar-reserva
+            :guias="$guiasDeLaReserva"
+            :viaje="$viaje['nombre'] ?? null"
+        />
     @endif
 
-    <x-perfil.pasajeros 
+    <x-perfil.pasajeros
         :$pasajeros
-        :pendiente="$reserva->estado_pago === Reserva::ESTADO_PAGO_PENDIENTE" 
-        :$unidades :$contenidos 
+        :pendiente="$reserva->estado_pago === Reserva::ESTADO_PAGO_PENDIENTE"
+        :$unidades
+        :$contenidos
     />
 
-    <x-perfil.paquetes-comprados 
-        :$unidades 
-        :$paquetes 
-        :$banners 
-        :$cambio 
+    <x-perfil.paquetes-comprados
+        :$unidades
+        :$paquetes
+        :$banners
+        :$cambio
     />
 
-    <x-perfil.resumen-pago 
-        :$reserva 
-        :$cambio 
-        :$fuente 
-        :$pagos 
+    <x-perfil.resumen-pago
+        :$reserva
+        :$cambio
+        :$fuente
+        :$pagos
     />
 
 </x-perfil.pagina>

@@ -3,7 +3,9 @@
 
 <fieldset>
     <legend class="calificacion-etiqueta">{{ $etiqueta }}</legend>
+
     <div class="calificacion-estrellas">
+
         @for ($estrellas = 1; $estrellas <= 5; $estrellas++)
             <label>
                 <input
@@ -19,6 +21,7 @@
                 <span aria-hidden="true">★</span>
             </label>
         @endfor
+
     </div>
 
     @error($campo)

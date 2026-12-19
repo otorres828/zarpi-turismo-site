@@ -11,10 +11,14 @@
 
 <section aria-labelledby="consulta-boletos-titulo" class="space-y-4">
     <header class="flex items-end justify-between gap-4">
+
         <div>
+
             <h2 id="consulta-boletos-titulo" class="text-xl font-black tracking-tight text-slate-950">Tus boletos</h2>
             <p class="mt-1 text-sm text-slate-600">Cada pasajero cuenta con su propio boleto de viaje.</p>
+
         </div>
+
         <span class="inline-flex h-8 min-w-8 items-center justify-center rounded-full bg-blue-50 px-2.5 text-xs font-bold text-[#0077D4]"
             aria-label="{{ trans_choice('1 pasajero|:count pasajeros', count($pasajeros)) }}">
             {{ count($pasajeros) }}
@@ -30,10 +34,16 @@
         @endif
 
         @foreach ($pasajeros as $pasajero)
-            <x-reservas.consulta-boleto :$pasajero :numero="$loop->iteration" :$pagada />
+            <x-reservas.consulta-boleto
+                :$pasajero
+                :numero="$loop->iteration"
+                :$pagada
+            />
         @endforeach
     @else
+
         <div class="grid justify-items-center gap-2 rounded-3xl border border-dashed border-slate-300 bg-white px-5 py-8 text-center sm:p-10">
+
             <span @class([
                 'material-symbols-outlined flex h-11 w-11 items-center justify-center rounded-xl',
                 'bg-amber-50 text-amber-700' => $enRevision,
@@ -45,6 +55,8 @@
             @if ($enRevision)
                 <p class="text-sm text-slate-600">Podrás verlos cuando la agencia confirme el pago.</p>
             @endif
+
         </div>
+
     @endif
 </section>

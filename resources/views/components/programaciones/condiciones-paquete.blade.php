@@ -11,7 +11,9 @@
 @endphp
 
 @if ($secciones)
+
     <div class="package-notes">
+
         @foreach ($secciones as $campo => [$etiqueta, $icono])
             <x-programaciones.seccion-acordeon
                 :titulo="$etiqueta"
@@ -30,5 +32,7 @@
                 @endif
             </x-programaciones.seccion-acordeon>
         @endforeach
+
     </div>
+
 @endif

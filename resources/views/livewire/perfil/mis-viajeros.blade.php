@@ -3,21 +3,30 @@
     - <x-pasajeros.card-local />: Ficha de cada viajero.
     - <x-pasajeros.modal />: Formulario para agregar o editar un viajero.
 --}}
-<x-perfil.pagina titulo="Mis viajeros" seccion="viajeros">
+<x-perfil.pagina
+    titulo="Mis viajeros"
+    seccion="viajeros"
+>
+
     <div x-data="misViajeros(@js($viajeros))">
+
         <section class="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm sm:p-6">
             <p role="status" x-text="mensaje" class="mb-3 text-sm font-semibold text-slate-700 empty:hidden"></p>
 
             <div wire:ignore>
+
                 <template x-for="viajero in viajerosLocales" x-bind:key="viajero.id">
                     <x-pasajeros.card-local />
                 </template>
 
                 <div x-show="viajerosLocales.length === 0" class="rounded-xl border border-dashed border-slate-200 bg-slate-50 px-5 py-8 text-center">
+
                     <span class="material-symbols-outlined text-4xl text-[#0091FF]" aria-hidden="true">group_add</span>
                     <p class="mt-3 font-semibold">Aún no tienes viajeros guardados</p>
                     <p class="mt-1 text-sm text-slate-500">Agrega los datos como aparecen en su documento.</p>
+
                 </div>
+
             </div>
 
             <button type="button" x-on:click="abrirModal()"
@@ -31,6 +40,7 @@
         </section>
 
         <x-pasajeros.modal />
+
     </div>
 
     @include('components.pasajeros.script-lista')

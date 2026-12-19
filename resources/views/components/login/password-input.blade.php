@@ -3,6 +3,7 @@
 <div class="space-y-2">
 
     <label for="login-password" class="block text-sm font-semibold">Contraseña</label>
+
     <div class="relative">
 
         <span class="material-symbols-outlined pointer-events-none absolute left-4 top-1/2 -translate-y-1/2 text-lg text-slate-400" aria-hidden="true">lock</span>

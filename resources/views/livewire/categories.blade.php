@@ -7,33 +7,55 @@
         <span class="material-symbols-outlined text-xs">chevron_right</span>
         <span class="font-semibold text-primary">Directorio</span>
     </nav>
+
     <div class="mb-12">
+
         <h1 class="text-[#111618] dark:text-white text-3xl md:text-4xl font-extrabold tracking-tight mb-6">Todos los
             Temas de Ayuda</h1>
+
         <div class="w-full max-w-2xl">
+
             <label class="flex flex-col w-full h-14">
+
                 <div
                     class="flex w-full flex-1 items-stretch rounded-2xl h-full shadow-sm border border-gray-200 dark:border-gray-700">
+
                     <div
                         class="text-[#637f88] flex border-none bg-white dark:bg-gray-800 items-center justify-center pl-5 rounded-l-2xl">
+
                         <span class="material-symbols-outlined text-2xl">search</span>
+
                     </div>
+
                     <input
                         class="form-input flex w-full min-w-0 flex-1 border-none bg-white dark:bg-gray-800 rounded-r-2xl text-[#111618] dark:text-white focus:ring-0 placeholder:text-[#637f88] px-4 text-base"
                         placeholder="Busca un artículo o tema...">
+
                 </div>
+
             </label>
+
         </div>
+
     </div>
+
     <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8 mb-20">
+
         <div
             class="category-card p-6 bg-white dark:bg-gray-800 rounded-2xl border border-gray-100 dark:border-gray-700 shadow-sm">
+
             <div class="flex items-center gap-4 mb-6">
+
                 <div class="p-3 bg-primary/10 rounded-xl text-primary category-icon transition-transform">
+
                     <span class="material-symbols-outlined text-3xl">payments</span>
+
                 </div>
+
                 <h2 class="text-xl font-bold">Pagos</h2>
+
             </div>
+
             <ul class="space-y-4">
                 <li><a class="text-[#637f88] dark:text-gray-400 hover:text-primary transition-colors flex items-center gap-2"
                         href="#"><span class="material-symbols-outlined text-xs">article</span> Guía de Pago
@@ -50,15 +72,24 @@
                 <li><a class="text-primary text-sm font-semibold hover:underline" href="#">Ver los 12
                         artículos</a></li>
             </ul>
+
         </div>
+
         <div
             class="category-card p-6 bg-white dark:bg-gray-800 rounded-2xl border border-gray-100 dark:border-gray-700 shadow-sm">
+
             <div class="flex items-center gap-4 mb-6">
+
                 <div class="p-3 bg-primary/10 rounded-xl text-primary category-icon transition-transform">
+
                     <span class="material-symbols-outlined text-3xl">confirmation_number</span>
+
                 </div>
+
                 <h2 class="text-xl font-bold">Reservas</h2>
+
             </div>
+
             <ul class="space-y-4">
                 <li><a class="text-[#637f88] dark:text-gray-400 hover:text-primary transition-colors flex items-center gap-2"
                         href="#"><span class="material-symbols-outlined text-xs">article</span> Cómo comprar mi
@@ -75,15 +106,24 @@
                 <li><a class="text-primary text-sm font-semibold hover:underline" href="#">Ver los 8 artículos</a>
                 </li>
             </ul>
+
         </div>
+
         <div
             class="category-card p-6 bg-white dark:bg-gray-800 rounded-2xl border border-gray-100 dark:border-gray-700 shadow-sm">
+
             <div class="flex items-center gap-4 mb-6">
+
                 <div class="p-3 bg-primary/10 rounded-xl text-primary category-icon transition-transform">
+
                     <span class="material-symbols-outlined text-3xl">account_circle</span>
+
                 </div>
+
                 <h2 class="text-xl font-bold">Cuenta</h2>
+
             </div>
+
             <ul class="space-y-4">
                 <li><a class="text-[#637f88] dark:text-gray-400 hover:text-primary transition-colors flex items-center gap-2"
                         href="#"><span class="material-symbols-outlined text-xs">article</span> Crear una
@@ -100,15 +140,24 @@
                 <li><a class="text-primary text-sm font-semibold hover:underline" href="#">Ver los 6 artículos</a>
                 </li>
             </ul>
+
         </div>
+
         <div
             class="category-card p-6 bg-white dark:bg-gray-800 rounded-2xl border border-gray-100 dark:border-gray-700 shadow-sm">
+
             <div class="flex items-center gap-4 mb-6">
+
                 <div class="p-3 bg-primary/10 rounded-xl text-primary category-icon transition-transform">
+
                     <span class="material-symbols-outlined text-3xl">info</span>
+
                 </div>
+
                 <h2 class="text-xl font-bold">Requisitos de Viaje</h2>
+
             </div>
+
             <ul class="space-y-4">
                 <li><a class="text-[#637f88] dark:text-gray-400 hover:text-primary transition-colors flex items-center gap-2"
                         href="#"><span class="material-symbols-outlined text-xs">article</span> Documentos
@@ -125,15 +174,24 @@
                 <li><a class="text-primary text-sm font-semibold hover:underline" href="#">Ver los 15
                         artículos</a></li>
             </ul>
+
         </div>
+
         <div
             class="category-card p-6 bg-white dark:bg-gray-800 rounded-2xl border border-gray-100 dark:border-gray-700 shadow-sm">
+
             <div class="flex items-center gap-4 mb-6">
+
                 <div class="p-3 bg-primary/10 rounded-xl text-primary category-icon transition-transform">
+
                     <span class="material-symbols-outlined text-3xl">cancel</span>
+
                 </div>
+
                 <h2 class="text-xl font-bold">Cancelaciones</h2>
+
             </div>
+
             <ul class="space-y-4">
                 <li><a class="text-[#637f88] dark:text-gray-400 hover:text-primary transition-colors flex items-center gap-2"
                         href="#"><span class="material-symbols-outlined text-xs">article</span> Solicitar un
@@ -150,15 +208,24 @@
                 <li><a class="text-primary text-sm font-semibold hover:underline" href="#">Ver los 9
                         artículos</a></li>
             </ul>
+
         </div>
+
         <div
             class="category-card p-6 bg-white dark:bg-gray-800 rounded-2xl border border-gray-100 dark:border-gray-700 shadow-sm">
+
             <div class="flex items-center gap-4 mb-6">
+
                 <div class="p-3 bg-primary/10 rounded-xl text-primary category-icon transition-transform">
+
                     <span class="material-symbols-outlined text-3xl">settings_suggest</span>
+
                 </div>
+
                 <h2 class="text-xl font-bold">Soporte Técnico</h2>
+
             </div>
+
             <ul class="space-y-4">
                 <li><a class="text-[#637f88] dark:text-gray-400 hover:text-primary transition-colors flex items-center gap-2"
                         href="#"><span class="material-symbols-outlined text-xs">article</span> Problemas con la
@@ -175,13 +242,19 @@
                 <li><a class="text-primary text-sm font-semibold hover:underline" href="#">Ver los 5
                         artículos</a></li>
             </ul>
+
         </div>
+
     </div>
+
     <div class="bg-primary/5 dark:bg-primary/10 rounded-3xl p-8 md:p-12 text-center border border-primary/10">
+
         <h3 class="text-2xl font-bold mb-4">¿No encontraste lo que buscabas?</h3>
         <p class="text-[#637f88] dark:text-gray-400 mb-8 max-w-xl mx-auto">Nuestro equipo de soporte está disponible
             24/7 para ayudarte con cualquier duda sobre tus viajes por Venezuela.</p>
+
         <div class="flex flex-col sm:flex-row items-center justify-center gap-4">
+
             <button
                 class="w-full sm:w-auto bg-primary text-white font-bold py-4 px-10 rounded-xl hover:shadow-lg transition-all flex items-center justify-center gap-2">
                 <span class="material-symbols-outlined">chat</span>
@@ -192,6 +265,9 @@
                 <span class="material-symbols-outlined">mail</span>
                 Enviar un ticket
             </button>
+
         </div>
+
     </div>
+
 </main>

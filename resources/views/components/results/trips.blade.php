@@ -44,5 +44,5 @@
         @endforeach
 
     </ul>
-    
+
 </section>

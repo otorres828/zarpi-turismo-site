@@ -2,24 +2,34 @@
 @props(['errorConsulta'])
 
 <section class="mx-auto max-w-3xl rounded-3xl border border-slate-200 bg-white p-6 shadow-sm sm:p-8">
+
     <div class="flex items-start gap-3 sm:gap-4">
+
         <div class="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-blue-50 text-[#0091FF]">
+
             <span class="material-symbols-outlined text-[24px]" aria-hidden="true">travel_explore</span>
+
         </div>
+
         <div>
+
             <p class="text-xs font-bold uppercase tracking-[0.12em] text-[#0077D4]">Mi reserva</p>
             <h1 class="mt-1 text-2xl font-black tracking-tight text-slate-950 sm:text-3xl">Consulta tu viaje</h1>
             <p class="mt-2 max-w-xl text-sm leading-6 text-slate-600">
                 Introduce el localizador de tu reserva para consultar los detalles de tu viaje sin iniciar sesión.
             </p>
+
         </div>
+
     </div>
 
     <form wire:submit="consultar" class="mt-7">
         <label for="consulta-localizador" class="mb-2 block text-sm font-bold text-slate-800">Localizador de reserva</label>
 
         <div class="flex flex-col gap-3 sm:flex-row sm:items-center">
+
             <div class="relative w-full sm:max-w-md">
+
                 <span class="pointer-events-none absolute inset-y-0 left-0 flex items-center pl-4 text-slate-400">
                     <span class="material-symbols-outlined text-[20px]" aria-hidden="true">confirmation_number</span>
                 </span>
@@ -38,6 +48,7 @@
                     class="h-12 w-full rounded-full border border-slate-200 bg-[#f5f7f9] pl-11 pr-4 text-sm font-bold uppercase tracking-wide text-slate-900 focus:border-[#0091FF] focus:bg-white focus:outline-none focus:ring-4 focus:ring-blue-100"
                     required
                 >
+
             </div>
 
             <button
@@ -51,6 +62,7 @@
                 <span class="material-symbols-outlined animate-spin text-[19px]" wire:loading wire:target="consultar" aria-hidden="true">progress_activity</span>
                 <span wire:loading wire:target="consultar" role="status">Consultando…</span>
             </button>
+
         </div>
 
         @error('codigoReferencia')

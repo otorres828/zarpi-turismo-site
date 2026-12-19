@@ -2,6 +2,7 @@
 @props(['guias', 'viaje' => null])
 
 <div class="calificacion-accion" x-data>
+
     <button type="button" class="home-button home-button-small" aria-haspopup="dialog" aria-controls="calificacion-reserva"
         x-on:click="$refs.calificacion.showModal()">
         <span class="material-symbols-outlined" aria-hidden="true">star</span>
@@ -12,26 +13,48 @@
         class="calificacion-dialog" x-on:close="$refs.contenidoCalificacion.scrollTop = 0">
         <form wire:submit="guardarCalificacion">
             <header class="calificacion-cabecera">
+
                 <div>
+
                     <h2 id="calificacion-titulo" tabindex="-1" autofocus>¿Cómo estuvo tu viaje?</h2>
                     @if ($viaje)
                         <p>{{ $viaje }}</p>
                     @endif
+
                 </div>
+
                 <button type="button" class="calificacion-cerrar" aria-label="Cerrar calificación" x-on:click="$refs.calificacion.close()">
                     <span class="material-symbols-outlined" aria-hidden="true">close</span>
                 </button>
             </header>
 
             <div class="calificacion-contenido" x-ref="contenidoCalificacion">
+
                 <div class="calificacion-general">
-                    <x-perfil.calificacion-estrellas campo="puntuacion" etiqueta="Puntuación general" obligatorio />
+
+                    <x-perfil.calificacion-estrellas
+                        campo="puntuacion"
+                        etiqueta="Puntuación general"
+                        obligatorio
+                    />
+
                 </div>
 
                 <div class="calificacion-comentarios">
-                    <x-perfil.calificacion-comentario campo="comentarioGeneral" etiqueta="Comentario general" />
-                    <x-perfil.calificacion-comentario campo="incomodidades" etiqueta="Incomodidades" />
-                    <x-perfil.calificacion-comentario campo="mejoras" etiqueta="Qué podemos mejorar" />
+
+                    <x-perfil.calificacion-comentario
+                        campo="comentarioGeneral"
+                        etiqueta="Comentario general"
+                    />
+                    <x-perfil.calificacion-comentario
+                        campo="incomodidades"
+                        etiqueta="Incomodidades"
+                    />
+                    <x-perfil.calificacion-comentario
+                        campo="mejoras"
+                        etiqueta="Qué podemos mejorar"
+                    />
+
                 </div>
 
                 @error('guias')
@@ -44,10 +67,14 @@
                         <p>Puedes dejar una opinión sobre cada guía.</p>
 
                         @foreach ($guias as $guia)
-                            <x-perfil.calificacion-guia :$guia wire:key="calificacion-guia-{{ $guia->id }}" />
+                            <x-perfil.calificacion-guia
+                                :$guia
+                                wire:key="calificacion-guia-{{ $guia->id }}"
+                            />
                         @endforeach
                     </section>
                 @endif
+
             </div>
 
             <footer class="calificacion-acciones">
@@ -58,4 +85,5 @@
             </footer>
         </form>
     </dialog>
+
 </div>

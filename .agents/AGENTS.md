@@ -61,3 +61,11 @@ La entrega final debe:
 La IA no debe entregar únicamente porque terminó de implementar. Debe entregar solo después de comprobar que el resultado satisface el objetivo. La secuencia obligatoria es:
 
 **OBJETIVO → TRABAJO → REVISIÓN → (TRABAJO → REVISIÓN, si es necesario) → ENTREGA**
+
+## Formato de vistas Blade
+
+Usa `resources/views/livewire/viajes/resultados.blade.php` como referencia para las vistas del sitio.
+
+- Separa los bloques `div` con una línea en blanco y usa cuatro espacios por nivel.
+- Escribe los componentes Blade y Livewire con cero o un atributo en una sola línea.
+- Cuando un componente tenga dos o más atributos, escribe un atributo por línea y alinea el cierre con la etiqueta de apertura.

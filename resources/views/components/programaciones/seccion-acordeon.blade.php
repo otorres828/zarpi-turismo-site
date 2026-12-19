@@ -9,6 +9,9 @@
     </summary>
 
     <div class="package-note-content">
+
         {{ $slot }}
+
     </div>
+
 </details>

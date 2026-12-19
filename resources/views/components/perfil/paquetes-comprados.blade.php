@@ -15,7 +15,11 @@
             @if ($banner = $banners->get($id))
                 <img class="comprobante-banner" src="{{ $banner }}" alt="" loading="lazy" decoding="async">
             @endif
-            <x-perfil.tabla-oferta :unidades="$grupos->get($id, collect())" :$paquete :$cambio />
+            <x-perfil.tabla-oferta
+                :unidades="$grupos->get($id, collect())"
+                :$paquete
+                :$cambio
+            />
             <x-perfil.condiciones-oferta :$paquete />
         </article>
     @empty

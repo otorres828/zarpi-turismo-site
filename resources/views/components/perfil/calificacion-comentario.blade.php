@@ -5,6 +5,7 @@
 @php($id = 'calificacion-'.str_replace('.', '-', $campo))
 
 <div>
+
     <label for="{{ $id }}" class="calificacion-etiqueta">
         {{ $etiqueta }}
         <span>{{ $opcional ? 'Opcional · ' : '' }}Máx. {{ Valoracion::MAX_CARACTERES_COMENTARIO }} caracteres</span>
@@ -15,4 +16,5 @@
     @error($campo)
         <p role="alert" class="calificacion-error">{{ $message }}</p>
     @enderror
+
 </div>

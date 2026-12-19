@@ -5,10 +5,13 @@
 @use('App\Models\TipoCambio')
 
 <div class="comprobante-oferta">
+
     <h3>Pagos reportados</h3>
-    <x-perfil.tabla-comprobante etiqueta="Pagos reportados"
+    <x-perfil.tabla-comprobante
+        etiqueta="Pagos reportados"
         :columnas="['Medio de pago', 'Importe reportado', 'Tipo de cambio', 'Estado del pago', 'Referencia', 'Fecha reportada']"
-        class="comprobante-tabla-pagos">
+        class="comprobante-tabla-pagos"
+    >
         <tbody>
             @foreach ($pagos as $pago)
                 @php($tasaPago = $pago->tipoCambio?->valorPara($fuente))
@@ -34,4 +37,5 @@
             @endforeach
         </tbody>
     </x-perfil.tabla-comprobante>
+
 </div>
