@@ -62,11 +62,6 @@ La IA no debe entregar únicamente porque terminó de implementar. Debe entregar
 
 **OBJETIVO → TRABAJO → REVISIÓN → (TRABAJO → REVISIÓN, si es necesario) → ENTREGA**
 
-## Formato de vistas Blade
+## Estándares de programación
 
-Usa `resources/views/livewire/viajes/resultados.blade.php` como referencia para las vistas del sitio.
-
-- Deja una línea en blanco después de abrir y antes de cerrar los contenedores de bloque, como `div`, `aside`, `header`, `section` y `form`. Separa también los bloques hermanos y usa cuatro espacios por nivel.
-- Deja una línea en blanco antes y después de cada componente y de los controles de formulario, incluidos `input`, `button`, `select`, `label` y `textarea`. Aplica la misma separación a las directivas de control de flujo de Blade cuando estén en su propia línea.
-- Escribe los componentes Blade y Livewire con cero o un atributo en una sola línea.
-- Cuando un componente tenga dos o más atributos, escribe un atributo por línea y alinea el cierre con la etiqueta de apertura.
+Para editar las vistas del sitio, sigue las [convenciones de formato Blade](../docs/estandar-vistas.md). El [índice de documentación](../docs/README.md#estándares-de-programación) enlaza los estándares del sitio y del CRM.

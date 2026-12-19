@@ -1,13 +1,8 @@
----
-name: estandar-programacion-crm
-description: Crear, modificar o revisar módulos del CRM Laravel y Livewire de Rodando CMS respetando el estilo de Oliver en clases, modelos, permisos, rutas, listados, detalles, componentes Blade, Alpine, formularios y documentación. Usar también al adaptar módulos de Admin al panel de Empresas.
----
-
 # Estándar de programación del CRM
 
-Conservar el estilo del propietario del proyecto: módulos fáciles de localizar, clases con responsabilidades concretas, vistas legibles y componentes separados por módulo. Este skill recoge sus preferencias explícitas y los patrones revisados en las 56 clases de `app/Livewire/Admin`, sus vistas y componentes asociados.
+Conservar el estilo del propietario del proyecto: módulos fáciles de localizar, clases con responsabilidades concretas, vistas legibles y componentes separados por módulo. Esta guía recoge sus preferencias explícitas y los patrones revisados en las 56 clases de `app/Livewire/Admin`, sus vistas y componentes asociados.
 
-Las rutas mencionadas en el texto son relativas a la raíz del repositorio. Las referencias enlazadas pertenecen a este skill.
+Las rutas mencionadas en el texto son relativas a la raíz del repositorio. Las referencias enlazadas pertenecen a esta guía.
 
 ## Cómo aplicarlo
 
@@ -44,7 +39,7 @@ Este proyecto es el CRM. El sitio donde el cliente compra pasajes pertenece a ot
 
 El código actual contiene diferencias respecto del estándar solicitado: propiedades sin tipar, validaciones `0/1`, consultas largas y callbacks abreviados. No tratarlas como plantillas para código nuevo. Tampoco aprovechar una tarea de documentación o estilo para corregir comportamientos ajenos a su alcance.
 
-Los nombres de archivos pueden cambiar. Al revisar este skill, el middleware administrativo se llama `CheckPermissionAdmin.php`, no `CheckPermission.php`. Comprobar la configuración actual antes de adaptar referencias antiguas.
+Los nombres de archivos pueden cambiar. Al revisar esta guía, el middleware administrativo se llama `CheckPermissionAdmin.php`, no `CheckPermission.php`. Comprobar la configuración actual antes de adaptar referencias antiguas.
 
 Para el panel de Empresas, aplicar el mismo estilo pero verificar guard, modelo autenticable, middleware, rutas, permisos y alcance por `empresa_id`. No copiar literalmente los elementos `admin` de una clase existente. Un archivo duplicado que aún apunta al guard de Admin no constituye un estándar válido.
 

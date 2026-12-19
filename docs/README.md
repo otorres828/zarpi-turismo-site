@@ -11,6 +11,11 @@ Referencia revisada contra el código el 9 de diciembre de 2026. Describe las ru
 - [Arquitectura](arquitectura/soporte-y-entidades.md) e [inventario de clases](arquitectura/clases.md).
 - [Páginas legales](modulos/publico/paginas-legales.md) e [identidad visual](identidad-visual.md).
 
+## Estándares de programación
+
+- [Convenciones para vistas Blade del sitio](estandar-vistas.md).
+- [Estándar de programación del CRM](estandar-programacion-crm/README.md).
+
 ## Mantenimiento
 
 Actualizar la documentación con la implementación. Usar `home/` para presentación, `logica/` para reglas y `modulos/` para pantallas. Un método existente sin ruta o consumidor no debe describirse como una función disponible al usuario. Los resultados de pruebas antiguos no acreditan el estado actual.
