@@ -95,7 +95,7 @@ class OfertaPublica extends Model
             $query->whereIn('destinos.id', (array) $filters['destino']);
         }
 
-        if (! empty($filters['agencia'])) {
+        if (TiendaAgencia::id() === null && ! empty($filters['agencia'])) {
             $query->whereIn('agencias.id', (array) $filters['agencia']);
         }
 
@@ -164,7 +164,7 @@ class OfertaPublica extends Model
             ->map(fn ($fila) => (array) $fila)->all();
 
         $destinos = (clone $porFiltros)
-            ->when($agenciasSeleccionadas !== [], fn ($query) => $query->whereIn('agencias.id', $agenciasSeleccionadas))
+            ->when(TiendaAgencia::id() === null && $agenciasSeleccionadas !== [], fn ($query) => $query->whereIn('agencias.id', $agenciasSeleccionadas))
             ->select('destinos.id', 'destinos.nombre', 'agencias.nombre as agencia')->distinct()
             ->orderBy('destinos.nombre')->orderBy('agencias.nombre')->orderBy('destinos.id')->get()
             ->map(fn ($fila) => [

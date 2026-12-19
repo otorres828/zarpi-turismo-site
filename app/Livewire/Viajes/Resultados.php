@@ -260,7 +260,7 @@ class Resultados extends Component
         $this->estadoOrigen = $this->normalizarOrigen($this->estadoOrigen);
         $this->estadoDestino = mb_substr(trim($this->estadoDestino), 0, 255);
         $this->categoriasSeleccionadas = $this->ids($this->categoriasSeleccionadas);
-        $this->agenciasSeleccionadas = $this->ids($this->agenciasSeleccionadas);
+        $this->agenciasSeleccionadas = TiendaAgencia::id() === null ? $this->ids($this->agenciasSeleccionadas) : [];
         $this->destinosSeleccionados = $this->ids($this->destinosSeleccionados);
     }
 

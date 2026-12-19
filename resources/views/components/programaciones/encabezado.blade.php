@@ -9,7 +9,7 @@
 
         <p>{{ $paquete['categoria_nombre'] }} · {{ $programacion['destino'] }}</p>
         <h1>{{ $programacion['nombre'] }} <span>· {{ $paquete['nombre'] }}</span></h1>
-        <a href="{{ route('resultados', ['agencia' => $programacion['agencia_id']]) }}" wire:navigate>{{ $programacion['agencia'] }} ↗</a>
+        <a href="{{ route('resultados', \App\Support\TiendaAgencia::id() === null ? ['agencia' => $programacion['agencia_id']] : []) }}" wire:navigate>{{ $programacion['agencia'] }} ↗</a>
 
     </div>
 

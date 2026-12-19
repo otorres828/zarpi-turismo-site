@@ -1,6 +1,8 @@
 {{-- DESTINOS — Carrusel compartido por Zarpi y los homes de agencias. --}}
 @props(['destinos' => [], 'filtros' => []])
 
+@use('App\Support\TiendaAgencia')
+
 <section id="destinos" class="home-destinations" aria-labelledby="destinos-title">
 
     <div class="home-container">
@@ -13,7 +15,7 @@
 
             </div>
 
-            <a class="home-text-link" href="{{ $filtros ? route('resultados', $filtros) : route('destinos.index').'#explorar-por-estado' }}" wire:navigate>
+            <a class="home-text-link" href="{{ $filtros || TiendaAgencia::id() !== null ? route('resultados', $filtros) : route('destinos.index').'#explorar-por-estado' }}" wire:navigate>
                 Ver más <span aria-hidden="true">→</span>
             </a>
 

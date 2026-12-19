@@ -16,7 +16,7 @@
 
             <p>{{ $programacion['destino'] }} · {{ $programacion['fecha'] }}</p>
             <h1>{{ $programacion['nombre'] }}</h1>
-            <a href="{{ route('resultados', ['agencia' => $programacion['agencia_id']]) }}" wire:navigate>{{ $programacion['agencia'] }} ↗</a>
+            <a href="{{ route('resultados', \App\Support\TiendaAgencia::id() === null ? ['agencia' => $programacion['agencia_id']] : []) }}" wire:navigate>{{ $programacion['agencia'] }} ↗</a>
 
         </div>
 

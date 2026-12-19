@@ -36,7 +36,7 @@
 
                 <x-reservas.enlace-navegacion />
 
-                <a href="{{ request()->routeIs('home', 'agencias.show') ? '#proximos-viajes' : route('resultados', ['agencia' => [$agencia['id']]]) }}">Próximas salidas</a>
+                <a href="{{ request()->routeIs('home', 'agencias.show') ? '#proximos-viajes' : route('resultados') }}">Próximas salidas</a>
 
             </nav>
 

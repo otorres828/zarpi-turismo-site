@@ -456,7 +456,12 @@ class TiendaAgenciaTest extends TestCase
 
     public function test_parametro_agencia_no_elude_el_dominio(): void
     {
-        $this->get('http://beachcamp.zarpitravel.com/resultados?agencia[]=2')->assertOk()->assertDontSee('Salida Montaña')->assertDontSee('class="offer-card"', false);
+        $pagina = $this->get('http://beachcamp.zarpitravel.com/resultados?agencia[]=2')->assertOk()
+            ->assertSee('Salida BeachCamp')->assertDontSee('Salida Montaña');
+        $this->assertSame([], $this->datosResultados($pagina)['agenciasSeleccionadas'][0]);
+
+        $this->get('http://localhost/resultados?agencia[]=2')->assertOk()
+            ->assertSee('Salida Montaña')->assertDontSee('Salida BeachCamp');
     }
 
     public function test_filtros_siguen_operando_en_la_tienda(): void
@@ -976,14 +981,21 @@ class TiendaAgenciaTest extends TestCase
             ['programacion_id' => 202, 'puntuacion' => 4],
         ]);
         foreach (['http://localhost/agencias/beachcamp', 'http://beachcamp.zarpitravel.com/'] as $url) {
-            $this->get($url)->assertOk()
+            $pagina = $this->get($url)->assertOk()
                 ->assertSee('id="destinos-carrusel"', false)
                 ->assertSee('Ver destinos siguientes')
                 ->assertSee('Lugares que se quedan contigo.')
                 ->assertSee('id="destino-1"', false)
                 ->assertDontSee('id="destino-2"', false)
-                ->assertSee('agencia%5B0%5D=1&amp;destino%5B0%5D=1', false)
                 ->assertDontSee('class="home-destination-grid"', false);
+
+            if ($url === 'http://beachcamp.zarpitravel.com/') {
+                $pagina->assertSee('/resultados?destino%5B0%5D=1', false)
+                    ->assertDontSee('/resultados?agencia', false);
+                $this->assertSame(2, substr_count($pagina->getContent(), 'class="home-text-link" href="http://beachcamp.zarpitravel.com/resultados"'));
+            } else {
+                $pagina->assertSee('/resultados?agencia%5B0%5D=1&amp;destino%5B0%5D=1', false);
+            }
         }
         $this->get('http://localhost/')->assertOk()->assertSee('id="destinos-carrusel"', false);
     }
@@ -1361,10 +1373,12 @@ class TiendaAgenciaTest extends TestCase
         $response = $this->update($page, [['method' => 'opcionesBorrador', 'params' => [[2], [2]]]])->assertOk();
         $opciones = $response->json('components.0.effects.returns.0');
         $this->assertEquals([1], array_column($opciones['agencias'], 'id'));
-        $this->assertSame([], $opciones['destinos']);
+        $this->assertEquals([3], array_column($opciones['destinos'], 'id'));
         $response = $this->update($response, [['method' => 'aplicarFiltros', 'params' => [[
             'categoriasSeleccionadas' => [2], 'agenciasSeleccionadas' => [2],
         ]]]])->assertOk();
-        $this->assertSame(0, $this->datosResultados($response)['totalResultados']);
+        $datos = $this->datosResultados($response);
+        $this->assertSame([], $datos['agenciasSeleccionadas'][0]);
+        $this->assertSame(1, $datos['totalResultados']);
     }
 }

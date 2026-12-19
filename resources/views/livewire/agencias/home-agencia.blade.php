@@ -11,6 +11,8 @@
     - <x-home.destinos-carrusel />: Carrusel y tarjetas compartidos con el home general.
     - <x-home.valoraciones />: Las diez opiniones de mayor puntuación de la agencia.
 --}}
+@use('App\Support\TiendaAgencia')
+
 @section('title', $agencia['nombre'] ?? 'Agencia de viajes')
 
 <div class="zarpi-home home-agency-page" x-data="homeTurismo">
@@ -20,6 +22,8 @@
         <x-home.estado-carga :mensaje="$errorCarga" />
 
         @if ($agencia && !$errorCarga)
+
+            @php($filtrosAgencia = TiendaAgencia::id() === null ? ['agencia' => [$agencia_id]] : [])
 
             <x-home.hero
                 :agencia="$agencia"
@@ -31,14 +35,14 @@
                 id="proximos-viajes"
                 titulo="Próximas salidas."
                 :filtrar="true"
-                :filtros="['agencia' => [$agencia['id']]]"
+                :filtros="$filtrosAgencia"
             />
 
             <x-home.banner-destacado :destacado="$destacado" />
 
             <x-home.destinos-carrusel
                 :destinos="$destinos"
-                :filtros="['agencia' => [$agencia_id]]"
+                :filtros="$filtrosAgencia"
             />
 
             <x-home.valoraciones :valoraciones="$valoraciones" />
