@@ -2,16 +2,16 @@
     FILTROS MÓVILES DEL CATÁLOGO
     Abre un diálogo desde el contador y envía el borrador al confirmar la selección.
 --}}
-@props(['destinos', 'agencias', 'categorias'])
+@props(['origenes', 'destinos', 'agencias', 'categorias'])
 
 <div
     class="catalog-filter-mobile"
     x-data="{
         vacios() {
-            return { categoriasSeleccionadas: [], agenciasSeleccionadas: [], destinosSeleccionados: [], mes: '', precioHasta: '', busqueda: '' };
+            return { origenesSeleccionados: [], categoriasSeleccionadas: [], agenciasSeleccionadas: [], destinosSeleccionados: [], mes: '', precioHasta: '', busqueda: '' };
         },
         borrador: {},
-        opciones: { categorias: [], agencias: [], destinos: [] },
+        opciones: { origenes: [], categorias: [], agencias: [], destinos: [] },
         cargando: false,
         aplicando: false,
         errorOpciones: '',
@@ -28,6 +28,7 @@
             }
             this.borrador = filtros;
             this.opciones = {
+                origenes: Object.values(this.$wire.$get('origenes') ?? {}),
                 categorias: Object.values(this.$wire.$get('categorias') ?? {}),
                 agencias: Object.values(this.$wire.$get('agencias') ?? {}),
                 destinos: Object.values(this.$wire.$get('destinos') ?? {})
@@ -36,7 +37,7 @@
             this.$refs.campos.scrollTop = 0;
         },
         cambiarNivel(campo) {
-            if (campo === 'categoriasSeleccionadas') {
+            if (campo === 'origenesSeleccionados' || campo === 'categoriasSeleccionadas') {
                 this.borrador.agenciasSeleccionadas = [];
                 this.borrador.destinosSeleccionados = [];
                 this.opciones.agencias = [];
@@ -51,7 +52,7 @@
             this.cargando = true;
             this.errorOpciones = '';
             try {
-                const opciones = await this.$wire.opcionesBorrador(this.borrador.categoriasSeleccionadas, this.borrador.agenciasSeleccionadas);
+                const opciones = await this.$wire.opcionesBorrador(this.borrador.categoriasSeleccionadas, this.borrador.agenciasSeleccionadas, this.borrador.origenesSeleccionados);
                 if (solicitud !== this.solicitud) return;
                 this.opciones = opciones;
                 this.errorOpciones = opciones.error ?? '';
@@ -99,7 +100,7 @@
             <div class="home-filter-fields" x-ref="campos">
                 <p class="home-filter-list-empty" role="status" x-show="cargando" x-cloak>Actualizando opciones…</p>
                 <p class="home-filter-list-error" role="alert" x-show="errorOpciones" x-text="errorOpciones" x-cloak></p>
-                <x-results.campos-catalogo :destinos="$destinos" :agencias="$agencias" :categorias="$categorias" :movil="true" />
+                <x-results.campos-catalogo :origenes="$origenes" :destinos="$destinos" :agencias="$agencias" :categorias="$categorias" :movil="true" />
             </div>
 
             <footer class="catalog-filter-actions">

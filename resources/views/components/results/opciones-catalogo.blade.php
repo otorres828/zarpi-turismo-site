@@ -23,7 +23,7 @@
                     <span x-text="opcion.nombre"></span>
                 </label>
             </template>
-            <p class="home-filter-list-empty" x-show="opciones.{{ $grupo }}.length === 0">No hay {{ mb_strtolower($etiqueta) }} disponibles.</p>
+            <p class="home-filter-list-empty" x-show="opciones.{{ $grupo }}.length === 0">{{ $grupo === 'origenes' ? 'No hay orígenes disponibles.' : 'No hay '.mb_strtolower($etiqueta).' disponibles.' }}</p>
             @if ($buscable)
                 <p class="home-filter-list-empty" x-show="opciones.{{ $grupo }}.length > 0 && !opciones.{{ $grupo }}.some(opcion => coincide(opcion.nombre))">Sin coincidencias.</p>
             @endif
@@ -31,11 +31,11 @@
             @forelse ($opciones as $opcion)
                 <label wire:key="opcion-{{ $modelo }}-{{ $opcion['id'] }}" x-show="coincide(@js($opcion['nombre']))">
                     <input type="checkbox" value="{{ $opcion['id'] }}" wire:model.live="{{ $modelo }}"
-                        wire:loading.attr="disabled" wire:target="categoriasSeleccionadas,agenciasSeleccionadas">
+                        wire:loading.attr="disabled" wire:target="origenesSeleccionados,categoriasSeleccionadas,agenciasSeleccionadas">
                     <span>{{ $opcion['nombre'] }}</span>
                 </label>
             @empty
-                <p class="home-filter-list-empty">No hay {{ mb_strtolower($etiqueta) }} disponibles.</p>
+                <p class="home-filter-list-empty">{{ $grupo === 'origenes' ? 'No hay orígenes disponibles.' : 'No hay '.mb_strtolower($etiqueta).' disponibles.' }}</p>
             @endforelse
             @if ($buscable && $opciones)
                 <p class="home-filter-list-empty" x-show="!@js(array_column($opciones, 'nombre')).some(nombre => coincide(nombre))" x-cloak>Sin coincidencias.</p>

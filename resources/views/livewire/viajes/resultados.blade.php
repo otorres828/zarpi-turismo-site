@@ -20,10 +20,11 @@
             <div class="home-results-layout">
 
                 <x-results.filtros-catalogo
+                    :origenes="$origenes"
                     :destinos="$destinos"
                     :agencias="$agencias"
                     :categorias="$categorias"
-                    :selecciones="['destinosSeleccionados' => $destinosSeleccionados, 'agenciasSeleccionadas' => $agenciasSeleccionadas, 'categoriasSeleccionadas' => $categoriasSeleccionadas]"
+                    :selecciones="['origenesSeleccionados' => $origenesSeleccionados, 'destinosSeleccionados' => $destinosSeleccionados, 'agenciasSeleccionadas' => $agenciasSeleccionadas, 'categoriasSeleccionadas' => $categoriasSeleccionadas]"
                 />
 
                 <section class="home-results-content" aria-labelledby="home-results-title">
@@ -35,7 +36,7 @@
                                 <strong>0</strong> resultados
                             @endif
                         </p>
-                        <x-results.filtros-catalogo-movil :destinos="$destinos" :agencias="$agencias" :categorias="$categorias" />
+                        <x-results.filtros-catalogo-movil :origenes="$origenes" :destinos="$destinos" :agencias="$agencias" :categorias="$categorias" />
                         <span>Venezuela <span class="material-symbols-outlined" aria-hidden="true">location_on</span></span>
                     </div>
 

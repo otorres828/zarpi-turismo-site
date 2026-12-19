@@ -3,6 +3,7 @@
     Comparte opciones entre la barra de escritorio y el borrador móvil.
 --}}
 @props([
+    'origenes',
     'destinos',
     'agencias',
     'categorias',
@@ -25,11 +26,12 @@
     
     {{-- Los niveles se presentan en el mismo orden que sus dependencias. --}}
     @foreach ([
+        ['origenes', 'Origen', 'origenesSeleccionados', $origenes, true],
         ['categorias', 'Categorías', 'categoriasSeleccionadas', $categorias, false],
         ['agencias', 'Agencias', 'agenciasSeleccionadas', $agencias, true],
         ['destinos', 'Destinos', 'destinosSeleccionados', $destinos, true],
     ] as [$grupo, $etiqueta, $modelo, $opciones, $buscable])
-        @continue($grupo === 'agencias' && TiendaAgencia::id() !== null)
+        @continue(in_array($grupo, ['origenes', 'agencias'], true) && TiendaAgencia::id() !== null)
         <details class="home-filter-accordion" wire:key="filtro-{{ $contexto }}-{{ $modelo }}" wire:ignore.self
             @if ($grupo === 'categorias' || !empty($selecciones[$modelo])) open @endif>
             <summary>{{ $etiqueta }}</summary>
