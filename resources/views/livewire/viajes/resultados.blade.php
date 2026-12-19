@@ -6,17 +6,28 @@
 @section('title', $titulo.' | Zarpi Travel')
 
 <div class="zarpi-home">
+
     <main class="home-results">
+
         <div class="home-container">
+
             <header class="home-results-heading">
-                <p class="home-eyebrow">ENCUENTRA TU PRÓXIMA EXPERIENCIA</p>
+                
+                <p class="home-eyebrow">
+                    ENCUENTRA TU PRÓXIMA EXPERIENCIA
+                </p>
+
                 <h1>{{ $titulo }}</h1>
+
                 <p>Elige una categoría, agencia o destino y afina por fecha o precio.</p>
+
             </header>
+
 
             @if ($errorCatalogo)
                 <p role="status">{{ $errorCatalogo }}</p>
             @else
+
             <div class="home-results-layout">
 
                 <x-results.filtros-catalogo
@@ -109,5 +120,5 @@
         </div>
 
     </main>
-    
+
 </div>
