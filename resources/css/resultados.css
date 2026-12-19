@@ -16,6 +16,7 @@
 .zarpi-home .home-filter-label { display: block; margin: 16px 0 6px; }
 .zarpi-home .home-results-filters select, .zarpi-home .catalog-filter-mobile select, .zarpi-home .home-filter-search, .zarpi-home .home-filter-price { width: 100%; min-height: 42px; padding: 0 12px; border: 1px solid #dce5ef; border-radius: 9px; background: #fff; color: #091c3b; font: inherit; font-size: 13px; }
 .zarpi-home .home-filter-accordion { grid-column: 1 / -1; border-bottom: 1px solid #dfe8f3; }
+.zarpi-home select[id^="filtro-estado-destino"] + .home-filter-accordion { padding-top: 8px; }
 .zarpi-home .home-filter-accordion summary { display: flex; align-items: center; justify-content: space-between; min-height: 44px; color: #091c3b; font-weight: 700; cursor: pointer; list-style: none; }
 .zarpi-home .home-filter-accordion summary::-webkit-details-marker { display: none; }
 .zarpi-home .home-filter-accordion summary::after { content: "+"; color: #ff6f00; font-size: 20px; }
