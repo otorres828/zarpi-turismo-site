@@ -36,14 +36,20 @@
             <span class="material-symbols-outlined" aria-hidden="true">link</span>
             <span role="status" x-text="copiado ? 'Enlace copiado' : 'Copiar enlace'">Copiar enlace</span>
         </button>
+
         <label x-show="manual" class="package-share-manual">Copia este enlace
+
             <input x-ref="enlace" type="url" value="{{ $url }}" readonly>
+
         </label>
+
         @foreach ($canales as [$nombre, $icono, $destino])
+
             <a href="{{ $destino }}" @if ($nombre !== 'Correo') target="_blank" rel="noopener noreferrer" @endif>
                 <span class="{{ in_array($nombre, ['Facebook', 'X']) ? 'package-share-brand' : 'material-symbols-outlined' }}" aria-hidden="true">{{ $icono }}</span>
                 {{ $nombre }}
             </a>
+
         @endforeach
 
     </div>

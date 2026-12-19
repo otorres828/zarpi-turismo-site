@@ -175,6 +175,7 @@
                     <p class="text-[#637f88] dark:text-gray-400 mb-6">
                         Encuentra direcciones, horarios y números de contacto de todos los terminales terrestres a nivel nacional (La Bandera, Oriente, Valencia, San Cristóbal).
                     </p>
+
                     <button class="bg-primary text-white font-bold py-3 px-8 rounded-xl hover:shadow-lg transition-all">
                         Ver Terminales
                     </button>

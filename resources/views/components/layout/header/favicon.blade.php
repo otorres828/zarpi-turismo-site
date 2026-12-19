@@ -2,7 +2,11 @@
 @php($favicon = \App\Support\TiendaAgencia::datos()['favicon_url'] ?? null)
 
 @if ($favicon)
+
     <link rel="icon" href="{{ $favicon }}">
+
 @else
+
     <link rel="icon" href="{{ asset('favicon.ico') }}" sizes="64x64">
+
 @endif

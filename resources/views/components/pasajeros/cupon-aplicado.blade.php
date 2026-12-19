@@ -16,5 +16,7 @@
 </button>
 
 @error('codigoCupon')
+
     <span class="mt-2 block text-xs text-red-600" role="alert">{{ $message }}</span>
+
 @enderror

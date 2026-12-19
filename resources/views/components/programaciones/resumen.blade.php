@@ -22,6 +22,7 @@
                 :usd="$paquete['precio']"
                 :$cambio
             />
+
             <span>por paquete</span>
 
         </div>
@@ -33,7 +34,9 @@
     <div class="program-cart-body">
 
         @if (! $ventasWeb)
+
             <p class="cart-notice">Ventas web no disponibles para esta salida.</p>
+
         @else
 
             <form
@@ -53,6 +56,7 @@
                         x-on:click="$wire.$set('cantidad', Math.max(1, cantidad - 1), false)"
                         x-bind:disabled="cantidad <= 1 || maximo === 0"
                     >−</button>
+
                     <input
                         id="cantidad-paquetes"
                         type="number"
@@ -63,6 +67,7 @@
                         wire:model="cantidad"
                         @disabled($maximoPaquetes === 0)
                     >
+
                     <button
                         type="button"
                         aria-label="Aumentar cantidad"
@@ -74,22 +79,35 @@
 
                 <p class="cart-inventory">
                     <span>{{ trans_choice('1 cupo disponible|:count cupos disponibles', (int) $cuposDisponibles) }}</span>
+
                     @if ($personasSeleccionadas)
+
                         <span>{{ $personasSeleccionadas }} en tu selección</span>
+
                     @endif
+
                 </p>
+
                 @if ($maximoPaquetes === 0)
+
                     <p class="cart-notice">
                         {{ ($carrito[$paquete['id']]['cantidad'] ?? 0) === 99 ? 'Alcanzaste el máximo de este paquete.' : 'No hay cupos suficientes para agregar este paquete.' }}
                     </p>
+
                 @else
+
                     <p class="cart-notice" x-cloak x-show="cantidad > maximo">
                         {{ trans_choice('Puedes añadir hasta 1 paquete.|Puedes añadir hasta :count paquetes.', $maximoPaquetes) }}
                     </p>
+
                 @endif
+
                 @error('cantidad')
+
                     <p role="alert">{{ $message }}</p>
+
                 @enderror
+
                 <button
                     type="submit"
                     class="home-button package-add"
@@ -102,24 +120,30 @@
             </form>
 
             <p class="cart-status" role="status">{{ $mensajeSeleccion }}</p>
+
             @if ($carrito)
 
                 <section class="cart-group" aria-labelledby="titulo-paquetes-seleccionados">
 
                     <h3 id="titulo-paquetes-seleccionados">Tu selección</h3>
                     <ul>
+
                         @foreach ($carrito as $clave => $linea)
+
                             <x-programaciones.linea-seleccion
                                 :$clave
                                 :$linea
                                 :$cambio
                             />
+
                         @endforeach
+
                     </ul>
 
                     <div class="cart-total">
 
                         <span>Subtotal</span>
+
                         <x-programaciones.precio
                             :usd="bcdiv($totalCentavos, 100, 2)"
                             :$cambio
@@ -130,14 +154,21 @@
                 </section>
 
             @endif
+
         @endif
 
         <p class="cart-exchange">
+
             @if ($cambio !== null)
+
                 Tasa {{ $referenciaCambio }} · 1 USD = Bs. {{ number_format((float) $cambio, 2, ',', '.') }}
+
             @else
+
                 Equivalente en bolívares no disponible.
+
             @endif
+
         </p>
 
     </div>

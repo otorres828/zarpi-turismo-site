@@ -54,6 +54,7 @@
                 <div class="flex-1 space-y-4">
 
 @foreach($articles as $item)
+
 <a href="{{ '/ayuda/articulo/' . $item['id'] . '' }}" class="block group p-6 bg-white dark:bg-gray-800 rounded-2xl border border-gray-100 dark:border-gray-700 hover:border-primary/50 transition-all cursor-pointer shadow-sm">
 
                             <div class="flex justify-between items-start gap-4">
@@ -76,6 +77,7 @@
                             </div>
 
                         </a>
+
 @endforeach
 
                 </div>
@@ -117,6 +119,7 @@
                                 <span class="material-symbols-outlined text-lg">chat_bubble</span>
                                 Chat en Vivo
                             </button>
+
                             <button class="w-full bg-white dark:bg-gray-700 text-primary dark:text-white border border-primary/30 font-bold py-3 rounded-xl flex items-center justify-center gap-2 hover:bg-gray-50 dark:hover:bg-gray-600 transition-all text-sm">
                                 <span class="material-symbols-outlined text-lg">mail</span>
                                 Enviar Correo

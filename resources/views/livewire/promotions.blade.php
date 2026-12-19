@@ -27,6 +27,7 @@
             <button x-on:click="document.getElementById('ofertas').scrollIntoView({behavior: 'smooth'})" class="bg-primary text-[#111718] px-8 py-3.5 rounded-xl font-bold text-lg hover:shadow-lg hover:shadow-primary/30 transition-all">
               Ver Ofertas de Hoy
             </button>
+
             <button wire:click="go('/ayuda')" class="bg-white/10 backdrop-blur-md text-white border border-white/20 px-8 py-3.5 rounded-xl font-bold text-lg hover:bg-white/20 transition-all">
               Cómo funciona
             </button>
@@ -138,6 +139,7 @@
                 </div>
 
                 <p class="text-sm font-medium text-gray-500 mb-6">{{ $promo['ves'] }}</p>
+
                 <button wire:click="go('/')" class="w-full bg-primary hover:bg-primary/90 text-[#111718] py-3.5 rounded-2xl font-bold transition-all transform hover:-translate-y-1">
                   Reservar Ahora
                 </button>

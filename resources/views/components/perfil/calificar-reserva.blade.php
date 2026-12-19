@@ -19,8 +19,11 @@
                 <div>
 
                     <h2 id="calificacion-titulo" tabindex="-1" autofocus>¿Cómo estuvo tu viaje?</h2>
+
                     @if ($viaje)
+
                         <p>{{ $viaje }}</p>
+
                     @endif
 
                 </div>
@@ -49,10 +52,12 @@
                         campo="comentarioGeneral"
                         etiqueta="Comentario general"
                     />
+
                     <x-perfil.calificacion-comentario
                         campo="incomodidades"
                         etiqueta="Incomodidades"
                     />
+
                     <x-perfil.calificacion-comentario
                         campo="mejoras"
                         etiqueta="Qué podemos mejorar"
@@ -61,7 +66,9 @@
                 </div>
 
                 @error('guias')
+
                     <p role="alert" class="calificacion-error">{{ $message }}</p>
+
                 @enderror
 
                 @if ($guias->isNotEmpty())
@@ -72,10 +79,12 @@
                         <p>Puedes dejar una opinión sobre cada guía.</p>
 
                         @foreach ($guias as $guia)
+
                             <x-perfil.calificacion-guia
                                 :$guia
                                 wire:key="calificacion-guia-{{ $guia->id }}"
                             />
+
                         @endforeach
 
                     </section>
@@ -87,6 +96,7 @@
             <footer class="calificacion-acciones">
 
                 <button type="button" class="calificacion-secundario" x-on:click="$refs.calificacion.close()">Cerrar</button>
+
                 <button type="submit" class="home-button home-button-small" wire:loading.attr="disabled" wire:target="guardarCalificacion">
                     Enviar calificación
                 </button>

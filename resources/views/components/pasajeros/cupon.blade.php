@@ -43,7 +43,9 @@
     </div>
 
     @error('codigoCupon')
+
         <p id="{{ $identificador }}-estado" class="mt-2 text-xs text-red-600" role="alert">{{ $message }}</p>
+
     @enderror
 
 

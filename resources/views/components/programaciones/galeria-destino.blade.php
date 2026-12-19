@@ -6,8 +6,10 @@
     <header class="program-banner">
 
         @foreach ($programacion['galeria'] as $foto)
+
             <img src="{{ asset($foto['imagen']) }}" alt="{{ $foto['alt'] }}"
                 x-show="foto === {{ $loop->index }}" @unless ($loop->first) style="display: none" @endunless>
+
         @endforeach
 
         <div>
@@ -27,17 +29,23 @@
             <div class="gallery-credits">
 
                 @foreach ($programacion['galeria'] as $foto)
+
                     @isset($foto['autor'])
+
                         <small x-show="foto === {{ $loop->index }}" @unless ($loop->first) style="display:none" @endunless>
                             Foto de <a href="{{ $foto['fuente'] }}">{{ $foto['autor'] }}</a> · <a href="{{ $foto['licencia_url'] }}">{{ $foto['licencia'] }}</a>
                         </small>
+
                     @endisset
+
                 @endforeach
 
             </div>
 
             <button type="button" aria-label="Foto anterior" @click="foto = (foto + {{ count($programacion['galeria']) - 1 }}) % {{ count($programacion['galeria']) }}">‹</button>
+
             <span aria-live="polite"><span x-text="foto + 1">1</span> / {{ count($programacion['galeria']) }}</span>
+
             <button type="button" aria-label="Foto siguiente" @click="foto = (foto + 1) % {{ count($programacion['galeria']) }}">›</button>
 
         </div>

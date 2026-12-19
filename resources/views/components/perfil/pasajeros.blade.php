@@ -4,10 +4,15 @@
 <section class="viajero-panel">
 
     <h2>Pasajeros ({{ count($pasajeros) }})</h2>
+
     @if ($pendiente)
+
         <p>La agencia está revisando el pago. Los códigos QR estarán disponibles cuando confirme la compra.</p>
+
     @endif
+
     @forelse ($pasajeros as $pasajero)
+
         @php
             $nombre = trim(($pasajero['nombre'] ?? '').' '.($pasajero['apellido'] ?? ''));
             $unidad = $unidades->get($pasajero['reserva_paquete_id']);
@@ -19,9 +24,13 @@
             <div>
 
                 <h3>{{ $nombre ?: 'Pasajero' }}</h3>
+
                 @if ($unidad)
+
                     <p>Paquete #{{ $unidad->numero }} · {{ $contenidos->get($unidad->programacion_paquete_id)['nombre'] ?? 'Paquete contratado' }}</p>
+
                 @endif
+
                 <dl class="comprobante-campos">
 
                     <div>
@@ -39,6 +48,7 @@
                         </div>
 
                     @endif
+
                     @if ($qr)
 
                         <div>
@@ -48,18 +58,23 @@
                         </div>
 
                     @endif
+
                 </dl>
 
             </div>
 
             @if ($qr)
+
                 <img class="comprobante-qr" src="{{ $qr }}" width="144" height="144" alt="Boleto QR de {{ $nombre }}">
+
             @endif
 
         </article>
 
     @empty
+
         <p>Aún no hay pasajeros registrados.</p>
+
     @endforelse
 
 </section>

@@ -23,7 +23,9 @@
                 <button type="button" class="home-carousel-arrow" @click="desplazarCarrusel('carouselValoraciones', -1)" aria-label="Ver valoraciones anteriores" aria-controls="valoraciones-carrusel"><span class="material-symbols-outlined" aria-hidden="true">chevron_left</span></button>
 
                 <ul id="valoraciones-carrusel" class="home-reviews-carousel" x-ref="carouselValoraciones" tabindex="0">
+
                     @foreach ($valoraciones as $valoracion)
+
                         <li class="home-review" wire:key="valoracion-{{ $valoracion['id'] }}">
 
                             <div class="home-review-top">
@@ -34,9 +36,13 @@
                             </div>
 
                             @if (filled($valoracion['comentario']))
+
                                 <blockquote>{{ $valoracion['comentario'] }}</blockquote>
+
                             @else
+
                                 <p class="home-review-no-comment">Este viajero dejó una puntuación sin comentario.</p>
+
                             @endif
 
                             <div class="home-review-author">
@@ -53,7 +59,9 @@
                             </div>
 
                         </li>
+
                     @endforeach
+
                 </ul>
 
                 <button type="button" class="home-carousel-arrow" @click="desplazarCarrusel('carouselValoraciones', 1)" aria-label="Ver valoraciones siguientes" aria-controls="valoraciones-carrusel"><span class="material-symbols-outlined" aria-hidden="true">chevron_right</span></button>

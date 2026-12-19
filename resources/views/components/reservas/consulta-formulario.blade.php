@@ -34,6 +34,7 @@
                 <span class="pointer-events-none absolute inset-y-0 left-0 flex items-center pl-4 text-slate-400">
                     <span class="material-symbols-outlined text-[20px]" aria-hidden="true">confirmation_number</span>
                 </span>
+
                 <input
                     id="consulta-localizador"
                     type="text"
@@ -67,24 +68,30 @@
         </div>
 
         @error('codigoReferencia')
+
             <p id="consulta-localizador-error" class="mt-2 flex items-center gap-1.5 text-sm font-medium text-red-700" role="alert">
                 <span class="material-symbols-outlined text-[17px]" aria-hidden="true">error</span>
                 {{ $message }}
             </p>
+
         @else
+
             <p id="consulta-localizador-ayuda" class="mt-2 flex items-center gap-1.5 text-xs text-slate-600">
                 <span class="material-symbols-outlined text-[15px]" aria-hidden="true">info</span>
                 Encontrarás el localizador en la confirmación de tu compra.
             </p>
+
         @enderror
 
     </form>
 
     @if ($errorConsulta !== '')
+
         <p class="mt-5 flex items-start gap-3 rounded-2xl border border-red-100 bg-red-50 p-4 text-sm text-red-800" role="alert">
             <span class="material-symbols-outlined text-[20px]" aria-hidden="true">error</span>
             {{ $errorConsulta }}
         </p>
+
     @endif
 
 </section>

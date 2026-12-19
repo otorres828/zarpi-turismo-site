@@ -10,18 +10,24 @@
     />
 
     @if (isset($programacion['cupos_disponibles']))
+
         @php($cuposDisponibles = (int) $programacion['cupos_disponibles'])
         <h3>Cupos disponibles</h3>
         <span @class(['package-availability', 'package-availability--empty' => $cuposDisponibles === 0])>
             {{ trans_choice('{0} Sin cupos disponibles|{1} 1 cupo disponible|[2,*] :count cupos disponibles', $cuposDisponibles) }}
         </span>
+
     @endif
 
     @foreach (['encuentro' => 'Punto de encuentro', 'instrucciones' => 'Indicaciones'] as $campo => $etiqueta)
+
         @if (isset($programacion[$campo]))
+
             <h3>{{ $etiqueta }}</h3>
             <p>{{ $programacion[$campo] }}</p>
+
         @endif
+
     @endforeach
 
 </section>

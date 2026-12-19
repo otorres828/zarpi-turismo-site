@@ -21,6 +21,7 @@
         <div>
 
             <label for="guia-sentimiento-{{ $guia->id }}" class="calificacion-etiqueta">Tipo de opinión</label>
+
             <select id="guia-sentimiento-{{ $guia->id }}" wire:model="{{ $campo }}.sentimiento" class="calificacion-campo"
                 @error($campo.'.sentimiento') aria-invalid="true" @enderror>
                 <option value="">Selecciona una opción</option>
@@ -29,7 +30,9 @@
             </select>
 
             @error($campo.'.sentimiento')
+
                 <p role="alert" class="calificacion-error">{{ $message }}</p>
+
             @enderror
 
         </div>

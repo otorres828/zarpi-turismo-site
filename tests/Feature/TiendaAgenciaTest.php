@@ -1237,12 +1237,22 @@ class TiendaAgenciaTest extends TestCase
         $this->assertSame('1', $this->datosResultados($anterior)['estadoOrigen']);
         $this->assertSame(1, $this->datosResultados($anterior)['totalResultados']);
 
-        $cambioOrigen = $this->update($pagina, [], ['estadoOrigen' => '2'], 'localhost')->assertOk();
-        $this->assertSame('Bolívar', $this->datosResultados($cambioOrigen)['estadoDestino']);
-        $this->assertSame(0, $this->datosResultados($cambioOrigen)['totalResultados']);
+        $this->assertSame(['Bolívar'], $datos['estadosDestino'][0]);
 
-        $borrador = $this->update($pagina, [['method' => 'opcionesBorrador', 'params' => [[], [], '2', 'Distrito Capital']]], [], 'localhost')->assertOk();
-        $this->assertEquals([2], array_column($borrador->json('components.0.effects.returns.0.destinos'), 'id'));
+        $cambioOrigen = $this->update($pagina, [], ['estadoOrigen' => '2'], 'localhost')->assertOk();
+        $this->assertSame('', $this->datosResultados($cambioOrigen)['estadoDestino']);
+        $this->assertSame(['Distrito Capital'], $this->datosResultados($cambioOrigen)['estadosDestino'][0]);
+        $this->assertSame(1, $this->datosResultados($cambioOrigen)['totalResultados']);
+
+        $origenCualquiera = $this->update($pagina, [], ['estadoOrigen' => ''], 'localhost')->assertOk();
+        $this->assertSame('Bolívar', $this->datosResultados($origenCualquiera)['estadoDestino']);
+        $this->assertSame(['Bolívar', 'Distrito Capital'], $this->datosResultados($origenCualquiera)['estadosDestino'][0]);
+
+        $borrador = $this->update($pagina, [['method' => 'opcionesBorrador', 'params' => [[], [], '2', 'Bolívar', true]]], [], 'localhost')->assertOk();
+        $opcionesBorrador = $borrador->json('components.0.effects.returns.0');
+        $this->assertSame(['Distrito Capital'], $opcionesBorrador['estadosDestino']);
+        $this->assertSame('', $opcionesBorrador['estadoDestino']);
+        $this->assertEquals([2], array_column($opcionesBorrador['destinos'], 'id'));
         $this->assertSame('Bolívar', $this->datosResultados($borrador)['estadoDestino']);
 
         $aplicado = $this->update($borrador, [['method' => 'aplicarFiltros', 'params' => [[

@@ -27,13 +27,18 @@
                 class="flex size-16 shrink-0 items-center justify-center rounded-lg bg-gray-50 p-2 dark:bg-gray-800 dark:border dark:border-gray-700">
 
                 @if ($trip['logo'])
+
                     <img src="{{ $trip['logo'] }}" alt="{{ $trip['empresa'] }}"
                         class="w-full object-contain grayscale transition-all group-hover:grayscale-0"
                         width="64" height="64" loading="lazy" decoding="async">
+
                 @endif
+
                 @if (!$trip['logo'])
+
                     <span class="material-symbols-outlined text-3xl text-[#0091FF]"
                         aria-hidden="true"> {{ $trip['icono_transporte'] }}</span>
+
                 @endif
 
             </div>
@@ -111,9 +116,11 @@
                     <div class="mt-3 flex flex-wrap justify-center gap-3">
 
                         @foreach ($trip['amenidades'] as $amenity)
+
                             <span
                                 class="material-symbols-outlined text-lg text-slate-400 transition-colors cursor-help hover:text-[#0091FF]"
                                 title="{{ $amenity }}">{{ $amenity }}</span>
+
                         @endforeach
 
                     </div>
@@ -153,9 +160,11 @@
                 <div class="mt-3 flex flex-wrap justify-center gap-3">
 
                     @foreach ($trip['amenidades'] as $amenity)
+
                         <span
                             class="material-symbols-outlined text-lg text-slate-400 transition-colors cursor-help hover:text-[#0091FF]"
                             title="{{ $amenity }}">{{ $amenity }}</span>
+
                     @endforeach
 
                 </div>
@@ -199,6 +208,7 @@
                 </div>
 
             @endif
+
             @if ($trip['agotado'])
 
                 <div class="text-center sm:text-right w-full py-4">

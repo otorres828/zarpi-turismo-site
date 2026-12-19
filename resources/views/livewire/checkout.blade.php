@@ -9,8 +9,11 @@
           <h1 class="text-3xl md:text-4xl font-black tracking-tight">Pago Seguro</h1>
           <p class="text-[#637f88] dark:text-gray-400 text-base">Completa los datos de la reserva de {{ session('selection.origen') }} a {{ session('selection.destino') }}.</p>
           <p class="text-sm font-semibold text-primary">{{ session('selection.trip.transportLabel', 'Autobús') }} · {{ session('selection.trip.service') }}</p>
+
           @if(session('selection.trip.departureType') === 'when_full')
+
             <p class="text-sm text-amber-700 dark:text-amber-300">Salida al completar puestos. Los horarios son estimados.</p>
+
           @endif
 
         </div>
@@ -43,6 +46,7 @@
 
                       <p class="text-[10px] uppercase font-bold text-[#637f88] mb-1">Banco</p>
                       <p class="font-bold">Banesco (0134)</p>
+
                       <button type="button" x-on:click="navigator.clipboard.writeText('Banesco (0134)')" aria-label="Copiar dato" class="absolute top-2 right-2 text-primary opacity-0 group-hover:opacity-100 transition-opacity">
                         <span class="material-symbols-outlined text-sm">content_copy</span>
                       </button>
@@ -53,6 +57,7 @@
 
                       <p class="text-[10px] uppercase font-bold text-[#637f88] mb-1">Teléfono</p>
                       <p class="font-bold">0412-5551234</p>
+
                       <button type="button" x-on:click="navigator.clipboard.writeText('0412-5551234')" aria-label="Copiar dato" class="absolute top-2 right-2 text-primary opacity-0 group-hover:opacity-100 transition-opacity">
                         <span class="material-symbols-outlined text-sm">content_copy</span>
                       </button>
@@ -63,6 +68,7 @@
 
                       <p class="text-[10px] uppercase font-bold text-[#637f88] mb-1">Cédula / RIF</p>
                       <p class="font-bold">V-25.123.456</p>
+
                       <button type="button" x-on:click="navigator.clipboard.writeText('V-25.123.456')" aria-label="Copiar dato" class="absolute top-2 right-2 text-primary opacity-0 group-hover:opacity-100 transition-opacity">
                         <span class="material-symbols-outlined text-sm">content_copy</span>
                       </button>
@@ -73,6 +79,7 @@
 
                       <p class="text-[10px] uppercase font-bold text-[#637f88] mb-1">Monto a Pagar</p>
                       <p class="font-bold text-primary">{{ number_format((session('selection.trip.priceUsd', 0) + 1.5) * count(session('passengers', [])), 2) }} USD (demo)</p>
+
                       <button type="button" x-on:click="navigator.clipboard.writeText($el.parentElement.querySelector('p.font-bold').innerText)" aria-label="Copiar dato" class="absolute top-2 right-2 text-primary opacity-0 group-hover:opacity-100 transition-opacity">
                         <span class="material-symbols-outlined text-sm">content_copy</span>
                       </button>
@@ -92,6 +99,7 @@
                   <div class="relative">
 
                     <input class="w-full h-12 rounded-lg border-[#dce3e5] dark:border-[#2a3e44] bg-background-light dark:bg-background-dark focus:border-primary focus:ring-primary text-lg font-bold" wire:model="reference" maxlength="6" inputmode="numeric" placeholder="Ej: 839210" type="text">
+
                     <span class="absolute right-4 top-3 material-symbols-outlined text-[#637f88]">verified_user</span>
 
                   </div>

@@ -3,6 +3,7 @@
     - <x-pasajeros.card-local />: Ficha de cada viajero.
     - <x-pasajeros.modal />: Formulario para agregar o editar un viajero.
 --}}
+
 <x-perfil.pagina
     titulo="Mis viajeros"
     seccion="viajeros"
@@ -17,7 +18,9 @@
             <div wire:ignore>
 
                 <template x-for="viajero in viajerosLocales" x-bind:key="viajero.id">
+
                     <x-pasajeros.card-local />
+
                 </template>
 
                 <div x-show="viajerosLocales.length === 0" class="rounded-xl border border-dashed border-slate-200 bg-slate-50 px-5 py-8 text-center">

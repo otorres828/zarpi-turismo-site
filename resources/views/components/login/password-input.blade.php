@@ -7,6 +7,7 @@
     <div class="relative">
 
         <span class="material-symbols-outlined pointer-events-none absolute left-4 top-1/2 -translate-y-1/2 text-lg text-slate-400" aria-hidden="true">lock</span>
+
     <input
         {{ $attributes }}
         id="login-password"
@@ -24,7 +25,9 @@
     </div>
 
     @if ($hasError)
+
         <p id="login-password-error" class="text-xs text-red-600" role="alert">{{ $errorMessage }}</p>
+
     @endif
 
 </div>

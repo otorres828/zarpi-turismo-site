@@ -11,7 +11,7 @@
             return { estadoOrigen: '', estadoDestino: '', categoriasSeleccionadas: [], agenciasSeleccionadas: [], destinosSeleccionados: [], mes: '', precioHasta: '', busqueda: '' };
         },
         borrador: {},
-        opciones: { categorias: [], agencias: [], destinos: [] },
+        opciones: { estadosDestino: [], categorias: [], agencias: [], destinos: [] },
         cargando: false,
         aplicando: false,
         errorOpciones: '',
@@ -28,6 +28,7 @@
             }
             this.borrador = filtros;
             this.opciones = {
+                estadosDestino: Object.values(this.$wire.$get('estadosDestino') ?? {}),
                 categorias: Object.values(this.$wire.$get('categorias') ?? {}),
                 agencias: Object.values(this.$wire.$get('agencias') ?? {}),
                 destinos: Object.values(this.$wire.$get('destinos') ?? {})
@@ -44,9 +45,9 @@
                 this.borrador.destinosSeleccionados = [];
             }
             this.opciones.destinos = [];
-            this.actualizarOpciones();
+            this.actualizarOpciones(campo === 'estadoOrigen');
         },
-        async actualizarOpciones() {
+        async actualizarOpciones(ajustarEstadoDestino = false) {
             const solicitud = ++this.solicitud;
             this.cargando = true;
             this.errorOpciones = '';
@@ -55,10 +56,12 @@
                     this.borrador.categoriasSeleccionadas,
                     this.borrador.agenciasSeleccionadas,
                     this.borrador.estadoOrigen,
-                    this.borrador.estadoDestino
+                    this.borrador.estadoDestino,
+                    ajustarEstadoDestino
                 );
                 if (solicitud !== this.solicitud) return;
                 this.opciones = opciones;
+                this.borrador.estadoDestino = opciones.estadoDestino ?? this.borrador.estadoDestino;
                 this.errorOpciones = opciones.error ?? '';
             } catch (error) {
                 if (solicitud === this.solicitud) this.errorOpciones = 'No pudimos actualizar las opciones. Intenta de nuevo.';
@@ -100,6 +103,7 @@
             <header class="catalog-filter-heading">
 
                 <h2 id="titulo-filtros-movil" tabindex="-1" autofocus>Filtros</h2>
+
                 <button type="button" aria-label="Cerrar filtros" x-on:click="$refs.dialogo.close()">
                     <span aria-hidden="true">×</span>
                 </button>
@@ -110,6 +114,7 @@
 
                 <p class="home-filter-list-empty" role="status" x-show="cargando" x-cloak>Actualizando opciones…</p>
                 <p class="home-filter-list-error" role="alert" x-show="errorOpciones" x-text="errorOpciones" x-cloak></p>
+
                 <x-results.campos-catalogo
                     :$origenes
                     :$estadoOrigen
@@ -126,6 +131,7 @@
             <footer class="catalog-filter-actions">
 
                 <button type="button" x-on:click="limpiar()" :disabled="aplicando">Limpiar</button>
+
                 <button type="submit" class="home-button" :disabled="cargando || aplicando || !!errorOpciones">Aplicar filtros</button>
 
             </footer>

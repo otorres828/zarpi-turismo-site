@@ -12,8 +12,11 @@
         :desplazable="false"
     >
         <tbody>
+
             @foreach (['monto_paquete' => 'Precio de los paquetes', 'descuento_aplicado' => 'Descuento', 'tasa_servicio' => 'Tasa de servicio'] as $campo => $etiqueta)
+
                 @isset($reserva->$campo)
+
                     <tr>
                         <th scope="row">{{ $etiqueta }}</th>
                         <td><x-perfil.importe
@@ -21,8 +24,11 @@
                             :$cambio
                         /></td>
                     </tr>
+
                 @endisset
+
             @endforeach
+
         </tbody>
         <tfoot>
             <tr>
@@ -36,10 +42,12 @@
     </x-perfil.tabla-comprobante>
 
     @if ($pagos->isNotEmpty())
+
         <x-perfil.tabla-pagos
             :$pagos
             :$fuente
         />
+
     @endif
 
 </section>

@@ -3,6 +3,7 @@
 <div class="space-y-2">
 
     <label for="registro-{{ $nombre }}" class="block text-sm font-semibold">{{ $etiqueta }}</label>
+
     <input
         id="registro-{{ $nombre }}"
         name="{{ $nombre }}"
@@ -17,7 +18,9 @@
     >
 
     @error($nombre)
+
         <p id="registro-{{ $nombre }}-error" class="text-xs text-red-600" role="alert">{{ $message }}</p>
+
     @enderror
 
 </div>

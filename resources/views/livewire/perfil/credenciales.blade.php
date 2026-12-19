@@ -1,4 +1,5 @@
 {{-- Formulario Livewire para actualizar la contraseña del viajero. --}}
+
 <x-perfil.pagina
     titulo="Cambiar contraseña"
     seccion="perfil"
@@ -18,12 +19,14 @@
                 etiqueta="Contraseña actual"
                 autocomplete="current-password"
             />
+
             <x-perfil.campo-clave
                 nombre="password"
                 etiqueta="Nueva contraseña"
                 autocomplete="new-password"
                 ayuda="Usa al menos 8 caracteres, con letras y números."
             />
+
             <x-perfil.campo-clave
                 nombre="password_confirmation"
                 etiqueta="Confirmar nueva contraseña"
@@ -35,6 +38,7 @@
         <div class="cuenta-botones">
 
             <button type="submit" class="home-button home-button-small" wire:loading.attr="disabled">Actualizar contraseña</button>
+
             <a href="{{ route('perfil') }}" class="cuenta-secundario" wire:navigate>Cancelar</a>
 
         </div>

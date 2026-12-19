@@ -13,11 +13,17 @@
             <div class="home-footer-identity">
 
                 <a href="{{ route('home') }}" wire:navigate aria-label="{{ $agencia['nombre'] }}, inicio">
+
                     @if ($agencia['logo_footer_url'] ?? null)
+
                         <img src="{{ $agencia['logo_footer_url'] }}" alt="{{ $agencia['nombre'] }}" width="254" height="204" loading="lazy">
+
                     @else
+
                         <span class="home-footer-agency-name">{{ $agencia['nombre'] }}</span>
+
                     @endif
+
                 </a>
                 <p>Tu próxima experiencia comienza aquí.</p>
 
@@ -27,7 +33,9 @@
 
                 <h2>Explorar</h2>
                 <a href="{{ route('destinos.index') }}" wire:navigate>Destinos</a>
+
                 <x-reservas.enlace-navegacion />
+
                 <a href="{{ request()->routeIs('home', 'agencias.show') ? '#proximos-viajes' : route('resultados', ['agencia' => [$agencia['id']]]) }}">Próximas salidas</a>
 
             </nav>
@@ -46,10 +54,13 @@
         <div class="home-footer-base">
 
             <small>© {{ now()->year }} {{ $agencia['nombre'] }}. Todos los derechos reservados.</small>
+
             @if ($agencia['telefono_publico'] ?? null)
+
                 <a href="tel:{{ preg_replace('/[^+0-9]/', '', $agencia['telefono_publico']) }}">
                     {{ $agencia['telefono_publico'] }}
                 </a>
+
             @endif
 
         </div>

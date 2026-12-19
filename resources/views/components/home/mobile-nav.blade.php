@@ -10,7 +10,9 @@
         <span class="material-symbols-outlined" aria-hidden="true">explore</span>
         <span>Destinos</span>
     </a>
+
     <x-reservas.enlace-navegacion :icono="true" />
+
     <a href="{{ route('guia.viaje') }}" wire:navigate @if (request()->routeIs('guia.viaje')) aria-current="page" @endif>
         <span class="material-symbols-outlined" aria-hidden="true">help</span>
         <span>Ayuda</span>

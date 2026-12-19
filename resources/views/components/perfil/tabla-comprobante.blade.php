@@ -6,9 +6,13 @@
     <table {{ $attributes->class(['comprobante-tabla']) }} aria-label="{{ $etiqueta }}">
         <thead>
             <tr>
+
                 @foreach ($columnas as $columna)
+
                     <th scope="col">{{ $columna }}</th>
+
                 @endforeach
+
             </tr>
         </thead>
         {{ $slot }}

@@ -25,7 +25,9 @@
 
 
             @if ($errorCatalogo)
+
                 <p role="status">{{ $errorCatalogo }}</p>
+
             @else
 
             <div class="home-results-layout">
@@ -48,9 +50,13 @@
                         <p id="home-results-title" aria-live="polite">
 
                             @if ($totalResultados > 0)
+
                                 Mostrando <strong>{{ $inicioResultado }}–{{ $finResultado }}</strong> de {{ $totalResultados }} resultados
+
                             @else
+
                                 <strong>0</strong> resultados
+
                             @endif
 
                         </p>
@@ -88,6 +94,7 @@
                                     <span class="material-symbols-outlined" aria-hidden="true">travel_explore</span>
                                     <h2>No encontramos salidas con esos filtros</h2>
                                     <p>Prueba con otra categoría, agencia o rango de precio.</p>
+
                                     <button type="button" x-on:click="window.matchMedia('(max-width: 640px)').matches ? $dispatch('abrir-filtros-catalogo') : $wire.limpiarFiltros()" x-text="window.matchMedia('(max-width: 640px)').matches ? 'Editar filtros' : 'Quitar filtros'">Quitar filtros</button>
 
                                 </div>

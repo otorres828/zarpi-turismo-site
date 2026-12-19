@@ -11,6 +11,7 @@
             autocomplete="{{ $autocomplete }}" required
             @if ($ayuda || $errors->has($nombre)) aria-describedby="{{ trim(($ayuda ? $nombre.'-ayuda ' : '').($errors->has($nombre) ? $nombre.'-error' : '')) }}" @endif
             @error($nombre) aria-invalid="true" @enderror>
+
         <button type="button" @click="visible = !visible" :aria-pressed="visible.toString()"
             aria-label="Mostrar {{ mb_strtolower($etiqueta) }}" aria-controls="{{ $nombre }}">
             <span class="material-symbols-outlined" aria-hidden="true" x-text="visible ? 'visibility_off' : 'visibility'">visibility</span>
@@ -19,6 +20,7 @@
     </div>
 
     @if ($ayuda) <span class="cuenta-ayuda" id="{{ $nombre }}-ayuda">{{ $ayuda }}</span> @endif
+
     @error($nombre) <small id="{{ $nombre }}-error">{{ $message }}</small> @enderror
 
 </div>

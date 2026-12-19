@@ -1,4 +1,5 @@
 {{-- Historial privado de reservas del viajero, filtrado por estado. --}}
+
 <x-perfil.pagina titulo="Mis reservas">
 
     <x-perfil.filtro-estado
@@ -11,6 +12,7 @@
         <ul class="reservas-lista">
 
             @foreach ($reservas as $reserva)
+
                 <li wire:key="reserva-{{ $reserva->id }}">
 
                     <x-perfil.fila-reserva :reserva="$reserva" />
@@ -32,6 +34,7 @@
             @if ($estadoActivo !== '')
 
                 <h2>No tienes reservas con este estado</h2>
+
                 <button type="button" class="viajero-back" wire:click="$set('estado', '')">Ver todas mis reservas</button>
 
             @else
@@ -54,4 +57,5 @@
         :parametro="$reservas->getPageName()"
         :filtros="$estadoActivo === '' ? [] : ['estado' => $estadoActivo]"
     />
+
 </x-perfil.pagina>

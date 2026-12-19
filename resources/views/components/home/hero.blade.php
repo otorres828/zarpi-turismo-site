@@ -20,6 +20,7 @@
                         <div class="home-autocomplete">
 
                             <label for="home-busqueda">¿Qué tienes en mente?</label>
+
                             <input id="home-busqueda" name="busqueda" x-ref="busquedaHome" type="search" x-model="busqueda" @focus="mostrarSugerencias = true" @input="mostrarSugerencias = true" @keydown.escape="cerrarSugerencias()" placeholder="Un destino, una experiencia o una agencia…" maxlength="100" autocomplete="off" aria-autocomplete="list" aria-controls="home-sugerencias" :aria-expanded="mostrarSugerencias && !origenHome && !estadoDestinoHome && busqueda.trim().length > 0">
 
                             <div id="home-sugerencias" class="home-autocomplete-results" x-show="mostrarSugerencias && !origenHome && !estadoDestinoHome && busqueda.trim().length > 0" x-cloak role="listbox" aria-label="Sugerencias">
@@ -44,23 +45,35 @@
                             <label class="home-discover-location" for="home-origen">
                                 <span class="material-symbols-outlined" aria-hidden="true">trip_origin</span>
                                 <span>Salgo desde</span>
+
                                 <select id="home-origen" name="origen" x-model="origenHome">
                                     <option value="">{{ $origenes ? 'Cualquier estado' : 'Sin orígenes disponibles' }}</option>
+
                                     @foreach ($origenes as $origen)
+
                                         <option value="{{ $origen['id'] }}">{{ $origen['nombre'] }}</option>
+
                                     @endforeach
+
                                 </select>
+
                             </label>
 
                             <label class="home-discover-location" for="home-estado-destino">
                                 <span class="material-symbols-outlined" aria-hidden="true">location_on</span>
                                 <span>Quiero visitar</span>
+
                                 <select id="home-estado-destino" name="estado_destino" x-model="estadoDestinoHome">
                                     <option value="">Cualquier estado</option>
+
                                     @foreach ($estadosDestino as $estado)
+
                                         <option value="{{ $estado }}">{{ $estado }}</option>
+
                                     @endforeach
+
                                 </select>
+
                             </label>
 
                         </div>
@@ -104,8 +117,11 @@
         <div class="home-container home-hero-content">
 
             <h1 id="hero-title" class="home-agency-title">{{ $banner['titulo'] ?? 'Tu próxima aventura empieza aquí.' }}</h1>
+
             @if (filled($banner['subtitulo'] ?? null))
+
                 <p class="home-hero-description">{{ $banner['subtitulo'] }}</p>
+
             @endif
 
         </div>

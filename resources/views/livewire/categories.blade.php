@@ -264,6 +264,7 @@
                 <span class="material-symbols-outlined">chat</span>
                 Chatear ahora
             </button>
+
             <button
                 class="w-full sm:w-auto bg-white dark:bg-gray-800 text-[#111618] dark:text-white border border-gray-200 dark:border-gray-700 font-bold py-4 px-10 rounded-xl hover:bg-gray-50 dark:hover:bg-gray-700 transition-all flex items-center justify-center gap-2">
                 <span class="material-symbols-outlined">mail</span>

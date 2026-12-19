@@ -23,9 +23,13 @@
     <main>
 
         @if ($logo)
+
             <img class="logo" src="{{ $logo }}" alt="{{ $nombre }}">
+
         @else
+
             <p class="agencia">{{ $nombre }}</p>
+
         @endif
 
         <div class="icono" aria-hidden="true">

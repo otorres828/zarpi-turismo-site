@@ -49,21 +49,31 @@
                         <span class="mx-1" aria-hidden="true">·</span>
 
                         @switch((int) $pasajero['tipoDocumento'])
+
                             @case(1)
+
                                 V-
+
                                 @break
 
                             @case(2)
+
                                 E-
+
                                 @break
 
                             @case(3)
+
                                 P-
+
                                 @break
 
                             @case(4)
+
                                 Otro -
+
                                 @break
+
                         @endswitch
 
                         {{ $pasajero['documento'] }}

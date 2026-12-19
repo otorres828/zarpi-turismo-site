@@ -22,7 +22,9 @@
         />
 
         @if (count($programaciones) > 0)
+
             <x-home.programaciones :programaciones="$programaciones" />
+
         @endif
 
         <x-home.categorias :categorias="$categorias" />

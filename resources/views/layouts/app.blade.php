@@ -47,7 +47,9 @@
         </x-layout.content>
 
         @if (! request()->routeIs('login', 'register', 'trip', 'checkout.passengers', 'checkout.payment'))
+
             <x-home.footer />
+
         @endif
 
     </div>

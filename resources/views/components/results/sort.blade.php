@@ -5,6 +5,7 @@
 
         <button type="button" x-on:click="showFilters = true"
             class="rounded-lg border bg-gray-50 px-5 py-2.5 text-sm font-bold dark:bg-gray-800 lg:hidden">Filtros</button>
+
         <label class="min-w-[150px] flex-1 md:hidden"><span class="sr-only">Ordenar viajes</span><select
                 x-model="sort"
                 class="w-full rounded-lg border border-gray-200 bg-white px-3 py-2.5 text-sm dark:border-gray-700 dark:bg-background-dark">
@@ -16,11 +17,13 @@
         <div class="hidden flex-wrap items-center gap-1 md:flex">
 
             @foreach (['barato' => 'Más Barato', 'rapido' => 'Más Rápido', 'temprano' => 'Más Temprano'] as $key => $label)
+
                 <button type="button" x-on:click="sort = '{{ $key }}'"
                     :aria-pressed="sort === '{{ $key }}'"
                     class="rounded-lg px-3 py-2.5 text-sm font-semibold"
                     :class="sort === '{{ $key }}' ? 'bg-[#0091FF]/10 text-[#0091FF]' :
                         'text-gray-500 hover:bg-gray-50 dark:hover:bg-gray-800'">{{ $label }}</button>
+
             @endforeach
 
         </div>

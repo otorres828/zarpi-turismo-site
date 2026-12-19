@@ -37,7 +37,9 @@
                 <div class="px-3 sm:px-4">
 
                     @forelse($passengers as $idx => $p)
+
                         @include('partials.passenger-card')
+
                     @empty
 
                         <div class="mx-2 flex flex-col items-center gap-3 rounded-xl border border-dashed border-slate-200 bg-slate-50 px-5 py-8 text-center dark:border-slate-700 dark:bg-white/5">
@@ -63,11 +65,17 @@
                         <span class="flex items-center gap-2"><span class="material-symbols-outlined text-xl" aria-hidden="true">add_circle</span>{{ count($passengers) ? 'Agregar otro pasajero' : 'Agregar pasajero' }}</span>
                         <span class="material-symbols-outlined text-xl" aria-hidden="true">chevron_right</span>
                     </button>
+
                     @if($selectedCount >= $limit)
+
                         <p class="mt-3 rounded-lg border border-amber-200 bg-amber-50 p-3 text-sm leading-relaxed text-amber-800 dark:border-amber-800 dark:bg-amber-950 dark:text-amber-200">{{ $limit === 0 ? 'Este viaje no tiene asientos disponibles.' : 'Alcanzaste el límite de este viaje. Desmarca un pasajero para seleccionar otro.' }}</p>
+
                     @else
+
                         <p class="mt-2 px-2 text-xs text-slate-500 dark:text-slate-400">Puedes seleccionar hasta {{ $limit }} {{ $limit === 1 ? 'pasajero' : 'pasajeros' }} para este viaje.</p>
+
                     @endif
+
                     @error('selection')<p role="alert" class="mt-3 text-sm text-red-600 dark:text-red-400">{{ $message }}</p>@enderror
 
                 </div>
@@ -84,7 +92,9 @@
                     <div>
 
                         <label for="booking-email" class="mb-1.5 block text-sm font-semibold">Correo electrónico</label>
+
                         <input id="booking-email" type="email" autocomplete="email" wire:model="email" placeholder="correo@ejemplo.com" maxlength="254" aria-invalid="{{ $errors->has('email') ? 'true' : 'false' }}" aria-describedby="booking-email-error" class="passenger-input">
+
                         <p id="booking-email-error" class="mt-1 text-sm text-red-600 dark:text-red-400">@error('email'){{ $message }}@enderror</p>
 
                     </div>
@@ -92,7 +102,9 @@
                     <div>
 
                         <label for="booking-phone" class="mb-1.5 block text-sm font-semibold">Número de teléfono</label>
+
                         <input id="booking-phone" type="tel" autocomplete="tel" wire:model="phone" placeholder="+58 412 000 0000" maxlength="20" aria-invalid="{{ $errors->has('phone') ? 'true' : 'false' }}" aria-describedby="booking-phone-error" class="passenger-input">
+
                         <p id="booking-phone-error" class="mt-1 text-sm text-red-600 dark:text-red-400">@error('phone'){{ $message }}@enderror</p>
 
                     </div>
@@ -110,13 +122,17 @@
                 <div class="mb-5 flex items-center justify-between gap-3">
 
                     <h2 class="flex items-center gap-2 text-lg font-bold"><span class="material-symbols-outlined text-primary" aria-hidden="true">{{ session('selection.trip.transportIcon', 'directions_bus') }}</span>Tu viaje de ida</h2>
+
                     <button type="button" wire:click="go('/viaje')" class="text-sm font-semibold text-primary hover:underline">Ver detalles</button>
 
                 </div>
 
                 <p class="mb-4 text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">{{ session('selection.trip.transportLabel', 'Autobús') }} · {{ session('selection.trip.operator') }} · {{ session('selection.trip.service') }}</p>
+
                 @if(session('selection.trip.departureType') === 'when_full')
+
                     <p class="mb-4 rounded-lg bg-amber-50 p-3 text-xs text-amber-800 dark:bg-amber-950 dark:text-amber-200">Salida al completar puestos. Las horas de salida y llegada son estimadas.</p>
+
                 @endif
 
                 <div class="grid grid-cols-[1fr_auto_1fr] items-start gap-3">
@@ -178,7 +194,9 @@
                 <form wire:submit="applyCoupon" class="flex gap-2">
 
                     <label for="coupon-code" class="sr-only">Código de descuento</label>
+
                     <input id="coupon-code" wire:model="coupon" placeholder="Ingresa tu código" class="passenger-input min-w-0 flex-1 uppercase">
+
                     <button type="submit" wire:loading.attr="disabled" class="rounded-lg bg-primary/10 px-4 text-sm font-bold text-primary hover:bg-primary/20 disabled:opacity-50">Aplicar</button>
 
                 </form>
@@ -205,6 +223,7 @@
             <div class="flex items-center gap-4">
 
                 <button type="button" wire:click="go('/resultados')" class="hidden px-3 py-3 text-sm font-semibold text-slate-500 hover:text-slate-800 dark:hover:text-white sm:block">Volver</button>
+
                 <button type="button" wire:click="proceed" wire:loading.attr="disabled" @disabled($selectedCount === 0 || $selectedCount > $limit) class="flex min-h-12 items-center justify-center gap-2 rounded-lg bg-primary px-5 py-3 text-sm font-bold text-white transition hover:bg-primary/90 disabled:cursor-not-allowed disabled:opacity-40 sm:px-8">Continuar<span class="material-symbols-outlined text-xl" aria-hidden="true">arrow_forward</span></button>
 
             </div>

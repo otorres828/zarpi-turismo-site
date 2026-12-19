@@ -28,20 +28,26 @@
     </header>
 
     @if ($pasajeros !== [])
+
         @if ($enRevision)
+
             <p class="flex items-center gap-2 rounded-xl bg-amber-50 px-4 py-3 text-sm text-amber-900" role="status">
                 <span class="material-symbols-outlined text-[19px]" aria-hidden="true">schedule</span>
                 Los códigos QR estarán disponibles cuando la agencia confirme el pago.
             </p>
+
         @endif
 
         @foreach ($pasajeros as $pasajero)
+
             <x-reservas.consulta-boleto
                 :$pasajero
                 :numero="$loop->iteration"
                 :$pagada
             />
+
         @endforeach
+
     @else
 
         <div class="grid justify-items-center gap-2 rounded-3xl border border-dashed border-slate-300 bg-white px-5 py-8 text-center sm:p-10">
@@ -54,8 +60,11 @@
             <p class="text-sm font-semibold text-slate-900">
                 {{ $enRevision ? 'Boletos pendientes de confirmación' : 'No hay boletos disponibles' }}
             </p>
+
             @if ($enRevision)
+
                 <p class="text-sm text-slate-600">Podrás verlos cuando la agencia confirme el pago.</p>
+
             @endif
 
         </div>

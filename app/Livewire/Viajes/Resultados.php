@@ -142,7 +142,7 @@ class Resultados extends Component
         }
     }
 
-    private function cargarOpcionesFiltros(): bool
+    private function cargarOpcionesFiltros(bool $ajustarEstadoDestino = false): bool
     {
         try {
             $opciones = OfertaPublica::opcionesFiltros(
@@ -150,9 +150,11 @@ class Resultados extends Component
                 $this->agenciasSeleccionadas,
                 $this->estadoOrigen,
                 $this->estadoDestino,
+                $ajustarEstadoDestino,
             );
             $this->origenes = $opciones['origenes'];
             $this->estadosDestino = $opciones['estadosDestino'];
+            $this->estadoDestino = $opciones['estadoDestino'];
             $this->destinos = $opciones['destinos'];
             $this->agencias = $opciones['agencias'];
             $this->categorias = $opciones['categorias'];
@@ -194,7 +196,7 @@ class Resultados extends Component
             $this->destinosSeleccionados = [];
         }
 
-        if (in_array($campo, ['estadoOrigen', 'estadoDestino', 'categoriasSeleccionadas', 'agenciasSeleccionadas'], true) && ! $this->cargarOpcionesFiltros()) {
+        if (in_array($campo, ['estadoOrigen', 'estadoDestino', 'categoriasSeleccionadas', 'agenciasSeleccionadas'], true) && ! $this->cargarOpcionesFiltros(ajustarEstadoDestino: $campo === 'estadoOrigen')) {
             return;
         }
 
@@ -204,14 +206,20 @@ class Resultados extends Component
 
     // El diálogo móvil consulta opciones sin cambiar el catálogo ni los filtros aplicados.
     #[Renderless]
-    public function opcionesBorrador(array $categorias = [], array $agencias = [], string $estadoOrigen = '', string $estadoDestino = ''): array
-    {
+    public function opcionesBorrador(
+        array $categorias = [],
+        array $agencias = [],
+        string $estadoOrigen = '',
+        string $estadoDestino = '',
+        bool $ajustarEstadoDestino = false,
+    ): array {
         try {
             return OfertaPublica::opcionesFiltros(
                 $this->ids($categorias),
                 $this->ids($agencias),
                 $this->normalizarOrigen($estadoOrigen),
                 mb_substr(trim($estadoDestino), 0, 255),
+                $ajustarEstadoDestino,
             );
         } catch (QueryException $exception) {
             report($exception);

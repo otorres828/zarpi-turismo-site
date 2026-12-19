@@ -12,16 +12,20 @@
         <div @class(['viajero-container', 'cuenta-portada' => $seccion === 'inicio'])>
 
             @if ($seccion !== 'inicio')
+
                 <x-perfil.navegacion :seccion="$seccion" />
+
             @endif
 
             <section class="viajero-content" aria-labelledby="cuenta-titulo">
 
                 @if ($seccion !== 'inicio')
+
                     <x-perfil.migas
                         :$titulo
                         :$padre
                     />
+
                 @endif
 
                 <h1 id="cuenta-titulo">{{ $titulo }}</h1>

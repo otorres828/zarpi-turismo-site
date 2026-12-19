@@ -15,9 +15,13 @@
     <div class="reserva-importe">
 
         <x-perfil.estado-reserva :reserva="$reserva" />
+
         <strong>USD {{ number_format($reserva->monto_total, 2) }}</strong>
+
         @if ($reserva->estado_pago !== \App\Models\Reserva::ESTADO_PAGO_CANCELADO)
+
             <a class="viajero-back" href="{{ route('mis-reservas.show', $reserva->id) }}" wire:navigate aria-label="Ver detalle de la reserva {{ $reserva->codigo_referencia }}">Ver detalle →</a>
+
         @endif
 
     </div>

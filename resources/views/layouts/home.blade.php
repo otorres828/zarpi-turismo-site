@@ -44,9 +44,13 @@
     >
 
         @if ($agenciaDominio)
+
             <x-agencias.header :agencia="$agenciaDominio" />
+
         @else
+
             <x-home.header />
+
         @endif
 
         <x-layout.content :class="$__env->yieldContent('clase-contenido')">
@@ -56,9 +60,13 @@
         </x-layout.content>
 
         @if ($agenciaDominio)
+
             <x-agencias.footer :agencia="$agenciaDominio" />
+
         @else
+
             <x-home.footer />
+
         @endif
 
     </div>

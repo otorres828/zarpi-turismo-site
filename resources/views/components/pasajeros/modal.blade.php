@@ -64,9 +64,13 @@
                     <div id="validacion-nombre" wire:ignore class="mt-1 text-xs text-red-600"></div>
 
                     <p id="passenger-nombre-error" class="mt-1 text-sm text-red-600 dark:text-red-400">
+
                         @error('formulario.nombre')
+
                             {{ $message }}
+
                         @enderror
+
                     </p>
 
                 </div>
@@ -93,9 +97,13 @@
                     <div id="validacion-apellido" wire:ignore class="mt-1 text-xs text-red-600"></div>
 
                     <p id="passenger-apellido-error" class="mt-1 text-sm text-red-600 dark:text-red-400">
+
                         @error('formulario.apellido')
+
                             {{ $message }}
+
                         @enderror
+
                     </p>
 
                 </div>
@@ -125,9 +133,11 @@
                     </select>
 
                     @error('formulario.tipo')
+
                         <p role="alert" class="mt-1 text-sm text-red-600 dark:text-red-400">
                             {{ $message }}
                         </p>
+
                     @enderror
 
                 </div>
@@ -158,9 +168,13 @@
                 <div id="validacion-fechaNacimiento" wire:ignore class="mt-1 text-xs text-red-600"></div>
 
                     <p id="passenger-fechaNacimiento-error" class="mt-1 text-sm text-red-600 dark:text-red-400">
+
                     @error('formulario.fechaNacimiento')
+
                         {{ $message }}
+
                     @enderror
+
                 </p>
 
                     <p x-show="formularioLocal.tipo !== 'adulto'" class="mt-2 text-xs text-slate-500 dark:text-slate-400">
@@ -217,15 +231,21 @@
                 <div id="validacion-documento" wire:ignore class="mt-1 text-xs text-red-600"></div>
 
                     <p id="passenger-document-error" class="mt-1 text-sm text-red-600 dark:text-red-400">
+
                     @error('formulario.documento')
+
                         {{ $message }}
+
                     @enderror
+
                 </p>
 
                 @error('formulario.tipoDocumento')
+
                     <p role="alert" class="mt-1 text-sm text-red-600 dark:text-red-400">
                         {{ $message }}
                     </p>
+
                 @enderror
 
                 <p class="mt-2 text-xs text-slate-500 dark:text-slate-400">

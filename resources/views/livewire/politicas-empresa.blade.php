@@ -21,7 +21,9 @@
             </div>
 
         @else
+
             <p class="text-sm text-slate-500">La empresa todavía no ha publicado sus políticas de embarque y desembarque.</p>
+
         @endif
 
     </article>

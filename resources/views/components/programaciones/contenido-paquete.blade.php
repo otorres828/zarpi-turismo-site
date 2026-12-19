@@ -6,7 +6,9 @@
 @props(['paquete', 'duracion', 'mostrarDescripcion' => true])
 
 @if ($mostrarDescripcion && filled($paquete['descripcion'] ?? null))
+
     <p>{{ $paquete['descripcion'] }}</p>
+
 @endif
 
 <dl class="package-facts">
@@ -28,13 +30,16 @@
         </div>
 
     @endif
+
 </dl>
 
 <x-programaciones.condiciones-paquete :$paquete />
 
 @if (!empty($paquete['credito_banner']))
+
     <small>
         Foto del banner de <a href="{{ $paquete['credito_banner']['url'] }}">{{ $paquete['credito_banner']['autor'] }}</a>
         (<a href="{{ $paquete['credito_banner']['licencia_url'] }}">{{ $paquete['credito_banner']['licencia'] }}</a>).
     </small>
+
 @endif

@@ -19,7 +19,9 @@
         <div class="flex flex-wrap gap-2">
 
             @foreach(['manana' => ['Mañana', 'light_mode'], 'tarde' => ['Tarde', 'wb_twilight'], 'noche' => ['Noche', 'dark_mode']] as $key => [$label, $icon])
+
                 <button type="button" x-on:click="toggleSlot('{{ $key }}')" :aria-pressed="slot === '{{ $key }}'" class="departure-slot flex h-10 items-center justify-center gap-2 rounded-xl border px-4 text-sm font-semibold transition-colors"><span class="material-symbols-outlined text-sm" aria-hidden="true" x-text="slot === '{{ $key }}' ? 'check_circle' : '{{ $icon }}'">{{ $icon }}</span>{{ $label }}</button>
+
             @endforeach
 
         </div>
@@ -33,7 +35,9 @@
         <div class="space-y-1 rounded-xl bg-gray-50 p-4 dark:bg-gray-800/50">
 
             @foreach(['1' => 'Ejecutivo', '2' => 'Buscama', '3' => 'Semi-cama'] as $value => $label)
+
                 <label class="flex cursor-pointer items-center gap-3 py-2 text-sm font-medium"><input type="checkbox" value="{{ $value }}" x-model="types" class="size-5 rounded border-gray-300 accent-primary">{{ $label }}</label>
+
             @endforeach
 
         </div>

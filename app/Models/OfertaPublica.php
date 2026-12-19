@@ -139,18 +139,24 @@ class OfertaPublica extends Model
         array $agenciasSeleccionadas = [],
         string $estadoOrigen = '',
         string $estadoDestino = '',
+        bool $ajustarEstadoDestino = false,
     ): array {
         $base = self::publicadas();
         $origenes = self::origenes();
-        $estadosDestino = Destino::estadosDisponibles(clone $base);
+        $porOrigen = (clone $base)
+            ->when(TiendaAgencia::id() === null && $estadoOrigen !== '', fn ($query) => $query->where('paquetes.estado_origen_id', $estadoOrigen));
+
+        $estadosDestino = Destino::estadosDisponibles(clone $porOrigen);
+        if ($ajustarEstadoDestino && ! in_array($estadoDestino, $estadosDestino, true)) {
+            $estadoDestino = '';
+        }
 
         $categorias = (clone $base)->whereNotNull('categoria.id')
             ->select('categoria.id', 'categoria.nombre')->distinct()
             ->orderBy('categoria.nombre')->orderBy('categoria.id')->get()
             ->map(fn ($fila) => (array) $fila)->all();
 
-        $porFiltros = (clone $base)
-            ->when(TiendaAgencia::id() === null && $estadoOrigen !== '', fn ($query) => $query->where('paquetes.estado_origen_id', $estadoOrigen))
+        $porFiltros = $porOrigen
             ->when($estadoDestino !== '', fn ($query) => $query->where('destinos.estado', $estadoDestino))
             ->when($categoriasSeleccionadas !== [], fn ($query) => $query->whereIn('categoria.id', $categoriasSeleccionadas));
         $agencias = (clone $porFiltros)->select('agencias.id', 'agencias.nombre')->distinct()
@@ -166,7 +172,7 @@ class OfertaPublica extends Model
                 'nombre' => TiendaAgencia::id() === null ? $fila->nombre.' · '.$fila->agencia : $fila->nombre,
             ])->all();
 
-        return compact('origenes', 'estadosDestino', 'categorias', 'agencias', 'destinos');
+        return compact('origenes', 'estadosDestino', 'estadoDestino', 'categorias', 'agencias', 'destinos');
     }
 
     public static function detalle(int|string $salidaId): Builder

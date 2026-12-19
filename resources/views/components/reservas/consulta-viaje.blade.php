@@ -25,6 +25,7 @@
 
                 <h2 class="font-bold text-slate-950">Tu viaje</h2>
                 <p class="mt-0.5 break-words text-xs text-slate-600">
+
                     @if ($agencia){{ $agencia }} · @endif{{ $programacion['nombre'] }}
                 </p>
 
@@ -33,7 +34,9 @@
         </div>
 
         @if ($destino)
+
             <span class="rounded-full bg-blue-50 px-3 py-1.5 text-xs font-bold text-[#0077D4]">{{ $destino }}</span>
+
         @endif
 
     </header>
@@ -47,11 +50,17 @@
                 <div>
 
                     @if ($salida)
+
                         <p class="text-xl font-black tracking-tight text-slate-950 sm:text-2xl">{{ $salida }}</p>
+
                     @endif
+
                     @if ($punto)
+
                         <p class="mt-2 break-words text-sm font-bold text-slate-900">{{ $punto }}</p>
+
                     @endif
+
                     <p class="mt-1 text-xs text-slate-600">Salida</p>
 
                 </div>
@@ -75,11 +84,17 @@
                 <div class="text-right">
 
                     @if ($fin)
+
                         <p class="text-xl font-black tracking-tight text-slate-950 sm:text-2xl">{{ $fin }}</p>
+
                     @endif
+
                     <p class="mt-2 text-sm font-bold text-slate-900">Finalización del viaje</p>
+
                     @if ($destino)
+
                         <p class="mt-1 break-words text-xs text-slate-600">{{ $destino }}</p>
+
                     @endif
 
                 </div>
@@ -89,9 +104,13 @@
         @endif
 
         @if ($programacion['fecha_salida'] || $programacion['fecha_finalizacion'])
+
             <dl @class(['grid gap-3 sm:grid-cols-2', 'mt-6 border-t border-slate-100 pt-5' => $salida || $fin])>
+
                 @foreach (['fecha_salida' => ['Fecha de salida', 'calendar_month'], 'fecha_finalizacion' => ['Fecha de finalización', 'flag']] as $campo => [$etiqueta, $icono])
+
                     @if ($programacion[$campo])
+
                         @php
                             $fecha = \Carbon\CarbonImmutable::parse($programacion[$campo])->locale('es');
                         @endphp
@@ -116,8 +135,11 @@
                         </div>
 
                     @endif
+
                 @endforeach
+
             </dl>
+
         @endif
 
         @if ($punto || $direccion || filled($indicaciones))
@@ -126,6 +148,7 @@
 
                 <summary class="cursor-pointer font-semibold text-slate-900">Punto de encuentro e indicaciones</summary>
                 <dl class="mt-3 space-y-3">
+
                     @if ($punto || $direccion)
 
                         <div>
@@ -136,6 +159,7 @@
                         </div>
 
                     @endif
+
                     @if (filled($indicaciones))
 
                         <div>
@@ -146,6 +170,7 @@
                         </div>
 
                     @endif
+
                 </dl>
 
             </details>

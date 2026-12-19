@@ -18,15 +18,22 @@
             ['reservas', 'mis-reservas.index', 'confirmation_number', 'Mis reservas', 'Viajes, pasajeros y comprobantes'],
             ['viajeros', 'mis-viajeros.index', 'group', 'Mis viajeros', 'Personas guardadas para tus reservas'],
         ] as [$apartado, $ruta, $icono, $nombre, $descripcion])
+
             <a href="{{ route($ruta) }}" wire:navigate
                 @if ($seccion === $apartado) aria-current="{{ request()->routeIs($ruta) ? 'page' : 'location' }}" @endif>
                 <span class="material-symbols-outlined cuenta-icono" aria-hidden="true">{{ $icono }}</span>
                 <span>{{ $nombre }}@if ($seccion === 'inicio')<small>{{ $descripcion }}</small>@endif</span>
+
                 @if ($seccion === 'inicio')
+
                     <span class="material-symbols-outlined cuenta-flecha" aria-hidden="true">chevron_right</span>
+
                 @endif
+
             </a>
+
         @endforeach
+
         <livewire:auth.cerrar-sesion />
 
     </nav>

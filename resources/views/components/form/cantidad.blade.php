@@ -6,9 +6,13 @@
 
 <label>
     {{ $label }}
+
     <input type="number" step="1" {{ $attributes }}>
+
 </label>
 
 @error($campo)
+
     <p role="alert">{{ $message }}</p>
+
 @enderror

@@ -9,6 +9,7 @@
     <div class="flex min-w-max flex-1 items-center justify-center gap-2">
 
         <template x-for="day in fechasVisibles" :key="day">
+
             <button type="button" x-on:click="seleccionarFecha(day)" :disabled="day < today"
                 :aria-pressed="day === fecha"
                 class="min-w-[100px] rounded-xl border px-4 py-3 text-center transition disabled:cursor-not-allowed disabled:opacity-40 sm:min-w-[160px]"
@@ -17,6 +18,7 @@
                 <strong class="text-sm md:hidden" x-text="etiquetaFecha(day, true)"></strong><strong
                     class="hidden text-sm md:block" x-text="etiquetaFecha(day)"></strong>
             </button>
+
         </template>
 
     </div>

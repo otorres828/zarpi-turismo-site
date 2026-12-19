@@ -13,6 +13,7 @@
             <a href="{{ route('destinos.index') }}" wire:navigate @if (request()->routeIs('destinos.index')) aria-current="page" @endif>Destinos</a>
             <a href="{{ route('agencias.index') }}" wire:navigate @if (request()->routeIs('agencias.index')) aria-current="page" @endif>Agencias</a>
             <a href="{{ route('guia.viaje') }}" wire:navigate @if (request()->routeIs('guia.viaje')) aria-current="page" @endif>Cómo elegir tu viaje</a>
+
             <x-reservas.enlace-navegacion />
 
         </nav>
@@ -20,16 +21,20 @@
         <div class="home-account home-desktop-cta">
 
             @auth
+
                 <a class="home-login header-profile" href="{{ route('perfil') }}" wire:navigate
                     @if (request()->routeIs('perfil')) aria-current="page" @elseif (request()->routeIs('perfil.*', 'mis-viajeros.index')) aria-current="location" @endif>
                     <span class="material-symbols-outlined" aria-hidden="true">account_circle</span>
                     Mi perfil
                 </a>
+
             @else
+
                 <a class="home-login" href="{{ route('login') }}" wire:navigate>Iniciar sesión</a>
                 <a class="home-button home-button-small" href="{{ route('register') }}" wire:navigate>
                     Registrarse <span aria-hidden="true">↗</span>
                 </a>
+
             @endauth
 
         </div>

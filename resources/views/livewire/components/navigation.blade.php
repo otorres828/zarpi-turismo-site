@@ -34,9 +34,13 @@
         </header>
 
     @elseif(in_array($pathname, ['/resultados', '/viaje']))
+
         @include('partials.result-header')
+
     @else
+
         @include('partials.header')
+
     @endif
 
 </div>

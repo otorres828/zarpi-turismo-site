@@ -10,6 +10,7 @@
 
     <p class="departure-category">{{ $paquete['categoria_nombre'] }} · {{ $programacion['destino'] }}, Venezuela</p>
     <h2 id="package-title">Sobre esta salida</h2>
+
     <x-programaciones.compartir-paquete
         :programacion="$programacion"
         :paquete="$paquete"
@@ -22,10 +23,13 @@
     <div class="program-overview">
 
         @if (filled($descripcion))
+
             <p>{{ $descripcion }}</p>
+
         @endif
 
         @if (filled($itinerario))
+
             @php
                 $itinerarioFormateado = preg_replace(
                     '/(
@@ -37,6 +41,7 @@
                 );
             @endphp
             <p class="program-itinerary">{!! $itinerarioFormateado !!}</p>
+
         @endif
 
     </div>
