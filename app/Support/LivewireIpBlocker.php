@@ -40,12 +40,13 @@ class LivewireIpBlocker
         // CheckBlockedIps consultará esta lista para rechazar las siguientes peticiones web.
         TabIps::blockIp($ip);
 
-        // Conservar el motivo en el log de seguridad sin almacenar el payload enviado.
+        // Registrar solo metadatos seleccionados; nunca cookies, tokens o valores del payload.
         Log::channel('ipblock')->warning('IP bloqueada por petición Livewire no permitida.', [
             'ip' => $ip,
             'url' => $request->url(),
             'exception' => $exception::class,
-            'reason' => $exception->getMessage(),
-        ]);
+            'reason' => LivewireSecurityContext::clean($exception->getMessage()),
+        ] + (new LivewireSecurityContext)->forRequest($request));
+
     }
 }

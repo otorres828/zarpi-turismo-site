@@ -1,5 +1,7 @@
 <?php
 
+use App\Http\Middleware\CheckBlockedIps;
+use App\Http\Middleware\RedirectFrontControllerUrl;
 use App\Http\Middleware\ResolveAgenciaDomain;
 use App\Support\LivewireIpBlocker;
 use Illuminate\Contracts\Auth\Middleware\AuthenticatesRequests;
@@ -15,8 +17,22 @@ return Application::configure(basePath: dirname(__DIR__))
         health: '/up',
     )
     ->withMiddleware(function (Middleware $middleware): void {
+
+        $middleware->prepend(RedirectFrontControllerUrl::class);
+
+        $middleware->web(prepend: [
+            CheckBlockedIps::class,
+        ]);
+
+        // Rechazar IPs bloqueadas antes de abrir sesiones, validar CSRF o aplicar throttle.
+        $middleware->prependToPriorityList(
+            \Illuminate\Cookie\Middleware\EncryptCookies::class,
+            CheckBlockedIps::class,
+        );
+
         // Resuelve la agencia en cada petición web, incluido el endpoint de actualización de Livewire.
         $middleware->web(append: [ResolveAgenciaDomain::class]);
+        
         // La tienda suspendida muestra mantenimiento también en páginas que exigen iniciar sesión.
         $middleware->prependToPriorityList(
             AuthenticatesRequests::class,

@@ -1,6 +1,3 @@
-@push('styles')
-    @vite('resources/css/como-elegir-viaje.css')
-@endpush
 @section('title', 'Cómo elegir tu viaje | Zarpi Travel')
 <div class="zarpi-home">
     <main class="home-guide-page">
