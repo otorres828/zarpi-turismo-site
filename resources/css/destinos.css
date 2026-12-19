@@ -4,6 +4,11 @@
 .zarpi-home .home-catalog-heading h1 { margin: 0; color: #091c3b; font-size: clamp(34px, 4vw, 52px); font-weight: 800; letter-spacing: -1.8px; line-height: 1.08; }
 .zarpi-home .home-catalog-heading > p:not(.home-eyebrow) { margin: 15px auto 0; max-width: 620px; color: #637189; font-size: 16px; line-height: 1.7; }
 .zarpi-home .home-catalog-count { display: inline-flex; margin-top: 20px; padding: 8px 13px; border: 1px solid #dce7f3; border-radius: 999px; background: #fff; color: #52647b; font-size: 12px; font-weight: 700; }
+.zarpi-home .home-catalog-state-filter { display:flex; flex-wrap:wrap; align-items:end; justify-content:space-between; gap:12px 20px; margin-bottom:20px; scroll-margin-top:100px; }
+.zarpi-home .home-catalog-state-filter label { display:grid; gap:7px; width:min(100%, 300px); color:#091c3b; font-size:14px; font-weight:700; }
+.zarpi-home .home-catalog-state-filter select { width:100%; min-height:44px; padding:8px 12px; border:1px solid #dce7f3; border-radius:10px; background:#fff; color:#091c3b; font:inherit; font-weight:500; }
+.zarpi-home .home-catalog-state-filter select:focus-visible { outline:2px solid #0877d1; outline-offset:2px; }
+.zarpi-home .home-catalog-state-filter .home-catalog-count { margin-top:0; }
 .zarpi-home .home-catalog-destinations-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 20px; }
 .zarpi-home .home-catalog-destination { display: block; height: auto; aspect-ratio: 1.08; }
 .zarpi-home .home-catalog-destination .home-destination-caption { right: 20px; bottom: 20px; left: 20px; }

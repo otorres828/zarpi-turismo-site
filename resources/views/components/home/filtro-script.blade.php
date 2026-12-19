@@ -4,6 +4,8 @@
         Alpine.data('homeTurismo', (programaciones = [], destinos = [], agencias = [], sugerencias = []) => ({
             programaciones,
             busqueda: '',
+            origenHome: '',
+            estadoDestinoHome: '',
             sugerencias,
             mostrarSugerencias: false,
             sugerenciasDisponibles() {

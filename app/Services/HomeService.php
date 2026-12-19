@@ -5,6 +5,7 @@ namespace App\Services;
 use App\Http\Resources\OfertaCardResource;
 use App\Models\BannerDestacado;
 use App\Models\BannerTop;
+use App\Models\Destino;
 use App\Models\OfertaPublica;
 use App\Support\ImagenCatalogo;
 use App\Support\TiendaAgencia;
@@ -35,11 +36,22 @@ class HomeService
         ])->all();
     }
 
-    public function destinos(?int $limite = null): array
+    private function destinosPublicos(): Builder
     {
-        // El join traslada la restricción de agencias.id a destinos.agencia_id; además exigimos destino activo.
-        $consulta = $this->agenciasPublicas()->join('destinos', 'destinos.agencia_id', '=', 'agencias.id')
-            ->where('destinos.estatus', 1)->orderBy('destinos.nombre')->orderBy('destinos.id');
+        return $this->agenciasPublicas()->join('destinos', 'destinos.agencia_id', '=', 'agencias.id')
+            ->where('destinos.estatus', 1);
+    }
+
+    public function estadosDestino(): array
+    {
+        return Destino::estadosDisponibles($this->destinosPublicos());
+    }
+
+    public function destinos(?int $limite = null, string $estado = ''): array
+    {
+        $consulta = $this->destinosPublicos()
+            ->when($estado !== '', fn ($query) => $query->where('destinos.estado', $estado))
+            ->orderBy('destinos.nombre')->orderBy('destinos.id');
         if ($limite !== null) {
             $consulta->limit($limite);
         }

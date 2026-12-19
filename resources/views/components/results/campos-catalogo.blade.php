@@ -4,6 +4,8 @@
 --}}
 @props([
     'origenes',
+    'estadosDestino',
+    'estadoDestino',
     'destinos',
     'agencias',
     'categorias',
@@ -24,6 +26,25 @@
         $contexto = $movil ? 'movil' : 'escritorio';
     @endphp
     
+    <label class="home-filter-label" for="filtro-estado-destino{{ $sufijo }}">Estado del destino</label>
+    <select id="filtro-estado-destino{{ $sufijo }}"
+        @if ($movil)
+            x-model="borrador.estadoDestino" x-on:change="$nextTick(() => cambiarNivel('estadoDestino'))"
+            :disabled="cargando || aplicando"
+        @else
+            wire:model.live.change="estadoDestino"
+            wire:loading.attr="disabled" wire:target="estadoDestino"
+        @endif
+    >
+        <option value="">Cualquier estado</option>
+        @if ($estadoDestino !== '' && ! in_array($estadoDestino, $estadosDestino, true))
+            <option value="{{ $estadoDestino }}">{{ $estadoDestino }}</option>
+        @endif
+        @foreach ($estadosDestino as $estado)
+            <option value="{{ $estado }}">{{ $estado }}</option>
+        @endforeach
+    </select>
+
     {{-- Los niveles se presentan en el mismo orden que sus dependencias. --}}
     @foreach ([
         ['origenes', 'Origen', 'origenesSeleccionados', $origenes, true],

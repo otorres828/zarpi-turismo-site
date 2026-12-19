@@ -31,7 +31,7 @@
             @forelse ($opciones as $opcion)
                 <label wire:key="opcion-{{ $modelo }}-{{ $opcion['id'] }}" x-show="coincide(@js($opcion['nombre']))">
                     <input type="checkbox" value="{{ $opcion['id'] }}" wire:model.live="{{ $modelo }}"
-                        wire:loading.attr="disabled" wire:target="origenesSeleccionados,categoriasSeleccionadas,agenciasSeleccionadas">
+                        wire:loading.attr="disabled" wire:target="origenesSeleccionados,estadoDestino,categoriasSeleccionadas,agenciasSeleccionadas">
                     <span>{{ $opcion['nombre'] }}</span>
                 </label>
             @empty

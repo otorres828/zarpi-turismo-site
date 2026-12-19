@@ -13,7 +13,7 @@
 
             </div>
 
-            <a class="home-text-link" href="{{ ($filtros ? route('resultados', $filtros) : route('destinos.index')) }}" wire:navigate>
+            <a class="home-text-link" href="{{ $filtros ? route('resultados', $filtros) : route('destinos.index').'#explorar-por-estado' }}" wire:navigate>
                 Ver más <span aria-hidden="true">→</span>
             </a>
 

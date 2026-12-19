@@ -5,6 +5,7 @@ namespace App\Livewire\Catalogos;
 use App\Livewire\Concerns\ConTienda;
 use App\Services\HomeService;
 use Livewire\Attributes\Layout;
+use Livewire\Attributes\Url;
 use Livewire\Component;
 
 #[Layout('layouts.home')]
@@ -12,17 +13,17 @@ class Destinos extends Component
 {
     use ConTienda;
 
-    public array $destinos = [];
+    #[Url(except: '')]
+    public string $estado = '';
 
-    public function mount(HomeService $catalogo): void
+    public function render(HomeService $catalogo)
     {
-        $this->destinos = $catalogo->destinos();
-    }
+        $destinos = $catalogo->destinos(estado: mb_substr(trim($this->estado), 0, 255));
 
-    public function render()
-    {
         return view('livewire.catalogos.destinos', [
-            'totalDestinos' => count($this->destinos),
+            'destinos' => $destinos,
+            'estados' => $catalogo->estadosDestino(),
+            'totalDestinos' => count($destinos),
         ]);
     }
 }

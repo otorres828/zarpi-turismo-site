@@ -35,8 +35,10 @@ class TiendaAgenciaTest extends TestCase
         foreach ([
             'agencias' => 'nombre slug dominio logo logo_header logo_footer favicon telefono_publico tipo_cambio sidebar_fondo sidebar_texto sidebar_activo sidebar_texto_activo estatus bloqueada_por_cobranza_at politicas terminos',
             'destinos' => 'agencia_id nombre estado estatus foto_1 foto_2 foto_3 foto_4 foto_5 foto_6 foto_7 foto_8',
+            'estados' => 'nombre',
+            'tab_ips' => 'ip bloqueada',
             'paquete_categorias' => 'nombre slug icono orden',
-            'paquetes' => 'agencia_id nombre paquete_categoria_id estatus personas_incluidas dias noches descripcion recomendaciones politicas edad_minima_meses edad_maxima_meses permite_ninos permite_infantes permite_infante_gratis edad_maxima_infante_meses edad_maxima_nino_meses edad_maxima_gratis_meses max_infantes_gratis condiciones_infantes duracion_minutos',
+            'paquetes' => 'agencia_id nombre paquete_categoria_id estado_origen_id estatus personas_incluidas dias noches descripcion recomendaciones politicas edad_minima_meses edad_maxima_meses permite_ninos permite_infantes permite_infante_gratis edad_maxima_infante_meses edad_maxima_nino_meses edad_maxima_gratis_meses max_infantes_gratis condiciones_infantes duracion_minutos',
             'programaciones' => 'nombre descripcion itinerario destino_id paquete_id estatus salida_at fin_at capacidad_personas encuentro_json instrucciones habilitar_comentarios',
             'programacion_paquetes' => 'programacion_id paquete_id precio imagen imagen_banner estatus habilitar_ventas minimo_reserva',
             'paquete_servicios' => 'paquete_id nombre orden',
@@ -1203,6 +1205,57 @@ class TiendaAgenciaTest extends TestCase
         }
 
         return json_decode($snapshot, true)['data'];
+    }
+
+    public function test_home_y_resultados_distinguen_el_origen_del_estado_del_destino(): void
+    {
+        config(['security.livewire_allowed_origins' => 'http://localhost']);
+        DB::table('estados')->insert([
+            ['id' => 1, 'nombre' => 'Distrito Capital'],
+            ['id' => 2, 'nombre' => 'Bolívar'],
+        ]);
+        DB::table('destinos')->where('id', 1)->update(['estado' => 'Bolívar']);
+        DB::table('destinos')->where('id', 2)->update(['estado' => 'Distrito Capital']);
+        DB::table('paquetes')->where('id', 101)->update(['estado_origen_id' => 1]);
+        DB::table('paquetes')->where('id', 102)->update(['estado_origen_id' => 2]);
+
+        $this->get('http://localhost/')->assertOk()
+            ->assertSee('Salgo desde')->assertSee('Quiero visitar')
+            ->assertSee('Distrito Capital (Caracas)')->assertSee('Bolívar')
+            ->assertSee('/destinos#explorar-por-estado', false);
+
+        $pagina = $this->get('http://localhost/resultados?origen=1&estado_destino=Bol%C3%ADvar')->assertOk();
+        $datos = $this->datosResultados($pagina);
+        $this->assertSame([1], $datos['origenesSeleccionados'][0]);
+        $this->assertSame('Bolívar', $datos['estadoDestino']);
+        $this->assertSame(1, $datos['totalResultados']);
+        $pagina->assertSee('Salida BeachCamp')->assertDontSee('Salida Montaña');
+
+        $borrador = $this->update($pagina, [['method' => 'opcionesBorrador', 'params' => [[], [], [2], 'Distrito Capital']]], [], 'localhost')->assertOk();
+        $this->assertEquals([2], array_column($borrador->json('components.0.effects.returns.0.destinos'), 'id'));
+        $this->assertSame('Bolívar', $this->datosResultados($borrador)['estadoDestino']);
+
+        $aplicado = $this->update($borrador, [['method' => 'aplicarFiltros', 'params' => [[
+            'origenesSeleccionados' => [2], 'estadoDestino' => 'Distrito Capital',
+        ]]]], [], 'localhost')->assertOk();
+        $this->assertSame(1, $this->datosResultados($aplicado)['totalResultados']);
+        $this->assertStringContainsString('Salida Montaña', $aplicado->json('components.0.effects.html'));
+
+        $incompatible = $this->get('http://localhost/resultados?origen=1&estado_destino=Distrito+Capital')->assertOk();
+        $this->assertSame(0, $this->datosResultados($incompatible)['totalResultados']);
+    }
+
+    public function test_destinos_se_pueden_explorar_por_estado_en_su_propio_catalogo(): void
+    {
+        DB::table('destinos')->where('id', 1)->update(['estado' => 'Bolívar']);
+        DB::table('destinos')->where('id', 2)->update(['estado' => 'Mérida']);
+        DB::table('destinos')->insert(['id' => 3, 'agencia_id' => 1, 'nombre' => 'La Llovizna', 'estado' => 'Bolívar', 'estatus' => 1]);
+
+        $this->get('http://localhost/destinos?estado=Bol%C3%ADvar')->assertOk()
+            ->assertSee('Explorar por estado')->assertSee('La Llovizna')->assertSee('Destino BeachCamp')
+            ->assertDontSee('Destino Montaña');
+        $this->get('http://beachcamp.zarpitravel.com/destinos?estado=M%C3%A9rida')->assertOk()
+            ->assertSee('No hay destinos publicados en este estado.')->assertDontSee('Destino Montaña');
     }
 
     public function test_opciones_del_catalogo_siguen_categoria_agencia_destino(): void

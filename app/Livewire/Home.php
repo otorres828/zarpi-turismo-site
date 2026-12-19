@@ -4,6 +4,7 @@ namespace App\Livewire;
 
 use App\Http\Resources\OfertaCardResource;
 use App\Livewire\Concerns\ConTienda;
+use App\Models\Destino;
 use App\Models\OfertaPublica;
 use App\Models\PaqueteCategoria;
 use App\Services\HomeService;
@@ -31,6 +32,10 @@ class Home extends Component
 
     public array $sugerencias = [];
 
+    public array $origenes = [];
+
+    public array $estadosDestino = [];
+
     public function mount(HomeService $home): void
     {
         if (TiendaAgencia::id() !== null) {
@@ -51,6 +56,9 @@ class Home extends Component
             $this->destinos = $home->destinos(12);
 
             $this->agencias = $home->agencias(20);
+
+            $this->origenes = OfertaPublica::origenes();
+            $this->estadosDestino = Destino::estadosDisponibles(OfertaPublica::publicadas());
 
         } catch (QueryException $e) {
             report($e);

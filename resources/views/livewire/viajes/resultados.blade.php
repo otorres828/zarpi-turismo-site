@@ -21,6 +21,8 @@
 
                 <x-results.filtros-catalogo
                     :origenes="$origenes"
+                    :$estadosDestino
+                    :$estadoDestino
                     :destinos="$destinos"
                     :agencias="$agencias"
                     :categorias="$categorias"
@@ -28,44 +30,84 @@
                 />
 
                 <section class="home-results-content" aria-labelledby="home-results-title">
+
                     <div class="home-results-toolbar">
+
                         <p id="home-results-title" aria-live="polite">
+
                             @if ($totalResultados > 0)
                                 Mostrando <strong>{{ $inicioResultado }}–{{ $finResultado }}</strong> de {{ $totalResultados }} resultados
                             @else
                                 <strong>0</strong> resultados
                             @endif
+
                         </p>
-                        <x-results.filtros-catalogo-movil :origenes="$origenes" :destinos="$destinos" :agencias="$agencias" :categorias="$categorias" />
-                        <span>Venezuela <span class="material-symbols-outlined" aria-hidden="true">location_on</span></span>
+
+                        <x-results.filtros-catalogo-movil 
+                            :$origenes 
+                            :$estadosDestino 
+                            :$estadoDestino 
+                            :$destinos 
+                            :$agencias 
+                            :$categorias 
+                        />
+                        
+                        <span>Venezuela 
+                            <span class="material-symbols-outlined" aria-hidden="true">
+                                location_on
+                            </span>
+                        </span>
+
                     </div>
 
                     <div wire:loading.remove>
+
                         <div class="home-results-grid home-results-grid-trips">
+
                             @forelse ($resultados as $programacion)
+
                                 <x-programaciones.tarjeta :programacion="$programacion" />
+
                             @empty
+
                                 <div class="home-results-empty">
                                     <span class="material-symbols-outlined" aria-hidden="true">travel_explore</span>
                                     <h2>No encontramos salidas con esos filtros</h2>
                                     <p>Prueba con otra categoría, agencia o rango de precio.</p>
                                     <button type="button" x-on:click="window.matchMedia('(max-width: 640px)').matches ? $dispatch('abrir-filtros-catalogo') : $wire.limpiarFiltros()" x-text="window.matchMedia('(max-width: 640px)').matches ? 'Editar filtros' : 'Quitar filtros'">Quitar filtros</button>
                                 </div>
+
                             @endforelse
+
                         </div>
                     </div>
 
                     <div wire:loading.block style="display: none" role="status" aria-label="Cargando resultados">
+
                         <div class="home-results-grid home-results-loading-grid home-results-grid-trips" aria-hidden="true">
+
                             <x-results.loading-cards />
+
                         </div>
+
                     </div>
 
-                    <x-paginacion :pagina-actual="$paginaActual" :total-paginas="$totalPaginas"
-                        ruta="resultados" etiqueta="Paginación de resultados" :filtros="$filtros" />
+                    <x-paginacion 
+                        :pagina-actual="$paginaActual" 
+                        :total-paginas="$totalPaginas"
+                        ruta="resultados" 
+                        etiqueta="Paginación de resultados" 
+                        :filtros="$filtros" 
+                    />
+
                 </section>
+
             </div>
+
             @endif
+
         </div>
+
     </main>
+    
 </div>

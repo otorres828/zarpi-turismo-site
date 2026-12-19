@@ -1,5 +1,5 @@
 {{-- HERO TURÍSTICO — Presentación y autocompletado de destinos y experiencias. --}}
-@props(['agencia' => [], 'banner' => []])
+@props(['agencia' => [], 'banner' => [], 'origenes' => [], 'estadosDestino' => []])
 
 @if (!$agencia)
     <section class="home-discover" aria-labelledby="hero-title">
@@ -19,9 +19,9 @@
                         <div class="home-autocomplete">
 
                             <label for="home-busqueda">¿Qué tienes en mente?</label>
-                            <input id="home-busqueda" name="busqueda" x-ref="busquedaHome" type="search" x-model="busqueda" @focus="mostrarSugerencias = true" @input="mostrarSugerencias = true" @keydown.escape="cerrarSugerencias()" placeholder="Un destino, una experiencia o una agencia…" maxlength="100" autocomplete="off" aria-autocomplete="list" aria-controls="home-sugerencias" :aria-expanded="mostrarSugerencias && busqueda.trim().length > 0">
+                            <input id="home-busqueda" name="busqueda" x-ref="busquedaHome" type="search" x-model="busqueda" @focus="mostrarSugerencias = true" @input="mostrarSugerencias = true" @keydown.escape="cerrarSugerencias()" placeholder="Un destino, una experiencia o una agencia…" maxlength="100" autocomplete="off" aria-autocomplete="list" aria-controls="home-sugerencias" :aria-expanded="mostrarSugerencias && !origenHome && !estadoDestinoHome && busqueda.trim().length > 0">
 
-                            <div id="home-sugerencias" class="home-autocomplete-results" x-show="mostrarSugerencias && busqueda.trim().length > 0" x-cloak role="listbox" aria-label="Sugerencias">
+                            <div id="home-sugerencias" class="home-autocomplete-results" x-show="mostrarSugerencias && !origenHome && !estadoDestinoHome && busqueda.trim().length > 0" x-cloak role="listbox" aria-label="Sugerencias">
                                 <template x-for="sugerencia in sugerenciasDisponibles()" :key="sugerencia.url">
                                     <a class="home-autocomplete-option" role="option" :href="sugerencia.url" :aria-selected="false" wire:navigate @click="cerrarSugerencias()">
                                         <span class="material-symbols-outlined" aria-hidden="true" x-text="iconoSugerencia(sugerencia.tipo)"></span>
@@ -36,6 +36,29 @@
 
                         <button class="home-button" type="submit">Buscar <span class="material-symbols-outlined" aria-hidden="true">search</span></button>
 
+                        <div class="home-discover-locations">
+                            <label class="home-discover-location" for="home-origen">
+                                <span class="material-symbols-outlined" aria-hidden="true">trip_origin</span>
+                                <span>Salgo desde</span>
+                                <select id="home-origen" name="origen" x-model="origenHome">
+                                    <option value="">{{ $origenes ? 'Cualquier estado' : 'Sin orígenes disponibles' }}</option>
+                                    @foreach ($origenes as $origen)
+                                        <option value="{{ $origen['id'] }}">{{ $origen['nombre'] }}</option>
+                                    @endforeach
+                                </select>
+                            </label>
+
+                            <label class="home-discover-location" for="home-estado-destino">
+                                <span class="material-symbols-outlined" aria-hidden="true">location_on</span>
+                                <span>Quiero visitar</span>
+                                <select id="home-estado-destino" name="estado_destino" x-model="estadoDestinoHome">
+                                    <option value="">Cualquier estado</option>
+                                    @foreach ($estadosDestino as $estado)
+                                        <option value="{{ $estado }}">{{ $estado }}</option>
+                                    @endforeach
+                                </select>
+                            </label>
+                        </div>
                     </form>
 
                 </div>

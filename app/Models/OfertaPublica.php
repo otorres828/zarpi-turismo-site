@@ -87,6 +87,10 @@ class OfertaPublica extends Model
             $query->whereIn('paquetes.estado_origen_id', (array) $filters['origen']);
         }
 
+        if (! empty($filters['estado_destino'])) {
+            $query->where('destinos.estado', $filters['estado_destino']);
+        }
+
         if (! empty($filters['destino'])) {
             $query->whereIn('destinos.id', (array) $filters['destino']);
         }
@@ -114,36 +118,46 @@ class OfertaPublica extends Model
             ->paginate($perPage, ['*'], 'pagina', $page);
     }
 
-    // Origen y categorías acotan las agencias, que a su vez acotan los destinos.
-    // publicadas() mantiene siempre el aislamiento del dominio de agencia.
-    public static function opcionesFiltros(array $categoriasSeleccionadas = [], array $agenciasSeleccionadas = [], array $origenesSeleccionados = []): array
+    public static function origenes(): array
     {
-        $base = self::publicadas();
-        $origenes = [];
-        $catalogoCentral = TiendaAgencia::id() === null;
-        if ($catalogoCentral) {
-            $origenes = (clone $base)->join('estados as origen', 'origen.id', '=', 'paquetes.estado_origen_id')
-                ->select('origen.id', 'origen.nombre')->distinct()
-                ->orderBy('origen.nombre')->orderBy('origen.id')->get()
-                ->map(fn ($fila) => [
-                    'id' => $fila->id,
-                    'nombre' => $fila->nombre === 'Distrito Capital' ? 'Distrito Capital (Caracas)' : $fila->nombre,
-                ])->all();
+        if (TiendaAgencia::id() !== null) {
+            return [];
         }
+
+        return self::publicadas()->join('estados as origen', 'origen.id', '=', 'paquetes.estado_origen_id')
+            ->select('origen.id', 'origen.nombre')->distinct()
+            ->orderBy('origen.nombre')->orderBy('origen.id')->get()
+            ->map(fn ($fila) => [
+                'id' => $fila->id,
+                'nombre' => $fila->nombre === 'Distrito Capital' ? 'Distrito Capital (Caracas)' : $fila->nombre,
+            ])->all();
+    }
+
+    // Origen, estado de destino y categorías acotan las agencias y los destinos.
+    public static function opcionesFiltros(
+        array $categoriasSeleccionadas = [],
+        array $agenciasSeleccionadas = [],
+        array $origenesSeleccionados = [],
+        string $estadoDestino = '',
+    ): array {
+        $base = self::publicadas();
+        $origenes = self::origenes();
+        $estadosDestino = Destino::estadosDisponibles(clone $base);
 
         $categorias = (clone $base)->whereNotNull('categoria.id')
             ->select('categoria.id', 'categoria.nombre')->distinct()
             ->orderBy('categoria.nombre')->orderBy('categoria.id')->get()
             ->map(fn ($fila) => (array) $fila)->all();
 
-        $porOrigenYCategoria = (clone $base)
-            ->when($catalogoCentral && $origenesSeleccionados !== [], fn ($query) => $query->whereIn('paquetes.estado_origen_id', $origenesSeleccionados))
+        $porFiltros = (clone $base)
+            ->when(TiendaAgencia::id() === null && $origenesSeleccionados !== [], fn ($query) => $query->whereIn('paquetes.estado_origen_id', $origenesSeleccionados))
+            ->when($estadoDestino !== '', fn ($query) => $query->where('destinos.estado', $estadoDestino))
             ->when($categoriasSeleccionadas !== [], fn ($query) => $query->whereIn('categoria.id', $categoriasSeleccionadas));
-        $agencias = (clone $porOrigenYCategoria)->select('agencias.id', 'agencias.nombre')->distinct()
+        $agencias = (clone $porFiltros)->select('agencias.id', 'agencias.nombre')->distinct()
             ->orderBy('agencias.nombre')->orderBy('agencias.id')->get()
             ->map(fn ($fila) => (array) $fila)->all();
 
-        $destinos = (clone $porOrigenYCategoria)
+        $destinos = (clone $porFiltros)
             ->when($agenciasSeleccionadas !== [], fn ($query) => $query->whereIn('agencias.id', $agenciasSeleccionadas))
             ->select('destinos.id', 'destinos.nombre', 'agencias.nombre as agencia')->distinct()
             ->orderBy('destinos.nombre')->orderBy('agencias.nombre')->orderBy('destinos.id')->get()
@@ -152,7 +166,7 @@ class OfertaPublica extends Model
                 'nombre' => TiendaAgencia::id() === null ? $fila->nombre.' · '.$fila->agencia : $fila->nombre,
             ])->all();
 
-        return compact('origenes', 'categorias', 'agencias', 'destinos');
+        return compact('origenes', 'estadosDestino', 'categorias', 'agencias', 'destinos');
     }
 
     public static function detalle(int|string $salidaId): Builder
