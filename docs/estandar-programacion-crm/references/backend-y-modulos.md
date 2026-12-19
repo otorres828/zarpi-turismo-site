@@ -2,12 +2,12 @@
 
 ## Organización de clases
 
-Usar nombres por responsabilidad: `ListAmenidad`, `SaveAmenidad`, `DetailReserva`. Un mismo `Save*` atiende alta y edición mediante un ID nullable si ambas operaciones existen. Mantener nombres especiales descriptivos cuando la pantalla no encaja en esas tres funciones.
+Usar nombres por responsabilidad: `ListPaquete`, `SavePaquete`, `DetailReserva`. Un mismo `Save*` atiende alta y edición mediante un ID nullable si ambas operaciones existen. Mantener nombres especiales descriptivos cuando la pantalla no encaja en esas tres funciones.
 
 Orden habitual de la clase:
 
 1. Namespace e imports necesarios.
-2. Atributos Livewire, como `#[Layout('layouts.crm')]` para Admin.
+2. Atributos Livewire, como `#[Layout('layouts.crm-admin')]` para Admin y `#[Layout('layouts.crm-agencia')]` para Agencias.
 3. Traits utilizados.
 4. Propiedades tipadas, IDs protegidos y configuración de query string.
 5. `mount` inmediatamente seguido por `render`: no colocar métodos entre ambos ni antes de `mount`.
@@ -18,26 +18,27 @@ Los IDs que fijan el registro o contexto de una pantalla usan `#[Locked]`. Eso n
 
 ## Listados
 
-Referencias: `app/Livewire/Admin/Amenidades/ListAmenidad.php` y `Reservas/ListReserva.php`.
+Usar como referencia `app/Livewire/Agencias/Paquetes/ListPaquete.php` y `app/Livewire/Agencias/Reservas/ListReserva.php`.
 
 - Reutilizar `Listing`, `Permissions` y `WithPagination` según las funciones de la pantalla.
 - `mount` inicializa orden, filtros predeterminados, catálogos y permisos visuales.
 - Persistir búsqueda, filtros y cantidad por página en `protected array $queryString`, con valores `except` coherentes. `Listing` ya aporta propiedades de orden con `#[Url]`.
-- `render` obtiene un Builder del modelo, aplica orden, pagina y entrega los datos a la vista.
+- `render` obtiene un Builder del modelo, aplica el orden con `applySort` y pagina con `applyPaginate` cuando usa el trait `Listing`.
 - Reiniciar la página cuando cambia un filtro, `search` o `per_page`.
 - No materializar todo con `get()` para después paginar en PHP.
 
 ```php
 public function render()
 {
-    $query = Amenidad::searchAdmin($this->search, [
+    $query = Paquete::searchAdmin($this->search, [
+        'agencia_id' => $this->usuarioAgencia->agencia_id,
         'status' => $this->status,
     ]);
 
     $query = $this->applySort($query);
 
-    return view('livewire.admin.amenidades.list-amenidad', [
-        'amenidades' => $query->paginate($this->per_page),
+    return view('livewire.agencias.paquetes.list-paquete', [
+        'paquetes' => $this->applyPaginate($query),
     ]);
 }
 
@@ -49,7 +50,7 @@ public function updated(string $property): void
 }
 ```
 
-No sobrescribir filtros recibidos por URL sin motivo. Para rangos de fechas reutilizar `TraitGeneral::getDefaultDesde()` y `getDefaultHasta()` como valores iniciales: última semana hasta hoy. Aplicar también la normalización y límites de `TraitGeneral::date()` en la consulta; los límites HTML no protegen parámetros enviados manualmente. No crear filtros de fechas en módulos donde no aportan valor, como los usuarios de una empresa.
+No sobrescribir filtros recibidos por URL sin motivo. Para rangos de fechas reutilizar `TraitGeneral::getDefaultDesde()` y `getDefaultHasta()` como valores iniciales: última semana hasta hoy. Aplicar también la normalización y límites de `TraitGeneral::date()` en la consulta; los límites HTML no protegen parámetros enviados manualmente. No crear filtros de fechas en módulos donde no aportan valor, como los usuarios de una agencia.
 
 ## Consultas en modelos
 
@@ -91,9 +92,9 @@ Una regla compleja ocupa varias líneas; nunca comprimir varios atributos en una
 
 El guardado autoriza la operación, valida y persiste. Reutilizar `DB::transaction` cuando varias escrituras deban ser atómicas y `Audit::record` para las acciones administrativas auditadas. No repetir la misma autorización varias veces dentro de una sola acción sin necesidad.
 
-El guardado normal puede usar `session()->flash('admin_success', ...)` y redirigir al listado con `navigate: true`, como los módulos existentes. Si se agrega un registro dentro de un detalle, como documentos de empresa, permanecer en el detalle, limpiar el formulario, actualizar el listado y emitir la alerta. No imponer una redirección universal.
+El guardado normal puede usar `session()->flash('admin_success', ...)` y redirigir al listado con `navigate: true`, como los módulos existentes. Si se agrega un registro dentro de un detalle, como documentos de una agencia, permanecer en el detalle, limpiar el formulario, actualizar el listado y emitir la alerta. No imponer una redirección universal.
 
-En `Detail*`, cargar la entidad, sus relaciones y permisos en la clase. Paginar historiales crecientes: programaciones de transporte/ruta y reservas de cliente. Para varias tablas paginadas independientes, usar nombres de paginador distintos y resetear el correspondiente. No añadir paginación artificial a una pequeña colección fija.
+En `Detail*`, cargar la entidad, sus relaciones y permisos en la clase. Paginar historiales crecientes: reservas de un cliente y compras de una programación. Para varias tablas paginadas independientes, usar nombres de paginador distintos y resetear el correspondiente. No añadir paginación artificial a una pequeña colección fija.
 
 ## Permisos y rutas
 
@@ -106,18 +107,18 @@ Fuentes: `routes/admin.php`, `app/Http/Middleware/CheckPermissionAdmin.php`, `ap
 - En `mount`, usar `checkPermissions('modulo', ['detail'])` o `Access::allows` para enlaces específicos. Pasar esos booleanos a componentes.
 - En `save`, cambio de estado, eliminación, aprobación y exportación, autorizar en backend la acción correspondiente. Ocultar el botón no impide invocar una acción Livewire.
 - No llamar `Access`, `Auth::user()->hasPermission` ni consultas de permisos desde las vistas.
-- No crear permisos innecesarios: por ejemplo, políticas de una empresa heredan el permiso para ver su detalle.
+- No crear permisos innecesarios: por ejemplo, políticas de una agencia heredan el permiso para ver su detalle.
 
-En Empresas, el contexto de empresa debe derivarse de la sesión autorizada y restringir consultas, IDs de acciones y exportaciones. Adaptar permisos y guard al panel real; `Permissions` y `Admin\Access` actuales son específicos de Admin. No asumir que un prefijo de URL aísla datos.
+En el panel de Agencias, usar la agencia del usuario autenticado para acotar consultas, acciones y exportaciones. El guard es `agencia`. Usar `AgenciaComponent`, `PermissionsAgencia`, `CheckPermissionAgencia` y `Agencia\Access` según la responsabilidad de la pantalla. Los permisos de Admin se resuelven con sus clases y su guard.
 
 ## Servicios, migraciones y exportaciones
 
 - La clase Livewire coordina interfaz, validación y llamada al dominio. Las consultas y relaciones van en el modelo pertinente; los procesos de negocio en servicios con responsabilidad definida.
-- Ejemplos: cupones en `CuponService`, tasas en `TasasServicioService`, transiciones de pago en `PagoReservaService` y viajeros en `ViajeroService`. Consultar sus documentos antes de cambiar reglas.
+- Ejemplos: cupones en `CuponService`, tasas en `TasasServicioService`, transiciones de pago en `PagoReservaService`, selección en `CarritoReservaService` y venta en `Agencia\ReservaTaquillaService`. Consultar sus documentos antes de cambiar reglas.
 - Mantener las operaciones de agregar y remover pasajeros explícitas. No duplicar la creación del viajero si el flujo ya recibe un viajero existente.
 - Evitar helpers innecesarios y servicios enormes. Compartir reglas realmente comunes mediante la abstracción existente adecuada.
 - Bloquear filas solo cuando exista una carrera concreta que pueda violar una regla. No quitar un bloqueo que protege disponibilidad o transiciones solo porque las solicitudes suelen ser poco frecuentes.
-- Mientras siga vigente la etapa de desarrollo acordada por el usuario, modificar la migración original en lugar de crear migraciones `add_*`. Esto no autoriza ejecutar `migrate:fresh`; reconsiderar el enfoque cuando haya datos productivos que preservar.
+- Durante el desarrollo actual, modificar la migración original de la tabla. Para instalaciones existentes, preparar el SQL incremental para producción. Por ejemplo, agregar una columna nullable cuando los registros anteriores pueden carecer del dato y aplicar ese SQL antes de subir el código que lo consulta. `migrate:fresh` se reserva para una base de desarrollo que se vaya a reconstruir con autorización.
 - Reutilizar exportaciones en `app/Exports` y `Excel::download(..., '*.xlsx')`, con filtros y orden equivalentes al listado. No implementar otro CSV manual para la misma función.
 - Usar consultas y chunks como los exports existentes, columnas omitidas por parámetro cuando corresponda y tipos seguros para texto de usuario. Los chunks no garantizan que una descarga enorme termine antes del timeout HTTP.
 - El permiso de descarga debe coincidir entre botón y servidor. No copiar excepciones antiguas como si fueran el patrón universal.
@@ -130,4 +131,4 @@ La eliminación física es una regla específica de documentos y otras entidades
 
 ## Asignaciones al editar
 
-Seguir SaveAdmin: mount recibe el identificador de la ruta, consulta el modelo dentro del alcance autorizado y llama a `editar($modelo)`. El método protegido `editar(Modelo $modelo): void` realiza las asignaciones de propiedades, cargas de valores y preparación del formulario. No concentrar estas asignaciones en mount ni cambiar los parámetros de ruta a model binding si el módulo usa IDs. Mantener las validaciones de pertenencia, estado e integridad.
+Seguir `Agencias\Paquetes\SavePaquete`. `mount` recibe el identificador, consulta el paquete de la agencia autenticada y llama a `editar($modelo)`. El método protegido `editar(Modelo $modelo): void` realiza las asignaciones de propiedades, cargas de valores y preparación del formulario. No concentrar estas asignaciones en mount ni cambiar los parámetros de ruta a model binding si el módulo usa IDs. Mantener las validaciones de pertenencia, estado e integridad.

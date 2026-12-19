@@ -13,6 +13,7 @@ Referencia revisada contra el código el 9 de diciembre de 2026. Describe las ru
 
 ## Estándares de programación
 
+- [Estándar de programación del sitio](estandar-programacion-sitio.md).
 - [Convenciones para vistas Blade del sitio](estandar-vistas.md).
 - [Estándar de programación del CRM](estandar-programacion-crm/README.md).
 

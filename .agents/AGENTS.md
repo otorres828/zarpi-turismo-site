@@ -64,4 +64,4 @@ La IA no debe entregar únicamente porque terminó de implementar. Debe entregar
 
 ## Estándares de programación
 
-Para editar las vistas del sitio, sigue las [convenciones de formato Blade](../docs/estandar-vistas.md). El [índice de documentación](../docs/README.md#estándares-de-programación) enlaza los estándares del sitio y del CRM.
+Sigue el [estándar de programación del sitio](../docs/estandar-programacion-sitio.md) y las [convenciones de formato Blade](../docs/estandar-vistas.md). El [índice de documentación](../docs/README.md#estándares-de-programación) enlaza las guías del sitio y del CRM.

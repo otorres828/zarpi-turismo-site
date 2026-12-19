@@ -2,16 +2,16 @@
 
 ## Organización del script
 
-Usar Alpine para interacción de la pantalla, validación del navegador y widgets. Livewire mantiene la persistencia y las reglas del servidor. Registrar objetos con nombre reconocible: `listAmenidad`, `saveAmenidad`, `detailViaje`.
+Usar Alpine para interacción de la pantalla, validación del navegador y widgets. Livewire mantiene la persistencia y las reglas del servidor. Usar nombres que identifiquen la pantalla, como `listPaquetes` y `savePaqueteForm`.
 
 ```blade
-<div x-data="saveAmenidad" class="py-3">
+<div x-data="savePaqueteForm" class="py-3">
     {{-- Contenido del formulario --}}
 </div>
 
 @script
     <script>
-        Alpine.data('saveAmenidad', () => ({
+        Alpine.data('savePaqueteForm', () => ({
             saving: false,
             validator: null,
             toastCleanup: [],
@@ -33,7 +33,7 @@ Los comentarios del ejemplo indican puntos de adaptación, no código terminado 
 
 ## Formulario y validación
 
-Patrón de referencia: `resources/views/livewire/admin/amenidades/save-amenidad.blade.php`.
+Usar como referencia `resources/views/livewire/agencias/paquetes/save-paquete.blade.php`.
 
 - Mostrar `<x-layout.error />` y mensajes `@error` junto a cada campo.
 - Formulario con ID propio, `x-ref="form"`, `@submit.prevent="preSave"` y `novalidate` cuando JustValidate se encarga de la experiencia de validación.
@@ -72,7 +72,7 @@ this.toastCleanup = [
 ];
 ```
 
-Si el guardado redirige, consumir una vez `session()->pull('admin_success')` mediante `@js(...)` y emitir la alerta al inicializar el listado, como los módulos existentes. Para Empresas verificar su convención de mensajes en lugar de mezclar sin revisión estado de sesión de Admin.
+Si el guardado redirige, consumir una vez la clave flash del módulo mediante `session()->pull(...)` y `@js(...)`. Mostrar el mensaje al inicializar el listado destino. El listado de paquetes usa `agencias_paquete_success`.
 
 Liberar validadores, listeners, observadores y editores al destruir el componente. La navegación `wire:navigate` debe funcionar tanto en la primera carga como al ir a otra pantalla y regresar.
 
@@ -122,4 +122,4 @@ Verificar al menos el recorrido que falló anteriormente: abrir una página lega
 
 ## Alertas por módulo
 
-Usar nombres de eventos y claves flash propios del panel y módulo (`admin_amenidad_success`, `empresas_campana_success` y `_error`). Si permanece en la vista, emitir dispatch; si redirige, guardar flash y consumirlo solo en el listado destino, mostrando el toast directamente. No consumir ese flash en Save ni Detail ni emitir un segundo evento para mostrarlo. Limpiar todos los listeners en destroy.
+Usar nombres de eventos y claves flash propios del panel y módulo (por ejemplo, `agencias_paquete_success`). Si permanece en la vista, emitir dispatch; si redirige, guardar flash y consumirlo solo en el listado destino, mostrando el toast directamente. No consumir ese flash en Save ni Detail ni emitir un segundo evento para mostrarlo. Limpiar todos los listeners en destroy.
