@@ -23,6 +23,7 @@ use Illuminate\Support\Facades\Schema;
 use Illuminate\Support\Str;
 use Illuminate\Testing\TestResponse;
 use Livewire\Exceptions\MethodNotFoundException;
+use PHPUnit\Framework\Attributes\DataProvider;
 use Tests\TestCase;
 
 class TiendaAgenciaTest extends TestCase
@@ -737,6 +738,44 @@ class TiendaAgenciaTest extends TestCase
         $this->assertStringNotContainsString('class="offer-card"', $response->json('components.0.effects.html'));
         $this->update($page, [], [], 'montana.com')->assertNotFound();
         $this->postJson('http://beachcamp.zarpitravel.com'.app('livewire')->getUpdateUri(), [], ['Origin' => 'http://montana.com'])->assertForbidden();
+    }
+
+    #[DataProvider('limitesLivewire')]
+    public function test_livewire_bloquea_por_24_horas_sin_extender_el_plazo(string $configuracion): void
+    {
+        config([
+            'security.livewire_burst_limit' => 20,
+            'security.livewire_ip_limit' => 20,
+            'security.livewire_identity_limit' => 20,
+            $configuracion => 1,
+        ]);
+
+        $this->freezeTime();
+        $url = 'http://beachcamp.zarpitravel.com/resultados';
+        $pagina = $this->get($url)->assertOk();
+
+        $this->update($pagina)->assertOk();
+        $this->update($pagina)->assertStatus(429)->assertHeader('Retry-After', '86400');
+
+        $this->travel(60)->seconds();
+        $this->get($url)->assertOk();
+        $this->update($pagina)->assertStatus(429)->assertHeader('Retry-After', '86340');
+        $this->assertDatabaseCount('tab_ips', 0);
+
+        $this->travel(86339)->seconds();
+        $this->update($pagina)->assertStatus(429)->assertHeader('Retry-After', '1');
+
+        $this->travel(1)->second();
+        $this->update($pagina)->assertOk();
+    }
+
+    public static function limitesLivewire(): array
+    {
+        return [
+            '10 segundos por IP' => ['security.livewire_burst_limit'],
+            '1 minuto por IP' => ['security.livewire_ip_limit'],
+            '1 minuto por identidad' => ['security.livewire_identity_limit'],
+        ];
     }
 
     public function test_cierre_de_sesion_livewire_invalida_la_sesion_y_regresa_al_home_del_dominio(): void

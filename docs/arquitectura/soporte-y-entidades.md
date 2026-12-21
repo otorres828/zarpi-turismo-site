@@ -40,7 +40,9 @@ El guard `web` autentica `User`. Las rutas de cuenta usan `auth:web`. Los viajer
 
 ## Limitadores y autenticación
 
-`ActionRateLimiter::identity()` identifica la cuenta autenticada o la IP de invitado. `AppServiceProvider` utiliza esa identidad para el limitador de Livewire y registra el limitador `web-get`; registrar un limitador no equivale a aplicarlo a todas las rutas. El login y registro mantienen sus propios límites. `UpdateSessionOnAuth` solo asocia sesiones de base de datos cuando su esquema tiene las columnas previstas.
+`ActionRateLimiter::identity()` identifica la cuenta autenticada o la IP de invitado. `AppServiceProvider` lee los límites de `config/security.php` y los aplica al endpoint POST de Livewire. El primer exceso bloquea Livewire durante 24 horas para la IP o identidad que alcanzó el límite. La caché conserva el vencimiento original y `Retry-After` indica cuántos segundos faltan. Los intentos durante ese plazo reciben HTTP 429.
+
+`AppServiceProvider` también registra el limitador `web-get`. El login y registro mantienen sus propios límites. `UpdateSessionOnAuth` solo asocia sesiones de base de datos cuando su esquema tiene las columnas previstas.
 
 ## Integración heredada y pendiente
 
