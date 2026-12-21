@@ -1,7 +1,7 @@
 <?php
 
 return [
-    'livewire_allowed_origins' => env('LIVEWIRE_ALLOWED_ORIGINS','https://zarpitravel.com'),
+    'livewire_allowed_origins' => env('LIVEWIRE_ALLOWED_ORIGINS','http://localhost:8000,https://zarpitravel.com'),
 
     // El primer exceso activa un bloqueo de Livewire de 24 horas.
     'livewire_block_seconds' => 86_400,
