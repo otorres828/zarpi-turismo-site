@@ -44,10 +44,18 @@ class AppServiceProvider extends ServiceProvider
             return Limit::perMinute(300)->by('web-get:'.ActionRateLimiter::identity());
         });
 
-        // Protege todas las peticiones de Livewire con un límite de 300 solicitudes por minuto por usuario autenticado o invitado.
-        RateLimiter::for('livewire', function () {
-            return Limit::perMinute(300)->by('livewire:'.ActionRateLimiter::identity());
+        // Claves independientes por ventana. Cambiar de cuenta no reinicia el límite por IP.
+        RateLimiter::for('livewire', function (Request $request) {
+            return [
+                Limit::perSecond(max(1, (int) config('security.livewire_burst_limit')), 10)
+                    ->by('livewire:burst:'.$request->ip()),
+                Limit::perMinute(max(1, (int) config('security.livewire_ip_limit')))
+                    ->by('livewire:ip:'.$request->ip()),
+                Limit::perMinute(max(1, (int) config('security.livewire_identity_limit')))
+                    ->by('livewire:identity:'.ActionRateLimiter::identity()),
+            ];
         });
+
 
         // Aplica el limitador anterior al endpoint POST interno de Livewire y conserva la sesión, las cookies y la protección CSRF.
         Livewire::setUpdateRoute(function ($handle, $path) {
