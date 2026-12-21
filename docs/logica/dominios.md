@@ -239,3 +239,7 @@ El componente `<livewire:auth.cerrar-sesion />` invalida la sesión, renueva el 
 `tests/Feature/TiendaAgenciaTest.php` prueba con dos agencias y SQLite en memoria: home, destinos, filtros, ofertas ajenas, hosts desconocidos y bloqueados, propiedad de viajeros y reservas, asociaciones, regreso tras login y registro, estado Livewire entre dominios, cierre de sesión y ruta única del detalle.
 
 Seleccionar ofertas en sesión no crea una reserva ni confirma pagos. El checkout turístico sigue pendiente: ver [detalle de programación](../modulos/viajes/detalle-programacion.md).
+
+## Solicitudes a rutas PHP
+
+Las solicitudes cuya ruta incluye un segmento con extensión `.php` reciben HTTP 303 hacia `/` del mismo dominio. La redirección aplica a cualquier método y descarta los parámetros. Apache verifica la solicitud original en `public/.htaccess`. Laravel aplica el mismo criterio con el middleware global `RedirectPhpRequests`.

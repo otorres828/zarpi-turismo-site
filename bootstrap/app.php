@@ -1,7 +1,7 @@
 <?php
 
 use App\Http\Middleware\CheckBlockedIps;
-use App\Http\Middleware\RedirectFrontControllerUrl;
+use App\Http\Middleware\RedirectPhpRequests;
 use App\Http\Middleware\ResolveAgenciaDomain;
 use App\Support\LivewireIpBlocker;
 use Illuminate\Contracts\Auth\Middleware\AuthenticatesRequests;
@@ -18,8 +18,10 @@ return Application::configure(basePath: dirname(__DIR__))
     )
     ->withMiddleware(function (Middleware $middleware): void {
 
-        $middleware->prepend(RedirectFrontControllerUrl::class);
+        // Redirige las solicitudes a rutas .php al inicio del mismo dominio.
+        $middleware->prepend(RedirectPhpRequests::class);
 
+        // Rechaza las IP registradas en la lista de bloqueos del sitio.
         $middleware->web(prepend: [
             CheckBlockedIps::class,
         ]);

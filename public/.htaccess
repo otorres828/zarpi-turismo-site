@@ -5,6 +5,10 @@
 
     RewriteEngine On
 
+    # Check the original request before sending it to the front controller.
+    RewriteCond expr "%{THE_REQUEST} =~ m#^\S+\s+(/[^?\s]*)# && unescape($1) =~ m#\.php(?:/|$)#i"
+    RewriteRule ^ / [R=303,L,QSD]
+
     # Handle Authorization Header
     RewriteCond %{HTTP:Authorization} .
     RewriteRule .* - [E=HTTP_AUTHORIZATION:%{HTTP:Authorization}]
